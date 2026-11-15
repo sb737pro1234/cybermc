@@ -26,7 +26,7 @@ public final class ViewHomesMenu {
             Home home = plugin.getHomesManager().getHome(targetId, number);
             inventory.setItem(SLOTS[number - 1], home == null
                     ? MenuItems.create(Material.GRAY_BED, Messages.emptyHomeName(number), Messages.NOT_SET_LORE)
-                    : MenuItems.create(Material.GREEN_BED, Messages.homeName(home.getName()), Messages.TELEPORT_LORE));
+                    : MenuItems.create(Material.LIGHT_BLUE_BED, Messages.homeName(home.getName()), Messages.TELEPORT_LORE));
         }
     }
 

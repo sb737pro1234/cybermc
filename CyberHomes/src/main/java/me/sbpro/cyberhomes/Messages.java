@@ -9,7 +9,7 @@ import java.util.List;
 
 public final class Messages {
 
-    public static final TextColor CUSTOM = TextColor.color(0x00AA00);
+    public static final TextColor CUSTOM = TextColor.color(0x00AAFF);
 
     public static final Component PREFIX = Component.text()
             .append(Component.text("HOMES", CUSTOM, TextDecoration.BOLD))
@@ -47,7 +47,7 @@ public final class Messages {
     public static final Component NO_HOME_SLOTS = info("You have no available home slots.");
 
     // Menu titles and buttons
-    public static final Component HOMES_TITLE = Component.text("ʜᴏᴍᴇѕ", CUSTOM);
+    public static final Component HOMES_TITLE = Component.text("Homes", CUSTOM);
     public static final Component RENAME_TITLE = Component.text("Rename Home");
     public static final Component CANCEL_BUTTON = item("Cancel", NamedTextColor.RED);
     public static final Component CONFIRM_BUTTON = item("Confirm", NamedTextColor.GREEN);

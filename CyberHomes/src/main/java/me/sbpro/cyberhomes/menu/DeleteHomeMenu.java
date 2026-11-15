@@ -34,7 +34,7 @@ public class DeleteHomeMenu {
         }
 
         inventory.setItem(10, MenuItems.create(Material.RED_STAINED_GLASS_PANE, Messages.CANCEL_BUTTON, Messages.CANCEL_LORE));
-        inventory.setItem(13, MenuItems.create(Material.GREEN_BED, Messages.homeName(homeName), Messages.DELETE_PREVIEW_LORE));
+        inventory.setItem(13, MenuItems.create(Material.LIGHT_BLUE_BED, Messages.homeName(homeName), Messages.DELETE_PREVIEW_LORE));
         inventory.setItem(16, MenuItems.create(Material.GREEN_STAINED_GLASS_PANE, Messages.CONFIRM_BUTTON, Messages.CONFIRM_LORE));
     }
 

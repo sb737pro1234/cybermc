@@ -51,7 +51,7 @@ public class HomesMenu {
             return MenuItems.create(Material.RED_BED, Messages.noAccessName(number), Messages.NO_ACCESS_LORE);
         }
         if (home != null) {
-            return MenuItems.create(Material.GREEN_BED, Messages.homeName(getHomeName(home, number)), Messages.TELEPORT_LORE);
+            return MenuItems.create(Material.LIGHT_BLUE_BED, Messages.homeName(getHomeName(home, number)), Messages.TELEPORT_LORE);
         }
         return MenuItems.create(Material.GRAY_BED, Messages.emptyHomeName(number), Messages.NOT_SET_LORE);
     }
@@ -64,7 +64,7 @@ public class HomesMenu {
             return MenuItems.create(Material.RED_DYE, Messages.NO_PERMISSION_BUTTON, Messages.SLOT_LOCKED_LORE);
         }
         if (home != null) {
-            return MenuItems.create(Material.GREEN_DYE, Messages.manageName(getHomeName(home, number)), Messages.MANAGE_LORE);
+            return MenuItems.create(Material.LIGHT_BLUE_DYE, Messages.manageName(getHomeName(home, number)), Messages.MANAGE_LORE);
         }
         return MenuItems.create(Material.GRAY_DYE, Messages.setHomeName(number), Messages.CREATE_LORE);
     }
