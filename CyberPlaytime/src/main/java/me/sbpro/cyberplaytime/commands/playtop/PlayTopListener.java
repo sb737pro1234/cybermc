@@ -1,4 +1,4 @@
-package me.sbpro.cybersurvival.commands.playtop;
+package me.sbpro.cyberplaytime.commands.playtop;
 
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;

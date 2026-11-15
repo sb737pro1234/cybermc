@@ -1,23 +1,23 @@
-package me.sbpro.cybersurvival.placeholder;
+package me.sbpro.cyberplaytime.placeholder;
 
 import me.clip.placeholderapi.expansion.PlaceholderExpansion;
-import me.sbpro.cybersurvival.CyberSurvival;
-import me.sbpro.cybersurvival.util.PlaytimeFormatter;
+import me.sbpro.cyberplaytime.CyberPlaytime;
+import me.sbpro.cyberplaytime.util.PlaytimeFormatter;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.Statistic;
 
-/** PlaceholderAPI expansion for %cybersurvival_...% placeholders. */
-public final class SurvivalPlaceholderExpansion extends PlaceholderExpansion {
+/** PlaceholderAPI expansion for %cyberplaytime_...% placeholders. */
+public final class PlaytimePlaceholderExpansion extends PlaceholderExpansion {
 
-    private final CyberSurvival plugin;
+    private final CyberPlaytime plugin;
 
-    public SurvivalPlaceholderExpansion(CyberSurvival plugin) {
+    public PlaytimePlaceholderExpansion(CyberPlaytime plugin) {
         this.plugin = plugin;
     }
 
     @Override
     public String getIdentifier() {
-        return "cybersurvival";
+        return "cyberplaytime";
     }
 
     @Override
@@ -38,8 +38,8 @@ public final class SurvivalPlaceholderExpansion extends PlaceholderExpansion {
     @Override
     public String onRequest(OfflinePlayer player, String params) {
 
-        // %cybersurvival_playtime_formatted%
-        if (params.equalsIgnoreCase("playtime_formatted")) {
+        // %cyberplaytime_formatted%
+        if (params.equalsIgnoreCase("formatted")) {
             if (player == null) {
                 return "0m";
             }

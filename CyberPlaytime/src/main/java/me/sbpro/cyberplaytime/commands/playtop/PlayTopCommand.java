@@ -1,7 +1,7 @@
-package me.sbpro.cybersurvival.commands.playtop;
+package me.sbpro.cyberplaytime.commands.playtop;
 
-import me.sbpro.cybersurvival.Messages;
-import me.sbpro.cybersurvival.CyberSurvival;
+import me.sbpro.cyberplaytime.Messages;
+import me.sbpro.cyberplaytime.CyberPlaytime;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
@@ -9,9 +9,9 @@ import org.bukkit.entity.Player;
 
 public class PlayTopCommand implements CommandExecutor {
 
-    private final CyberSurvival plugin;
+    private final CyberPlaytime plugin;
 
-    public PlayTopCommand(CyberSurvival plugin) {
+    public PlayTopCommand(CyberPlaytime plugin) {
         this.plugin = plugin;
     }
 

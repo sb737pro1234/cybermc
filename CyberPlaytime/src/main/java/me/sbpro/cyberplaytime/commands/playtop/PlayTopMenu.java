@@ -1,8 +1,8 @@
-package me.sbpro.cybersurvival.commands.playtop;
+package me.sbpro.cyberplaytime.commands.playtop;
 
-import me.sbpro.cybersurvival.Messages;
-import me.sbpro.cybersurvival.CyberSurvival;
-import me.sbpro.cybersurvival.util.PlaytimeFormatter;
+import me.sbpro.cyberplaytime.Messages;
+import me.sbpro.cyberplaytime.CyberPlaytime;
+import me.sbpro.cyberplaytime.util.PlaytimeFormatter;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
@@ -29,7 +29,7 @@ public final class PlayTopMenu {
     private PlayTopMenu() {
     }
 
-    public static void open(CyberSurvival plugin, Player player) {
+    public static void open(CyberPlaytime plugin, Player player) {
         PlayTopMenuHolder holder = new PlayTopMenuHolder();
 
         Inventory inventory = Bukkit.createInventory(
@@ -76,7 +76,7 @@ public final class PlayTopMenu {
         player.openInventory(inventory);
     }
 
-    public static void refresh(CyberSurvival plugin) {
+    public static void refresh(CyberPlaytime plugin) {
         List<PlaytimeEntry> playtimes = new ArrayList<>();
 
         for (OfflinePlayer player : Bukkit.getOfflinePlayers()) {

@@ -49,7 +49,6 @@ public final class Messages {
     // Commands
     public static final Component ECONOMY_UNAVAILABLE = error("The economy system is currently unavailable.");
     public static final Component BALTOP_RELOADED = info("Balance Top messages have been reloaded.");
-    public static final Component PLAYTOP_RELOADED = info("Playtime Top messages have been reloaded.");
     public static final Component USAGE_CUSTOM_ENCHANT = error("Usage: /customenchant give <player> <enchant>");
     public static final Component PLAYER_NOT_FOUND = error("Player not found.");
     public static final Component NOT_HOLDING_ITEM = error("That player is not holding an item.");
@@ -71,12 +70,10 @@ public final class Messages {
 
     // Menu titles
     public static final Component BALTOP_TITLE = Component.text("Balance Top", CUSTOM);
-    public static final Component PLAYTOP_TITLE = Component.text("Playtime Top", CUSTOM);
     public static final Component RANKS_TITLE = Component.text("Ranks", CUSTOM, TextDecoration.BOLD);
 
     // Menu items
     public static final Component YOUR_BALANCE_NAME = item("Your Balance", CUSTOM);
-    public static final Component YOUR_PLAYTIME_NAME = item("Your Playtime", CUSTOM);
     public static final Component UNRANKED_LINE = loreValue("Position", Component.text("Unranked", CUSTOM));
 
     // Item names
@@ -133,21 +130,6 @@ public final class Messages {
         return toggled("Chat visibility", enabled);
     }
 
-    public static Component playtime(String playtime) {
-        return PREFIX
-                .append(Component.text("Your playtime is ", NamedTextColor.WHITE))
-                .append(Component.text(playtime, CUSTOM))
-                .append(Component.text(".", NamedTextColor.WHITE));
-    }
-
-    public static Component playtimeOther(String playerName, String playtime) {
-        return PREFIX
-                .append(Component.text(playerName, CUSTOM))
-                .append(Component.text("'s playtime is ", NamedTextColor.WHITE))
-                .append(Component.text(playtime, CUSTOM))
-                .append(Component.text(".", NamedTextColor.WHITE));
-    }
-
     public static Component enchantApplied(String playerName) {
         return Component.text("Applied ", NamedTextColor.GREEN)
                 .append(Component.text("AutoSmelt", NamedTextColor.GOLD))
@@ -165,10 +147,6 @@ public final class Messages {
 
     public static Component balanceLine(String balance) {
         return loreValue("Balance", Component.text("$" + balance, CUSTOM));
-    }
-
-    public static Component playtimeLine(String playtime) {
-        return loreValue("Playtime", Component.text(playtime, CUSTOM));
     }
 
     public static Component positionLine(int position) {

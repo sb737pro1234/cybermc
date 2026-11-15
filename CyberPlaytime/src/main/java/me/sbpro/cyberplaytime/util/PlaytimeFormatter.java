@@ -1,4 +1,4 @@
-package me.sbpro.cybersurvival.util;
+package me.sbpro.cyberplaytime.util;
 
 public final class PlaytimeFormatter {
 

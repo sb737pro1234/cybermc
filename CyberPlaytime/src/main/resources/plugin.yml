@@ -1,0 +1,36 @@
+name: CyberPlaytime
+version: '1.0'
+main: me.sbpro.cyberplaytime.CyberPlaytime
+api-version: '26.2'
+author: SBPro
+description: Cyber playtime commands, leaderboard and rewards.
+softdepend:
+  - PlaceholderAPI
+commands:
+  playtop:
+    description: View the players with the most playtime.
+    usage: /playtop [reload]
+    aliases:
+      - playtimetop
+      - topplaytime
+    permission: cyber.playtop
+  playtime:
+    description: View your or another player's total playtime, or open playtime rewards.
+    usage: /playtime [player|rewards]
+    permission: cyber.playtop
+  playtimerewards:
+    description: Opens the playtime rewards menu.
+    usage: /playtimerewards [reset <player> [milestone]]
+    aliases:
+      - ptrewards
+    permission: cyber.playtime.rewards
+permissions:
+  cyber.playtime.rewards:
+    description: Allows opening the playtime rewards menu and claiming rewards.
+    default: true
+  cyber.playtime.admin:
+    description: Allows /playtime rewards reset.
+    default: op
+  cyber.playtop:
+    description: Allows /playtop and /playtime.
+    default: true

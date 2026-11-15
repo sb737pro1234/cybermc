@@ -6,9 +6,6 @@ import java.util.Set;
 import java.util.UUID;
 
 // Bukkit Imports
-import me.sbpro.cybersurvival.commands.playtop.PlayTimeCommand;
-import me.sbpro.cybersurvival.commands.playtop.PlayTopCommand;
-import me.sbpro.cybersurvival.commands.playtop.PlayTopListener;
 import me.sbpro.cybersurvival.commands.ranks.RanksCommand;
 import me.sbpro.cybersurvival.commands.ranks.RanksListener;
 import org.bukkit.*;
@@ -33,7 +30,6 @@ import me.sbpro.cybersurvival.commands.baltop.BalTopCommand;
 import me.sbpro.cybersurvival.commands.baltop.BalTopListener;
 import me.sbpro.cybersurvival.commands.baltop.BalTopMenu;
 import me.sbpro.cybersurvival.listeners.HidePlayerListener;
-import me.sbpro.cybersurvival.placeholder.SurvivalPlaceholderExpansion;
 
 public final class CyberSurvival extends JavaPlugin implements Listener {
 
@@ -169,18 +165,6 @@ public final class CyberSurvival extends JavaPlugin implements Listener {
 
         getServer().getPluginManager().registerEvents(new RanksListener(), this);
         getCommand("ranks").setExecutor(new RanksCommand());
-
-        getCommand("playtop").setExecutor(new PlayTopCommand(this));
-        getServer().getPluginManager().registerEvents(new PlayTopListener(), this);
-        PlayTimeCommand playTimeCommand = new PlayTimeCommand();
-        getCommand("playtime").setExecutor(playTimeCommand);
-        getCommand("playtime").setTabCompleter(playTimeCommand);
-
-        // PlaceholderAPI
-        if (getServer().getPluginManager().isPluginEnabled("PlaceholderAPI")) {
-            new SurvivalPlaceholderExpansion(this).register();
-            getLogger().info("PlaceholderAPI expansion registered: %cybersurvival%.");
-        }
 
         getCommand("reboot").setExecutor(new RebootCommand(this));
          getServer().getPluginManager().registerEvents(new StartupJoinGate(this), this);

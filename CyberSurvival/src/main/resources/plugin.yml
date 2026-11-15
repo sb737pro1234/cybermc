@@ -14,7 +14,6 @@ softdepend:
   - Essentials
   - LuckPerms
   - CyberTeleport
-  - PlaceholderAPI
 
 commands:
 
@@ -70,18 +69,6 @@ commands:
       - topbalance
     permission: cyber.baltop
 
-  playtop:
-    description: View the players with the most playtime
-    permission: cyber.playtop
-    aliases:
-      - playtimetop
-      - topplaytime
-
-  playtime:
-    description: View your or another player's total playtime
-    usage: /playtime [player]
-    permission: cyber.playtop
-
   ranks:
     description: View the ranks
     usage: "/ranks"
@@ -126,9 +113,6 @@ permissions:
     default: true
 
   cyber.baltop:
-    default: true
-
-  cyber.playtop:
     default: true
 
 
