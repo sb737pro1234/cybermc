@@ -27,7 +27,7 @@ public final class Messages {
             .build();
 
     public static final Component PLAYER_ONLY = Component.text(
-            "You must be a deleteLorePlayer to use this command.",
+            "You must be a player to use this command.",
             NamedTextColor.RED
     );
 
@@ -146,13 +146,13 @@ public final class Messages {
             .decoration(TextDecoration.ITALIC, false);
     }
 
-    public static final Component SUS_LORE_SPECTATE = Component.text("Left click to spectate deleteLorePlayer", CUSTOM)
+    public static final Component SUS_LORE_SPECTATE = Component.text("Left click to spectate player", CUSTOM)
             .decoration(TextDecoration.ITALIC, false);
 
-    public static final Component SUS_LORE_ADD = Component.text("Right click to change/add another deleteLoreReason", CUSTOM)
+    public static final Component SUS_LORE_ADD = Component.text("Right click to change/add another reason", CUSTOM)
             .decoration(TextDecoration.ITALIC, false);
 
-    public static final Component SUS_LORE_DELETE = Component.text("Shift click to delete deleteLoreReason", CUSTOM)
+    public static final Component SUS_LORE_DELETE = Component.text("Shift click to delete reason", CUSTOM)
             .decoration(TextDecoration.ITALIC, false);
 
     public static final Component SUS_PREVIOUS_PAGE = Component.text("Previous Page", CUSTOM, TextDecoration.BOLD)
@@ -216,7 +216,7 @@ public final class Messages {
             .decoration(TextDecoration.ITALIC, false);
     }
 
-    public static final Component CLICK_TO_ADD_REASON = Component.text("Click to add this SUS deleteLoreReason.", NamedTextColor.WHITE)
+    public static final Component CLICK_TO_ADD_REASON = Component.text("Click to add this SUS reason.", NamedTextColor.WHITE)
             .decoration(TextDecoration.ITALIC, false);
 
     public static Component susNoteOption(String noteReason) {
@@ -224,7 +224,7 @@ public final class Messages {
             .decoration(TextDecoration.ITALIC, false);
     }
 
-    public static final Component CLICK_TO_REMOVE_REASON = Component.text("Click to remove this deleteLoreReason.", NamedTextColor.WHITE)
+    public static final Component CLICK_TO_REMOVE_REASON = Component.text("Click to remove this reason.", NamedTextColor.WHITE)
             .decoration(TextDecoration.ITALIC, false);
 
     // ============================================================
@@ -495,16 +495,23 @@ public final class Messages {
     // Staff guide
     // ============================================================
 
-    public static final Component STAFF_GUIDE_TITLE = Component.text("Staff Guide", CUSTOM);
-    public static final Component STAFF_PROTOCOL_TITLE = Component.text("Staff Protocol", CUSTOM);
-    public static final Component STAFF_COMMANDS_TITLE = Component.text("Staff Commands", CUSTOM);
+    public static final Component STAFF_GUIDE_TITLE = guideTitle("Staff Guide");
+    public static final Component STAFF_PROTOCOL_TITLE = guideTitle("Staff Protocol");
+    public static final Component STAFF_COMMANDS_TITLE = guideTitle("Staff Commands");
 
-    public static Component guideItemName(String name) {
-        return Component.text(name, CUSTOM).decoration(TextDecoration.ITALIC, false);
+    public static final Component GUIDE_BACK = Component.text("Back", NamedTextColor.WHITE);
+    public static final Component GUIDE_CLOSE = Component.text("Close", NamedTextColor.WHITE);
+
+    public static Component guideTitle(String title) {
+        return Component.text(title, CUSTOM, TextDecoration.BOLD);
     }
 
-    public static Component guideArguments() {
-        return Component.text("Arguments:", CUSTOM).decoration(TextDecoration.ITALIC, false);
+    public static Component guideButton(String label) {
+        return Component.text(label, CUSTOM);
+    }
+
+    public static Component guideHeading(String heading) {
+        return Component.text(heading, CUSTOM, TextDecoration.BOLD);
     }
 
     public static Component guideStepNumber(int number) {
@@ -513,6 +520,104 @@ public final class Messages {
 
     public static Component guideCommand(String command) {
         return Component.text(command, CUSTOM);
+    }
+
+    // ============================================================
+    // Vanish
+    // ============================================================
+
+    public static final Component VANISH_ACTION_BAR = Component.text("YOU ARE VANISHED", CUSTOM, TextDecoration.BOLD);
+
+    // /vanish menu
+    public static final Component VANISH_MENU_TITLE = Component.text("Vanish", CUSTOM, TextDecoration.BOLD);
+    public static final Component VANISH_MENU_BODY = Component.text(
+            "Toggle vanish, and choose what you can do while vanished.", NamedTextColor.WHITE);
+    public static final Component VANISH_MENU_CLOSE_LABEL = Component.text("Close", NamedTextColor.WHITE);
+    public static final Component VANISH_MENU_TOGGLE_TOOLTIP = Component.text(
+            "Players can't see you. Staff of the same or a higher vanish level can.", NamedTextColor.WHITE);
+    public static final Component VANISH_MENU_RESET_LABEL = Component.text("Reset Settings", NamedTextColor.RED);
+    public static final Component VANISH_MENU_RESET_TOOLTIP = Component.text(
+            "Puts every vanish setting back to its default.", NamedTextColor.WHITE);
+
+    public static final Component VANISH_RULES_RESET = PREFIX
+            .append(Component.text("Your vanish settings have been reset.", NamedTextColor.WHITE));
+
+    public static Component vanishMenuToggleLabel(boolean vanished) {
+        return Component.text("Vanish: ", NamedTextColor.WHITE)
+                .append(vanished
+                        ? Component.text("Enabled", NamedTextColor.GREEN)
+                        : Component.text("Disabled", NamedTextColor.RED));
+    }
+
+    public static Component vanishMenuRuleLabel(String label, boolean enabled) {
+        return Component.text(label + ": ", NamedTextColor.WHITE)
+                .append(enabled
+                        ? Component.text("Enabled", NamedTextColor.GREEN)
+                        : Component.text("Disabled", NamedTextColor.RED));
+    }
+
+    public static Component vanishMenuRuleTooltip(String description, boolean defaultValue) {
+        return Component.text(description + ".", NamedTextColor.WHITE)
+                .append(Component.newline())
+                .append(Component.text("Default: " + (defaultValue ? "Enabled" : "Disabled"), NamedTextColor.GRAY));
+    }
+
+    public static final Component VANISH_ENABLED = PREFIX
+            .append(Component.text("You are now ", NamedTextColor.WHITE))
+            .append(Component.text("vanished", CUSTOM))
+            .append(Component.text(".", NamedTextColor.WHITE));
+
+    public static final Component VANISH_DISABLED = PREFIX
+            .append(Component.text("You are no longer ", NamedTextColor.WHITE))
+            .append(Component.text("vanished", CUSTOM))
+            .append(Component.text(".", NamedTextColor.WHITE));
+
+    public static final Component VANISH_USAGE = usage("/vanish [player|list]");
+    public static final Component VANISH_OTHERS_NO_PERMISSION = error("You do not have permission to vanish other players.");
+    public static final Component PLAYER_NOT_ONLINE = error("That player is not online.");
+
+    public static final Component SILENT_CONTAINER_TITLE = Component.text("Silent View (read only)", CUSTOM);
+
+    public static final Component SILENT_CONTAINER_OPENED = PREFIX
+            .append(Component.text("Opened silently (view only). Sneak + right-click to open it normally.", NamedTextColor.WHITE));
+
+
+    public static Component vanishToggledOther(String name, boolean vanished) {
+        return PREFIX
+                .append(Component.text(name, CUSTOM))
+                .append(Component.text(vanished ? " is now vanished." : " is no longer vanished.", NamedTextColor.WHITE));
+    }
+
+    /** Shown to staff who can still see the player when they vanish / unvanish. */
+    public static Component vanishStaffNotice(String name, boolean vanished) {
+        return PREFIX
+                .append(Component.text(name, CUSTOM))
+                .append(Component.text(vanished ? " has vanished." : " has unvanished.", NamedTextColor.WHITE));
+    }
+
+    public static Component vanishList(List<String> names) {
+        if (names.isEmpty()) {
+            return PREFIX.append(Component.text("Nobody is vanished.", NamedTextColor.WHITE));
+        }
+        return PREFIX
+                .append(Component.text("Vanished (" + names.size() + "): ", NamedTextColor.WHITE))
+                .append(Component.text(String.join(", ", names), CUSTOM));
+    }
+
+    /** Same format as the Cyber plugin's real join message. */
+    public static Component fakeJoinMessage(Component displayName) {
+        return Component.text("[", NamedTextColor.DARK_GRAY)
+                .append(Component.text("+", NamedTextColor.GREEN, TextDecoration.BOLD))
+                .append(Component.text("] ", NamedTextColor.DARK_GRAY))
+                .append(displayName.colorIfAbsent(NamedTextColor.WHITE));
+    }
+
+    /** Same format as the Cyber plugin's real quit message. */
+    public static Component fakeQuitMessage(Component displayName) {
+        return Component.text("[", NamedTextColor.DARK_GRAY)
+                .append(Component.text("-", NamedTextColor.RED, TextDecoration.BOLD))
+                .append(Component.text("] ", NamedTextColor.DARK_GRAY))
+                .append(displayName.colorIfAbsent(NamedTextColor.WHITE));
     }
 
     private Messages() {

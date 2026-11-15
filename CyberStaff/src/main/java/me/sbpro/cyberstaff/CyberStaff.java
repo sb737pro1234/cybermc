@@ -7,7 +7,6 @@ import me.sbpro.cyberstaff.commands.clearchat.ClearChatCommand;
 import me.sbpro.cyberstaff.commands.clearchat.ClearChatListener;
 import me.sbpro.cyberstaff.commands.sign.SignCommand;
 import me.sbpro.cyberstaff.commands.staffguide.StaffGuideCommand;
-import me.sbpro.cyberstaff.commands.staffguide.StaffGuideListener;
 import me.sbpro.cyberstaff.config.PunishmentConfig;
 import me.sbpro.cyberstaff.commands.CyberStaffCommand;
 import me.sbpro.cyberstaff.database.DatabaseManager;
@@ -29,6 +28,10 @@ import me.sbpro.cyberstaff.sus.SusCommand;
 import me.sbpro.cyberstaff.sus.SusManager;
 import me.sbpro.cyberstaff.sus.SusMenuListener;
 import me.sbpro.cyberstaff.sus.SusRepository;
+import me.sbpro.cyberstaff.vanish.VanishCommand;
+import me.sbpro.cyberstaff.vanish.VanishListener;
+import me.sbpro.cyberstaff.vanish.VanishManager;
+import me.sbpro.cyberstaff.vanish.VanishMenu;
 import org.bukkit.plugin.java.JavaPlugin;
 
 public final class CyberStaff extends JavaPlugin {
@@ -45,6 +48,7 @@ public final class CyberStaff extends JavaPlugin {
     private SusRepository susRepository;
     private SusManager susManager;
     private StaffChatManager staffChatManager;
+    private VanishManager vanishManager;
 
     @Override
     public void onEnable() {
@@ -398,7 +402,21 @@ public final class CyberStaff extends JavaPlugin {
         );
 
         getCommand("staffguide").setExecutor(new StaffGuideCommand());
-        getServer().getPluginManager().registerEvents(new StaffGuideListener(), this);
+
+        /*
+         * ============================================================
+         *                        VANISH
+         * ============================================================
+         */
+
+        this.vanishManager = new VanishManager(this);
+        vanishManager.start();
+
+        VanishCommand vanishCommand = new VanishCommand(vanishManager, new VanishMenu(this, vanishManager));
+        getCommand("vanish").setExecutor(vanishCommand);
+        getCommand("vanish").setTabCompleter(vanishCommand);
+
+        getServer().getPluginManager().registerEvents(new VanishListener(vanishManager), this);
     }
 
     @Override
@@ -431,6 +449,14 @@ public final class CyberStaff extends JavaPlugin {
         if (staffChatManager != null) {
             staffChatManager.stop();
         }
+
+        if (vanishManager != null) {
+            vanishManager.shutdown();
+        }
+    }
+
+    public VanishManager getVanishManager() {
+        return vanishManager;
     }
 
     public DatabaseManager getDatabaseManager() {

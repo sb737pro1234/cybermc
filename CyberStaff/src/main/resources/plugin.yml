@@ -60,6 +60,13 @@ commands:
     usage: /sign
     permission: cyber.staff.sign
 
+  vanish:
+    description: Opens the vanish menu.
+    usage: /vanish [player|list]
+    permission: cyber.staff.vanish
+    aliases:
+      - v
+
   staffguide:
     permission: cyber.staff
     description: Shows staff tutorial
@@ -106,3 +113,13 @@ permissions:
 
   cyber.staff.sign:
     default: op
+
+  # Vanish level 1 (moderators): can vanish, sees level 1 vanished staff.
+  cyber.staff.vanish:
+    default: op
+
+  # Vanish level 2 (admins): sees all vanished staff, can vanish others.
+  cyber.staff.vanish.admin:
+    default: op
+    children:
+      cyber.staff.vanish: true
