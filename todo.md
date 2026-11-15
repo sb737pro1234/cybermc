@@ -20,8 +20,6 @@
 
 ### Change Plugins:
 - Add 6 rows of enderchest to CyberSurvival
-- Update stats colour to match the kills placeholder color in plugins/TAB/config.yml
-- Update `/trash` menu titles 
 
 ### Other:
 - Add Items to Shop: Ice, Dirt + Sand Variants

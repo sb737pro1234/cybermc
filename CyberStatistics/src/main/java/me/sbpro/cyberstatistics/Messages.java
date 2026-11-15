@@ -7,7 +7,7 @@ import net.kyori.adventure.text.format.TextDecoration;
 
 public final class Messages {
 
-    public static final TextColor CUSTOM = TextColor.color(0x00AAFF);
+    public static final TextColor CUSTOM = TextColor.color(0xFF5F1F);
 
     public static final Component PREFIX = Component.text()
             .append(Component.text("Cyber", CUSTOM, TextDecoration.BOLD))
@@ -33,7 +33,6 @@ public final class Messages {
     public static final Component CLOSE_BUTTON_HINT = Component.text("Close statistics", NamedTextColor.WHITE);
 
     public static final Component SUMMARY_NAME = Component.text("Player Summary", CUSTOM);
-    public static final Component CLICK_TO_VIEW = Component.text("Click to view", NamedTextColor.DARK_GRAY);
 
     public static final Component UNKNOWN = Component.text("Unknown", NamedTextColor.WHITE);
 
@@ -43,10 +42,10 @@ public final class Messages {
     /** Title of the main statistics inventory. */
     public static Component statisticsTitle(boolean ownStatistics, String targetName) {
         if (ownStatistics) {
-            return Component.text("Statistics", CUSTOM);
+            return Component.text("Statistics", CUSTOM, TextDecoration.BOLD);
         }
-        return Component.text("Statistics for ", NamedTextColor.WHITE)
-                .append(Component.text(targetName, CUSTOM));
+        return Component.text("Statistics for ", NamedTextColor.WHITE, TextDecoration.BOLD)
+                .append(Component.text(targetName, CUSTOM, TextDecoration.BOLD));
     }
 
     /** Title of a category inventory. */

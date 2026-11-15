@@ -180,9 +180,7 @@ public class StatisticsMenu {
                 category.icon,
                 Messages.categoryButton(category.title),
                 List.of(
-                        Messages.categoryButtonHint(category.description),
-                        Component.empty(),
-                        Messages.CLICK_TO_VIEW
+                        Messages.categoryButtonHint(category.description)
                 )
         );
     }
