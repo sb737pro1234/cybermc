@@ -42,7 +42,7 @@ public class ConfirmHolder implements InventoryHolder {
         this.inventory = Bukkit.createInventory(
                 this,
                 SIZE,
-                Component.text("Confirm Trash", NamedTextColor.RED)
+                Component.text("Confirm Trash", NamedTextColor.RED, TextDecoration.BOLD)
         );
 
         inventory.setItem(CONFIRM_SLOT, confirmButton());

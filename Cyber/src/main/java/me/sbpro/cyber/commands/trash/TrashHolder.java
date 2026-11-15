@@ -32,7 +32,7 @@ public class TrashHolder implements InventoryHolder {
         this.inventory = Bukkit.createInventory(
                 this,
                 SIZE,
-                Component.text("Trash", NamedTextColor.DARK_GRAY)
+                Component.text("Trash", NamedTextColor.RED, TextDecoration.BOLD)
         );
         this.inventory.setItem(BUTTON_SLOT, triggerButton());
     }
