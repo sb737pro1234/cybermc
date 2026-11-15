@@ -587,6 +587,9 @@ public final class Messages {
     // /staff
     public static final Component NO_STAFF_ONLINE = Component.text("There are currently no staff online.", NamedTextColor.RED);
 
+    /** Shown after vanished staff in /staff, only to viewers allowed to see them. */
+    public static final Component STAFF_VANISHED_TAG = Component.text(" [V]", NamedTextColor.GRAY);
+
     public static Component staffOnlineHeader(int count) {
         return Component.text("Staff Online ", CUSTOM, TextDecoration.BOLD)
                 .append(Component.text("(" + count + ")", NamedTextColor.DARK_GRAY));

@@ -12,6 +12,7 @@ import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
+import org.bukkit.metadata.MetadataValue;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -37,7 +38,15 @@ public class StaffCommand implements CommandExecutor {
                 continue;
             }
 
-            if (sender instanceof Player viewer
+            /*
+             * Vanished staff (CyberStaff /vanish) only show to viewers
+             * allowed to see them, tagged [V]. canSee is not checked for
+             * everyone else, so hub/visibility toggles don't empty the list.
+             */
+            boolean vanished = isVanished(player);
+
+            if (vanished
+                    && sender instanceof Player viewer
                     && !viewer.canSee(player)) {
                 continue;
             }
@@ -70,7 +79,8 @@ public class StaffCommand implements CommandExecutor {
                     new StaffEntry(
                             player.getName(),
                             prefix,
-                            weight
+                            weight,
+                            vanished
                     )
             );
         }
@@ -94,19 +104,34 @@ public class StaffCommand implements CommandExecutor {
 
         for (StaffEntry entry : staffMembers) {
 
-            sender.sendMessage(
-                    LegacyText.deserialize(entry.prefix())
-                            .append(Component.text(entry.name()))
-            );
+            Component line = LegacyText.deserialize(entry.prefix())
+                    .append(Component.text(entry.name()));
+
+            if (entry.vanished()) {
+                line = line.append(Messages.STAFF_VANISHED_TAG);
+            }
+
+            sender.sendMessage(line);
         }
 
         return true;
     }
 
+    /** True if a vanish plugin (CyberStaff) has flagged the player as vanished. */
+    private static boolean isVanished(Player player) {
+        for (MetadataValue value : player.getMetadata("vanished")) {
+            if (value.asBoolean()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     private record StaffEntry(
             String name,
             String prefix,
-            int weight
+            int weight,
+            boolean vanished
     ) {
     }
 }
