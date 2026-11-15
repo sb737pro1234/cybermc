@@ -7,7 +7,7 @@ import net.kyori.adventure.text.format.TextDecoration;
 
 public final class Messages {
 
-    public static final TextColor CUSTOM = TextColor.color(0xE91E63);
+    public static final TextColor CUSTOM = TextColor.color(0x00AAFF);
 
     public static final Component PREFIX = Component.text()
             .append(Component.text("COMBAT", CUSTOM, TextDecoration.BOLD))
