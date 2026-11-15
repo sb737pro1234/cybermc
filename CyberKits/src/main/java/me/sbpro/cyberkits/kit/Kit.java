@@ -17,8 +17,19 @@ import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
  * @param prefix rank prefix in &amp; codes with &amp;#RRGGBB hex, e.g. "&amp;#6EE7B7&amp;lJ&amp;#5CDEB4&amp;le..."
  * @param slot position in the /kits menu
  * @param cooldown time between claims
+ * @param firstJoinLock how long the kit stays locked after a player's first join, or null to use the normal cooldown
  */
-public record Kit(String id, String name, String prefix, int slot, Duration cooldown) {
+public record Kit(String id, String name, String prefix, int slot, Duration cooldown, Duration firstJoinLock) {
+
+    /** Kit whose first-join lock is just its normal cooldown. */
+    public Kit(String id, String name, String prefix, int slot, Duration cooldown) {
+        this(id, name, prefix, slot, cooldown, null);
+    }
+
+    /** How long the kit is locked after a player's first join. */
+    public Duration firstJoinLockOrCooldown() {
+        return firstJoinLock != null ? firstJoinLock : cooldown;
+    }
 
     private static final LegacyComponentSerializer LEGACY = LegacyComponentSerializer.builder()
             .character('&')

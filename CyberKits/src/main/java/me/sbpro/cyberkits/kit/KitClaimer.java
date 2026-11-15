@@ -72,7 +72,7 @@ public final class KitClaimer {
 
     /**
      * First join: gives the Starter kit's items directly (no note; anything that doesn't fit is dropped)
-     * and locks EVERY kit for its full cooldown, so each kit first unlocks after its configured time.
+     * and locks EVERY kit: for its first-join lock if it has one (Bishop and above: 2 days), otherwise its cooldown.
      */
     public void giveFirstJoin(Player player, Kit kit) {
         List<ItemStack> items = kitItems.items(kit);
@@ -84,7 +84,7 @@ public final class KitClaimer {
             player.sendMessage(Messages.firstJoinKit(kit));
         }
 
-        cooldowns.start(player.getUniqueId(), null, Kits.KITS);
+        cooldowns.startFirstJoin(player.getUniqueId(), Kits.KITS);
     }
 
     /** Whether every item fits into a copy of the given storage contents (36 main inventory slots). */

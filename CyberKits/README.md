@@ -17,7 +17,9 @@ CyberKits is a Paper 26.2 rank kit plugin for the Cyber network.
 
 - Kits are named with the rank prefix (gradient) followed by " Kit" in the prefix's last hex colour.
 - On a player's **first join**, the Starter kit's items go straight into their inventory (no note), and **every** kit is
-  locked for its full cooldown. For example, Cyber first unlocks 168h after a player first joins, even if they have the rank.
+  locked. Starter, Jester and Squire stay locked for their normal cooldown. Bishop and above have a 2-day first-join
+  lock instead (`FIRST_JOIN_LOCK` in `Kits.java`), so new players can claim them 2 days after joining. After that first
+  claim, the normal cooldown applies. The kit lore explains this to players.
 - Each kit only checks its own permission. To let higher ranks claim lower kits, use LuckPerms group inheritance.
 
 ## Menu (`/kits`)

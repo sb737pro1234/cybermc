@@ -42,6 +42,15 @@ public final class CooldownManager {
         save();
     }
 
+    /** First join: locks every kit for its first-join lock (or its normal cooldown if it has none). */
+    public void startFirstJoin(UUID player, Iterable<Kit> all) {
+        Map<String, Long> times = readyAt.computeIfAbsent(player, uuid -> new HashMap<>());
+        long now = System.currentTimeMillis();
+
+        for (Kit kit : all) times.put(kit.id(), now + kit.firstJoinLockOrCooldown().toMillis());
+        save();
+    }
+
     /** Clears the cooldown on the kit (or every kit if null). */
     public void reset(UUID player, Kit kit) {
         Map<String, Long> times = readyAt.get(player);

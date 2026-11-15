@@ -129,7 +129,7 @@ public final class Messages {
     public static List<Component> kitLoreClaimable(Kit kit) {
         List<Component> lore = new ArrayList<>();
         lore.add(plain("Status: ", NamedTextColor.GRAY).append(plain("Claimable", NamedTextColor.GREEN)));
-        lore.add(cooldownLine(kit));
+        addFirstJoinNote(lore, kit);
         lore.add(Component.empty());
         lore.add(plain("Left-click to claim a Kit Note!", NamedTextColor.GREEN));
         lore.add(plain("Right-click to preview.", NamedTextColor.GRAY));
@@ -139,8 +139,8 @@ public final class Messages {
     public static List<Component> kitLoreCooldown(Kit kit, long millis) {
         List<Component> lore = new ArrayList<>();
         lore.add(plain("Status: ", NamedTextColor.GRAY).append(plain("Claimed", NamedTextColor.GOLD)));
-        lore.add(plain("Available in: ", NamedTextColor.GRAY).append(plain(formatTime(millis), CUSTOM)));
-        lore.add(cooldownLine(kit));
+        lore.add(cooldownLine(kit, millis));
+        addFirstJoinNote(lore, kit);
         lore.add(Component.empty());
         lore.add(plain("Right-click to preview.", NamedTextColor.GRAY));
         return lore;
@@ -149,7 +149,7 @@ public final class Messages {
     public static List<Component> kitLoreLocked(Kit kit) {
         List<Component> lore = new ArrayList<>();
         lore.add(plain("Status: ", NamedTextColor.GRAY).append(plain("Locked", NamedTextColor.RED)));
-        lore.add(cooldownLine(kit));
+        addFirstJoinNote(lore, kit);
         lore.add(Component.empty());
         lore.add(plain("You do not have permission", NamedTextColor.RED));
         lore.add(plain("to claim this kit. Requires the ", NamedTextColor.RED)
@@ -160,8 +160,21 @@ public final class Messages {
         return lore;
     }
 
-    private static Component cooldownLine(Kit kit) {
-        return plain("Cooldown: ", NamedTextColor.GRAY).append(plain(formatTime(kit.cooldown().toMillis()), CUSTOM));
+    /** Kits with a first-join lock explain it under the cooldown line. */
+    private static void addFirstJoinNote(List<Component> lore, Kit kit) {
+        if (kit.firstJoinLock() == null) return;
+
+        lore.add(plain("New players can first claim this", NamedTextColor.GRAY));
+        lore.add(plain("kit ", NamedTextColor.GRAY)
+                .append(plain(formatTime(kit.firstJoinLock().toMillis()), CUSTOM))
+                .append(plain(" after first joining.", NamedTextColor.GRAY)));
+    }
+
+    /** "Cooldown: 1d 4h left" — only shown while claimed / in the first-join lock. */
+    private static Component cooldownLine(Kit kit, long remaining) {
+        return plain("Cooldown: ", NamedTextColor.GRAY)
+                .append(plain(formatTime(remaining), CUSTOM))
+                .append(plain(" left", NamedTextColor.GRAY));
     }
 
     // Preview

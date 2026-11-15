@@ -38,10 +38,11 @@ public final class KitsMenuHolder implements InventoryHolder {
     }
 
     private ItemStack icon(Kit kit) {
+        long remaining = plugin.cooldowns().remaining(player.getUniqueId(), kit);
+
         ItemStack item = switch (plugin.claimer().state(player, kit)) {
             case CLAIMABLE -> MenuItems.item(Material.CHEST_MINECART, Messages.kitName(kit), Messages.kitLoreClaimable(kit));
-            case COOLDOWN -> MenuItems.item(Material.MINECART, Messages.kitName(kit),
-                    Messages.kitLoreCooldown(kit, plugin.cooldowns().remaining(player.getUniqueId(), kit)));
+            case COOLDOWN -> MenuItems.item(Material.MINECART, Messages.kitName(kit), Messages.kitLoreCooldown(kit, remaining));
             case LOCKED -> MenuItems.item(Material.FURNACE_MINECART, Messages.kitName(kit), Messages.kitLoreLocked(kit));
         };
         return item;
