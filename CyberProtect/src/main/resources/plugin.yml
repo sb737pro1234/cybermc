@@ -10,8 +10,6 @@ commands:
     description: CyberProtect administration command.
     usage: /cyberprotect reload
     permission: cyber.admin
-    aliases:
-      - grassggprotect
 
 permissions:
   cyber.builder:
