@@ -1,0 +1,99 @@
+# Daily login calendar rewards. The calendar has as many days as are listed here (max 28)
+# and loops back to Day 1 after the last one.
+#
+# Display Name: shown in the menu. Supports & colour codes and &#RRGGBB hex.
+# Command:      run from console on claim; %player% is replaced. One command, or a list of them.
+Rewards:
+  Days:
+    1:
+      Display Name: '&6$250'
+      Command: 'eco give %player% 250'
+    2:
+      Display Name: '&6$500'
+      Command: 'eco give %player% 500'
+    3:
+      Display Name: '&6$750'
+      Command: 'eco give %player% 750'
+    4:
+      Display Name: '&6$1,000'
+      Command: 'eco give %player% 1000'
+    5:
+      Display Name: '&6$1,250'
+      Command: 'eco give %player% 1250'
+    6:
+      Display Name: '&6$1,500'
+      Command: 'eco give %player% 1500'
+    7:
+      Display Name: '&6$3,500 &f+ &b5 CyberCoins'
+      Command:
+        - 'eco give %player% 3500'
+        - 'coins give %player% 5'
+    8:
+      Display Name: '&6$2,000'
+      Command: 'eco give %player% 2000'
+    9:
+      Display Name: '&6$2,250'
+      Command: 'eco give %player% 2250'
+    10:
+      Display Name: '&6$2,500'
+      Command: 'eco give %player% 2500'
+    11:
+      Display Name: '&6$2,750'
+      Command: 'eco give %player% 2750'
+    12:
+      Display Name: '&6$3,000'
+      Command: 'eco give %player% 3000'
+    13:
+      Display Name: '&6$3,250'
+      Command: 'eco give %player% 3250'
+    14:
+      Display Name: '&6$7,000 &f+ &b10 CyberCoins'
+      Command:
+        - 'eco give %player% 7000'
+        - 'coins give %player% 10'
+    15:
+      Display Name: '&6$3,750'
+      Command: 'eco give %player% 3750'
+    16:
+      Display Name: '&6$4,000'
+      Command: 'eco give %player% 4000'
+    17:
+      Display Name: '&6$4,250'
+      Command: 'eco give %player% 4250'
+    18:
+      Display Name: '&6$4,500'
+      Command: 'eco give %player% 4500'
+    19:
+      Display Name: '&6$4,750'
+      Command: 'eco give %player% 4750'
+    20:
+      Display Name: '&6$5,000'
+      Command: 'eco give %player% 5000'
+    21:
+      Display Name: '&6$10,500 &f+ &b15 CyberCoins'
+      Command:
+        - 'eco give %player% 10500'
+        - 'coins give %player% 15'
+    22:
+      Display Name: '&6$5,500'
+      Command: 'eco give %player% 5500'
+    23:
+      Display Name: '&6$5,750'
+      Command: 'eco give %player% 5750'
+    24:
+      Display Name: '&6$6,000'
+      Command: 'eco give %player% 6000'
+    25:
+      Display Name: '&6$6,250'
+      Command: 'eco give %player% 6250'
+    26:
+      Display Name: '&6$6,500'
+      Command: 'eco give %player% 6500'
+    27:
+      Display Name: '&6$6,750'
+      Command: 'eco give %player% 6750'
+    28:
+      Display Name: '&6$14,000 &f+ &b20 CyberCoins'
+      Command:
+        - 'eco give %player% 14000'
+        - 'coins give %player% 20'

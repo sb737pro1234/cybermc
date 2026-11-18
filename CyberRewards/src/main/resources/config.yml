@@ -1,0 +1,3 @@
+# The daily login calendar moves on to the next day at midnight in this timezone.
+# Any Java zone id works, e.g. 'Europe/London', 'America/New_York', 'UTC'.
+Timezone: 'Europe/London'

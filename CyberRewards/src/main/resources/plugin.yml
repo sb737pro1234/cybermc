@@ -1,0 +1,20 @@
+name: CyberRewards
+version: '1.0'
+main: me.sbpro.cyberrewards.CyberRewards
+api-version: '26.2'
+author: SBPro
+description: Cyber rewards (daily login calendar).
+commands:
+  dailylogin:
+    description: Opens the daily login calendar.
+    usage: /dailylogin [setDay <day>|reload]
+    aliases:
+      - daily
+    permission: cyber.rewards.dailylogin
+permissions:
+  cyber.rewards.dailylogin:
+    description: Allows opening the daily login calendar and claiming rewards.
+    default: true
+  cyber.rewards.admin:
+    description: Allows /dailylogin setDay and reload.
+    default: op
