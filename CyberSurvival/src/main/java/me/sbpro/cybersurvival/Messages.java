@@ -19,6 +19,17 @@ public final class Messages {
             .append(Component.text(" » ", NamedTextColor.DARK_GRAY))
             .build();
 
+    // Used for /hub so the message reads as coming from the hub
+    public static final Component HUB_PREFIX = Component.text()
+            .append(Component.text("HUB", CUSTOM, TextDecoration.BOLD))
+            .append(Component.text(" » ", NamedTextColor.DARK_GRAY))
+            .build();
+
+    public static final Component SENDING_TO_HUB = HUB_PREFIX
+            .append(Component.text("Sending you to ", NamedTextColor.WHITE))
+            .append(Component.text("Hub", CUSTOM))
+            .append(Component.text("...", NamedTextColor.WHITE));
+
     // Join title (shown on every join)
     public static final Component JOIN_TITLE = Component.text("CyberMC", CUSTOM, TextDecoration.BOLD);
 

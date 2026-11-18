@@ -8,7 +8,20 @@ load: POSTWORLD
 
 authors: [ SBPro ]
 
+commands:
+  survival:
+    description: Sends you to the survival server.
+    usage: "/survival"
+    aliases:
+      - smp
+    permission: cyber.survival
+
 permissions:
+  cyber.survival:
+    description: Allows players to use /survival
+    default: true
+
+
   cyber.builder:
     description: Bypasses hub protection (build, break, damage, items, etc.)
     default: op

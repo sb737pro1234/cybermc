@@ -19,6 +19,17 @@ public final class Messages {
             .append(Component.text(" » ", NamedTextColor.DARK_GRAY))
             .build();
 
+    // All server-connect messages use the HUB prefix
+    public static final Component SENDING_TO_SURVIVAL = PREFIX
+            .append(Component.text("Sending you to ", NamedTextColor.WHITE))
+            .append(Component.text("Survival", CYBER_BLUE))
+            .append(Component.text("...", NamedTextColor.WHITE));
+
+    public static final Component PLAYER_ONLY = Component.text(
+            "You must be a player to use this command.",
+            NamedTextColor.RED
+    );
+
     // Bossbar
     public static final Component BOSSBAR = Component.text("Use the compass to switch servers!", NamedTextColor.WHITE);
 

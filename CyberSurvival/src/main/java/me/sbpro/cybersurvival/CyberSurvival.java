@@ -29,7 +29,9 @@ import me.sbpro.cybersurvival.commands.*;
 import me.sbpro.cybersurvival.commands.baltop.BalTopCommand;
 import me.sbpro.cybersurvival.commands.baltop.BalTopListener;
 import me.sbpro.cybersurvival.commands.baltop.BalTopMenu;
+import me.sbpro.cybersurvival.commands.hub.HubCommand;
 import me.sbpro.cybersurvival.listeners.HidePlayerListener;
+import me.sbpro.cybersurvival.util.ServerConnector;
 
 public final class CyberSurvival extends JavaPlugin implements Listener {
 
@@ -128,6 +130,9 @@ public final class CyberSurvival extends JavaPlugin implements Listener {
 
         getCommand("baltop").setExecutor(new BalTopCommand(this));
 
+        ServerConnector.register(this);
+        getCommand("hub").setExecutor(new HubCommand(this));
+
         // Listeners / Events
         getServer().getPluginManager().registerEvents(this, this);
         getServer().getPluginManager().registerEvents(new HidePlayerListener(this), this);
@@ -177,6 +182,8 @@ public final class CyberSurvival extends JavaPlugin implements Listener {
         if (bossBarManager != null) {
             bossBarManager.hideAll();
         }
+
+        ServerConnector.unregister(this);
 
         getLogger().info("Cyber » Server Stopping.");
     }

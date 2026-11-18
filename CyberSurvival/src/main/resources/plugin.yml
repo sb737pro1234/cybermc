@@ -76,6 +76,13 @@ commands:
       - perks
       - permissions
 
+  hub:
+    description: Sends you to the hub server.
+    usage: "/hub"
+    aliases:
+      - lobby
+    permission: cyber.hub
+
 
 permissions:
   cyber.restart:
@@ -113,6 +120,10 @@ permissions:
     default: true
 
   cyber.baltop:
+    default: true
+
+  cyber.hub:
+    description: Allows players to use /hub
     default: true
 
 

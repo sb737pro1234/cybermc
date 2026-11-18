@@ -33,6 +33,7 @@ import me.sbpro.cyberhub.protection.HubProtectionListener;
 import me.sbpro.cyberhub.items.selector.ServerConnector;
 import me.sbpro.cyberhub.items.selector.ServerSelector;
 import me.sbpro.cyberhub.items.selector.ServerSelectorListener;
+import me.sbpro.cyberhub.commands.survival.SurvivalCommand;
 
 public final class CyberHub extends JavaPlugin implements Listener {
 
@@ -68,6 +69,7 @@ public final class CyberHub extends JavaPlugin implements Listener {
         getServer().getPluginManager().registerEvents(new HubItemLockListener(this), this);
 
         ServerConnector.register(this);
+        getCommand("survival").setExecutor(new SurvivalCommand(this));
 
         // Covers /reload: anyone already online gets the bossbar
         for (Player player : Bukkit.getOnlinePlayers()) {
