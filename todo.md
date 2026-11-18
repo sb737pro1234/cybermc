@@ -2,9 +2,8 @@
 
 ## ToDo:
 ### Add Plugins:
-- CyberEconomy (Auction, Trade, Withdraw,)
-- CyberRTP
 - CyberRewards (KeyAll, DailyLogin)
+- CyberEconomy (Auction, Trade, Withdraw,)
 - CyberTech (Tech Slots)
 - CyberUtils (Mod)
 - CyberGames (KOTH, Chat Games)

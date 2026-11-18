@@ -1,0 +1,20 @@
+name: CyberRTP
+version: '1.0'
+main: me.sbpro.cyberrtp.CyberRTP
+api-version: '26.2'
+author: SBPro
+description: Cyber random teleport menu for the overworld, nether and end.
+commands:
+  rtp:
+    description: Opens the random teleport menu, starts an RTP to a dimension, or opens the settings menu.
+    usage: /rtp [overworld|nether|end|admin]
+    aliases:
+      - wild
+    permission: cyber.rtp
+permissions:
+  cyber.rtp:
+    description: Allows /rtp.
+    default: true
+  cyber.rtp.admin:
+    description: Allows /rtp admin (edit RTP areas and toggle dimensions).
+    default: op

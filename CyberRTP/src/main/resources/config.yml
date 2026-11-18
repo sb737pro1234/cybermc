@@ -1,0 +1,33 @@
+dimensions:
+  overworld:
+    enabled: true
+    world: world
+    min-x: -50000
+    max-x: 50000
+    min-z: -50000
+    max-z: 50000
+    min-y: 0
+    max-y: 320
+  nether:
+    enabled: true
+    world: world_nether
+    min-x: -15620
+    max-x: 15620
+    min-z: -15620
+    max-z: 15620
+    min-y: 32
+    max-y: 120
+  end:
+    enabled: true
+    world: world_the_end
+    min-x: -50000
+    max-x: 50000
+    min-z: -50000
+    max-z: 50000
+    min-y: 40
+    max-y: 256
+
+teleport:
+  countdown-seconds: 5
+  move-cancel-distance: 2.0
+  max-location-attempts: 80
