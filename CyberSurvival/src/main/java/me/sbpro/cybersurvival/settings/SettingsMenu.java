@@ -68,13 +68,13 @@ public class SettingsMenu {
                 ))
                 .build();
 
-        ActionButton chatButton = ActionButton.create(
-                SettingsMessages.SETTINGS_CHAT,
-                SettingsMessages.SETTINGS_CHAT_AND_COMMUNICATION_SETTINGS,
+        ActionButton generalButton = ActionButton.create(
+                SettingsMessages.SETTINGS_GENERAL,
+                SettingsMessages.SETTINGS_GENERAL_SETTINGS,
                 BUTTON_WIDTH,
                 openDialogAction(
                         player -> player.showDialog(
-                                createChatDialog(plugin, player)
+                                createGeneralDialog(plugin, player)
                         )
                 )
         );
@@ -117,7 +117,7 @@ public class SettingsMenu {
         return createDialog(
                 base,
                 List.of(
-                        chatButton,
+                        generalButton,
                         visualsButton,
                         teleportButton,
                         miscButton
@@ -128,18 +128,18 @@ public class SettingsMenu {
 
     /*
      * ============================================================
-     * CHAT
+     * GENERAL
      * ============================================================
      */
 
-    private static Dialog createChatDialog(
+    private static Dialog createGeneralDialog(
             CyberSurvival plugin,
             Player player
     ) {
 
         DialogBase base = createBase(
-                "Chat",
-                "Manage your chat-related settings."
+                "General",
+                "Manage your general settings."
         );
 
         ActionButton chatVisibilityButton = ActionButton.create(
@@ -168,7 +168,7 @@ public class SettingsMenu {
                                                 clickedPlayer.getUniqueId()
                                         ),
                         clickedPlayer ->
-                                createChatDialog(
+                                createGeneralDialog(
                                         plugin,
                                         clickedPlayer
                                 )
@@ -195,7 +195,7 @@ public class SettingsMenu {
                                             : me.sbpro.cybereconomyplus.Messages.TRADE_TOGGLED_OFF
                             ),
                             clickedPlayer ->
-                                    createChatDialog(
+                                    createGeneralDialog(
                                             plugin,
                                             clickedPlayer
                                     )

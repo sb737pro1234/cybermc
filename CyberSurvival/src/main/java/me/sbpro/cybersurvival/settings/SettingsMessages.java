@@ -8,8 +8,8 @@ final class SettingsMessages {
 
     public static final Component SETTINGS_BACK = Component.text("Back", NamedTextColor.WHITE);
     public static final Component SETTINGS_BOSSBAR = Component.text("Bossbar: ", NamedTextColor.WHITE);
-    public static final Component SETTINGS_CHAT = Component.text("Chat", NamedTextColor.WHITE);
-    public static final Component SETTINGS_CHAT_AND_COMMUNICATION_SETTINGS = Component.text("Chat and communication settings", NamedTextColor.WHITE);
+    public static final Component SETTINGS_GENERAL = Component.text("General", NamedTextColor.WHITE);
+    public static final Component SETTINGS_GENERAL_SETTINGS = Component.text("Chat, trade and other general settings", NamedTextColor.WHITE);
     public static final Component SETTINGS_CHAT_VISIBILITY = Component.text("Chat Visibility: ", NamedTextColor.WHITE);
     public static final Component SETTINGS_CLOSE = Component.text("Close", NamedTextColor.WHITE);
     public static final Component SETTINGS_CLOSE_THE_SETTINGS_MENU = Component.text("Close the settings menu", NamedTextColor.WHITE);
