@@ -30,6 +30,9 @@ final class SettingsMessages {
     public static final Component SETTINGS_TOGGLE_YOUR_JOIN_TITLE = Component.text("Toggle the welcome title shown when you join", NamedTextColor.WHITE);
     public static final Component SETTINGS_TOGGLE_YOUR_BOSSBAR =Component.text("Toggle your bossbar", NamedTextColor.WHITE);
     public static final Component SETTINGS_TOGGLE_YOUR_CHAT_VISIBILITY = Component.text("Toggle your chat visibility", NamedTextColor.WHITE);
+    public static final Component SETTINGS_TRADE_REQUESTS = Component.text("Trade Requests: ", NamedTextColor.WHITE);
+    public static final Component SETTINGS_TRADE_REQUESTS_DESCRIPTION =
+            Component.text("Control whether players can send you /trade requests", NamedTextColor.WHITE);
     public static final Component SETTINGS_TOGGLE_YOUR_NIGHT_VISION = Component.text("Toggle your night vision", NamedTextColor.WHITE);
     public static final Component SETTINGS_TOGGLE_YOUR_PLAYER_GLOW = Component.text("Toggle your player glow", NamedTextColor.WHITE);
     public static final Component SETTINGS_TOGGLE_YOUR_SCOREBOARD = Component.text("Toggle your scoreboard", NamedTextColor.WHITE);

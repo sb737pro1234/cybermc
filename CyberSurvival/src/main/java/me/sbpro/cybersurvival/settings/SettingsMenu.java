@@ -6,6 +6,8 @@ import io.papermc.paper.registry.data.dialog.DialogBase;
 import io.papermc.paper.registry.data.dialog.action.DialogAction;
 import io.papermc.paper.registry.data.dialog.body.DialogBody;
 import io.papermc.paper.registry.data.dialog.type.DialogType;
+import me.sbpro.cybereconomyplus.CyberEconomyPlus;
+import me.sbpro.cybereconomyplus.trade.TradeManager;
 import me.sbpro.cybersurvival.CyberSurvival;
 import me.sbpro.cyberteleport.CyberTeleport;
 import me.sbpro.cyberteleport.settings.TeleportPreferencesManager;
@@ -17,6 +19,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -172,11 +175,53 @@ public class SettingsMenu {
                 )
         );
 
+        List<ActionButton> buttons = new ArrayList<>();
+        buttons.add(chatVisibilityButton);
+
+        // Trade requests live in CyberEconomyPlus; only shown when it's running
+        CyberEconomyPlus economyPlugin = getEconomyPlusPlugin();
+        if (economyPlugin != null) {
+            TradeManager trades = economyPlugin.trades();
+
+            buttons.add(ActionButton.create(
+                    SettingsMessages.SETTINGS_TRADE_REQUESTS.append(stateOf(!trades.isTradeDisabled(player))),
+                    SettingsMessages.SETTINGS_TRADE_REQUESTS_DESCRIPTION,
+                    BUTTON_WIDTH,
+                    categoryToggleAction(
+                            plugin,
+                            clickedPlayer -> clickedPlayer.sendMessage(
+                                    trades.toggle(clickedPlayer)
+                                            ? me.sbpro.cybereconomyplus.Messages.TRADE_TOGGLED_ON
+                                            : me.sbpro.cybereconomyplus.Messages.TRADE_TOGGLED_OFF
+                            ),
+                            clickedPlayer ->
+                                    createChatDialog(
+                                            plugin,
+                                            clickedPlayer
+                                    )
+                    )
+            ));
+        }
+
         return createDialog(
                 base,
-                List.of(chatVisibilityButton),
+                buttons,
                 createBackButton(plugin, player)
         );
+    }
+
+    private static CyberEconomyPlus getEconomyPlusPlugin() {
+
+        Plugin plugin = Bukkit.getPluginManager()
+                .getPlugin("CyberEconomyPlus");
+
+        if (plugin instanceof CyberEconomyPlus economyPlugin
+                && economyPlugin.isEnabled()
+                && economyPlugin.trades() != null) {
+            return economyPlugin;
+        }
+
+        return null;
     }
 
     /*
