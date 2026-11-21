@@ -12,8 +12,8 @@ CyberQuests is a Paper 26.2 quest plugin for the Cyber network.
 
 - `/quests` opens the hub: **Tutorial** in slot 11 and **Quest Board** in slot 15. The Quest Board is locked (and says so
   in its lore) until the Tutorial is finished; clicking it while locked sends a message instead.
-- Tutorial menu (54 slots, also opened directly with `/tutorial`): info book in slot 4, the steps in slots 10-16, 19-25
-  and 28-34 with the Quest Board goal straight after the last step, and a Back button in slot 49. Completed steps are
+- Tutorial menu (54 slots, also opened directly with `/tutorial`): info book in slot 4, the steps in slots 10-16, 19-25,
+  28-34 and 37-43 (up to 27 steps) with the Quest Board goal straight after the last step, and a Back button in slot 49. Completed steps are
   lime glass, the current step shows its item with progress, later steps are gray glass.
 - Active Quests list (Quest Board): a Back button in slot 31 returns to the hub.
 
@@ -27,27 +27,34 @@ Completion messages are only sent to that player, e.g. `QUESTS » You completed 
 |---|---|---|
 | 1 | Do /tutorial | 3 Bread |
 | 2 | Do /rtp | 1 Compass |
-| 3 | Break your first log (any log) | 3 Oak Logs |
-| 4 | Break 16 logs | 2 Apples |
-| 5 | Craft a Crafting Table | 8 Sticks |
-| 6 | Do /homes | 1 White Bed |
-| 7 | Craft a Wooden Pickaxe | 10 Cobblestone |
-| 8 | Mine 16 Stone (or Deepslate) | 3 Bread |
-| 9 | Craft a Stone Pickaxe | 4 Torches |
-| 10 | Mine 8 Coal Ore | 8 Cobblestone |
-| 11 | Do /shop | 1 Chest |
-| 12 | Craft a Furnace | 4 Coal |
-| 13 | Cook 4 food (any cooked meat or fish) | 1 Smoker |
-| 14 | Do /sell | 1 Barrel |
-| 15 | Kill 5 hostile mobs (zombie/skeleton/spider/creeper variants) | 8 Arrows |
-| 16 | Do /coins | 3 Gold Nuggets |
-| 17 | Mine 6 Iron Ore | 8 Coal |
-| 18 | Smelt 6 Iron Ingots | 1 Shield |
-| 19 | Craft an Iron Pickaxe | 16 Torches |
-| 20 | Do /spawn | 3 Steak + Quest Board unlocked |
+| 3 | Do /kits | 1 Bundle |
+| 4 | Break your first log (any log) | 3 Oak Logs |
+| 5 | Break 16 logs | 2 Apples |
+| 6 | Craft a Crafting Table | 8 Sticks |
+| 7 | Do /homes | 1 White Bed |
+| 8 | Do /dailylogin | 1 Cake |
+| 9 | Craft a Wooden Pickaxe | 10 Cobblestone |
+| 10 | Mine 16 Stone (or Deepslate) | 3 Bread |
+| 11 | Craft a Stone Pickaxe | 4 Torches |
+| 12 | Do /playtime | 1 Clock |
+| 13 | Mine 8 Coal Ore | 8 Cobblestone |
+| 14 | Do /mastery | 5 Bottles o' Enchanting |
+| 15 | Do /shop | 1 Chest |
+| 16 | Craft a Furnace | 4 Coal |
+| 17 | Cook 4 food (any cooked meat or fish) | 1 Smoker |
+| 18 | Do /sell | 1 Barrel |
+| 19 | Kill 5 hostile mobs (zombie/skeleton/spider/creeper variants) | 8 Arrows |
+| 20 | Do /coins | 3 Gold Nuggets |
+| 21 | Do /alliance | 1 White Banner |
+| 22 | Mine 6 Iron Ore | 8 Coal |
+| 23 | Smelt 6 Iron Ingots | 1 Shield |
+| 24 | Craft a Bucket | 1 Fishing Rod |
+| 25 | Craft an Iron Pickaxe | 16 Torches |
+| 26 | Mine a Diamond | 1 Golden Apple |
+| 27 | Do /spawn | 3 Steak + Quest Board unlocked |
 
 Command quests (`RUN_COMMAND`) detect any typed command by its label, including commands from other plugins
-(/rtp, /shop and /sell are not CyberMC commands). Aliases count as their main command: add the server's aliases
+(/shop and /sell are not CyberMC commands). Aliases count as their main command: add the server's aliases
 to `Aliases.java` (e.g. `/sellall` -> `/sell`). `plugin:command` forms count too, and a command still counts if
 another plugin cancels it.
 

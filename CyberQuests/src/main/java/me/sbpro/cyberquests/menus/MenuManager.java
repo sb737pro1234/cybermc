@@ -31,14 +31,15 @@ public class MenuManager {
     public static final int QUEST_BOARD_BUTTON_SLOT = 15;
 
     /**
-     * Tutorial menu layout (54 slots): info book on top, steps in three rows of seven, and the Quest Board goal
-     * in the slot straight after the last step. Holds up to 20 steps plus the goal.
+     * Tutorial menu layout (54 slots): info book on top, steps in four rows of seven, and the Quest Board goal
+     * in the slot straight after the last step. Holds up to 27 steps plus the goal.
      */
     public static final int TUTORIAL_INFO_SLOT = 4;
     public static final int[] TUTORIAL_STEP_SLOTS = {
             10, 11, 12, 13, 14, 15, 16,
             19, 20, 21, 22, 23, 24, 25,
-            28, 29, 30, 31, 32, 33, 34};
+            28, 29, 30, 31, 32, 33, 34,
+            37, 38, 39, 40, 41, 42, 43};
     public static final int TUTORIAL_BACK_SLOT = 49;
 
     private record PendingEasify(int slot, String questId) {}

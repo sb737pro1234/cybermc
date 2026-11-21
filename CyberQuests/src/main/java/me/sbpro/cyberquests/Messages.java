@@ -88,7 +88,7 @@ public final class Messages {
     public static final Component TUTORIAL_INFO_NAME = item("Tutorial Quests", CUSTOM);
     public static final List<Component> TUTORIAL_INFO_LORE = List.of(
             lore("Early-game quests that guide you from"),
-            lore("your first log to your first iron pickaxe."),
+            lore("your first log to your first diamond."),
             lore("Complete them in order to earn item rewards."),
             lore(""),
             lore("Finish the Tutorial to unlock the ")

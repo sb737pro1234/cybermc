@@ -24,13 +24,16 @@ public final class Tutorial {
 
         List<TutorialStep> steps = new ArrayList<>();
 
-        // Command quests name only the main command; aliases are in Aliases.java. /rtp, /shop and /sell come from other plugins.
+        // Command quests name only the main command; aliases are in Aliases.java. /shop and /sell come from other plugins.
         steps.add(step("tutorial_open", "Do /tutorial", "Open the Tutorial menu with /tutorial.",
                 QuestType.RUN_COMMAND, List.of("tutorial"), 1,
                 Material.FILLED_MAP, Material.BREAD, 3, "3 Bread"));
         steps.add(step("tutorial_rtp", "Do /rtp", "Teleport somewhere random in the wild with /rtp.",
                 QuestType.RUN_COMMAND, List.of("rtp"), 1,
                 Material.ENDER_PEARL, Material.COMPASS, 1, "1 Compass"));
+        steps.add(step("tutorial_kits", "Do /kits", "See which kits you can claim with /kits.",
+                QuestType.RUN_COMMAND, List.of("kits"), 1,
+                Material.CHEST, Material.BUNDLE, 1, "1 Bundle"));
         steps.add(step("tutorial_first_log", "Break your first log", "Punch a tree and break any log.",
                 QuestType.BREAK_BLOCK, logs, 1,
                 Material.OAK_LOG, Material.OAK_LOG, 3, "3 Oak Logs"));
@@ -43,6 +46,9 @@ public final class Tutorial {
         steps.add(step("tutorial_homes", "Do /homes", "Open your homes menu with /homes.",
                 QuestType.RUN_COMMAND, List.of("homes"), 1,
                 Material.RED_BED, Material.WHITE_BED, 1, "1 White Bed"));
+        steps.add(step("tutorial_daily", "Do /dailylogin", "Check your daily login rewards with /dailylogin.",
+                QuestType.RUN_COMMAND, List.of("dailylogin"), 1,
+                Material.CAKE, Material.CAKE, 1, "1 Cake"));
         steps.add(step("tutorial_wooden_pickaxe", "Craft a Wooden Pickaxe", "Craft a Wooden Pickaxe.",
                 QuestType.CRAFT_ITEM, List.of("WOODEN_PICKAXE"), 1,
                 Material.WOODEN_PICKAXE, Material.COBBLESTONE, 10, "10 Cobblestone"));
@@ -52,9 +58,15 @@ public final class Tutorial {
         steps.add(step("tutorial_stone_pickaxe", "Craft a Stone Pickaxe", "Craft a Stone Pickaxe.",
                 QuestType.CRAFT_ITEM, List.of("STONE_PICKAXE"), 1,
                 Material.STONE_PICKAXE, Material.TORCH, 4, "4 Torches"));
+        steps.add(step("tutorial_playtime", "Do /playtime", "See how long you have played with /playtime.",
+                QuestType.RUN_COMMAND, List.of("playtime"), 1,
+                Material.CLOCK, Material.CLOCK, 1, "1 Clock"));
         steps.add(step("tutorial_coal", "Mine 8 Coal Ore", "Mine 8 Coal Ore or Deepslate Coal Ore.",
                 QuestType.BREAK_BLOCK, List.of("COAL_ORE", "DEEPSLATE_COAL_ORE"), 8,
                 Material.COAL_ORE, Material.COBBLESTONE, 8, "8 Cobblestone"));
+        steps.add(step("tutorial_mastery", "Do /mastery", "Check your skill levels with /mastery.",
+                QuestType.RUN_COMMAND, List.of("mastery"), 1,
+                Material.EXPERIENCE_BOTTLE, Material.EXPERIENCE_BOTTLE, 5, "5 Bottles o' Enchanting"));
         steps.add(step("tutorial_shop", "Do /shop", "Have a look around the server shop with /shop.",
                 QuestType.RUN_COMMAND, List.of("shop"), 1,
                 Material.EMERALD, Material.CHEST, 1, "1 Chest"));
@@ -75,15 +87,24 @@ public final class Tutorial {
         steps.add(step("tutorial_coins", "Do /coins", "Check your coin balance with /coins.",
                 QuestType.RUN_COMMAND, List.of("coins"), 1,
                 Material.SUNFLOWER, Material.GOLD_NUGGET, 3, "3 Gold Nuggets"));
+        steps.add(step("tutorial_alliance", "Do /alliance", "Team up with other players with /alliance.",
+                QuestType.RUN_COMMAND, List.of("alliance"), 1,
+                Material.WHITE_BANNER, Material.WHITE_BANNER, 1, "1 White Banner"));
         steps.add(step("tutorial_iron_ore", "Mine 6 Iron Ore", "Mine 6 Iron Ore or Deepslate Iron Ore.",
                 QuestType.BREAK_BLOCK, List.of("IRON_ORE", "DEEPSLATE_IRON_ORE"), 6,
                 Material.IRON_ORE, Material.COAL, 8, "8 Coal"));
         steps.add(step("tutorial_iron_ingots", "Smelt 6 Iron Ingots", "Smelt 6 Iron Ingots and take them out of a furnace or blast furnace.",
                 QuestType.SMELT_ITEM, List.of("IRON_INGOT"), 6,
                 Material.IRON_INGOT, Material.SHIELD, 1, "1 Shield"));
+        steps.add(step("tutorial_bucket", "Craft a Bucket", "Craft a Bucket from 3 Iron Ingots.",
+                QuestType.CRAFT_ITEM, List.of("BUCKET"), 1,
+                Material.BUCKET, Material.FISHING_ROD, 1, "1 Fishing Rod"));
         steps.add(step("tutorial_iron_pickaxe", "Craft an Iron Pickaxe", "Craft an Iron Pickaxe.",
                 QuestType.CRAFT_ITEM, List.of("IRON_PICKAXE"), 1,
                 Material.IRON_PICKAXE, Material.TORCH, 16, "16 Torches"));
+        steps.add(step("tutorial_diamond", "Mine a Diamond", "Find and mine Diamond Ore or Deepslate Diamond Ore.",
+                QuestType.BREAK_BLOCK, List.of("DIAMOND_ORE", "DEEPSLATE_DIAMOND_ORE"), 1,
+                Material.DIAMOND_ORE, Material.GOLDEN_APPLE, 1, "1 Golden Apple"));
         steps.add(step("tutorial_spawn", "Do /spawn", "Head back to spawn with /spawn to finish the Tutorial.",
                 QuestType.RUN_COMMAND, List.of("spawn"), 1,
                 Material.LODESTONE, Material.COOKED_BEEF, 3, "3 Steak"));

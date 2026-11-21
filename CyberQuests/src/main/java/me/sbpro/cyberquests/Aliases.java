@@ -21,14 +21,19 @@ public final class Aliases {
 
     static {
         // Other plugins
-        add("rtp", "wild", "wilderness", "randomtp");
         add("shop");
         add("sell", "sellall", "sellhand", "sellgui");
 
         // CyberMC plugins
         add("tutorial");
+        add("rtp", "wild", "wilderness", "randomtp");
+        add("kits", "kit");
         add("homes");
+        add("dailylogin", "daily");
+        add("playtime");
+        add("mastery", "m");
         add("coins", "coin", "c");
+        add("alliance");
         add("spawn", "lobby");
     }
 
