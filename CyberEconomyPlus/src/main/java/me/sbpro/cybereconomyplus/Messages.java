@@ -38,6 +38,7 @@ public final class Messages {
     public static final Component TRADE_PREFIX = prefix("TRADE");
     public static final Component AUCTION_PREFIX = prefix("AUCTION");
     public static final Component WITHDRAW_PREFIX = prefix("WITHDRAW");
+    public static final Component PAY_PREFIX = prefix("PAY");
 
     private static Component prefix(String name) {
         return Component.text()
@@ -758,4 +759,51 @@ public final class Messages {
 
     public static final Component MONEY_NOTE_NO_CRAFT = WITHDRAW_PREFIX
             .append(Component.text("Money notes cannot be used for crafting.", NamedTextColor.RED));
+
+    // =============================================================
+    // Pay
+    // =============================================================
+
+    public static final Component PAY_USAGE = PAY_PREFIX
+            .append(Component.text("Usage: ", NamedTextColor.RED))
+            .append(Component.text("/pay <player> <amount>", CUSTOM));
+
+    public static final Component PAY_PLAYER_NOT_FOUND = PAY_PREFIX
+            .append(Component.text("That player could not be found.", NamedTextColor.RED));
+
+    public static final Component PAY_SELF = PAY_PREFIX
+            .append(Component.text("You cannot pay yourself.", NamedTextColor.RED));
+
+    public static final Component PAY_INVALID_AMOUNT = PAY_PREFIX
+            .append(Component.text("That is not a valid amount.", NamedTextColor.RED));
+
+    public static final Component PAY_FAILED = PAY_PREFIX
+            .append(Component.text("The payment could not be processed. No money was taken.", NamedTextColor.RED));
+
+    public static Component payNotEnough(double balance, double amount) {
+        return PAY_PREFIX
+                .append(Component.text("You do not have enough money to make that payment.\n", NamedTextColor.RED))
+                .append(Component.text("Balance: ", NamedTextColor.WHITE))
+                .append(money(balance))
+                .append(Component.text(" | Requested: ", NamedTextColor.WHITE))
+                .append(money(amount));
+    }
+
+    public static Component paySent(String target, double amount) {
+        return PAY_PREFIX
+                .append(Component.text("You sent ", NamedTextColor.WHITE))
+                .append(money(amount))
+                .append(Component.text(" to ", NamedTextColor.WHITE))
+                .append(Component.text(target, CUSTOM))
+                .append(Component.text(".", NamedTextColor.WHITE));
+    }
+
+    public static Component payReceived(String sender, double amount) {
+        return PAY_PREFIX
+                .append(Component.text("You received ", NamedTextColor.WHITE))
+                .append(money(amount))
+                .append(Component.text(" from ", NamedTextColor.WHITE))
+                .append(Component.text(sender, CUSTOM))
+                .append(Component.text(".", NamedTextColor.WHITE));
+    }
 }

@@ -12,6 +12,7 @@ import me.sbpro.cybereconomyplus.auction.AuctionDatabase;
 import me.sbpro.cybereconomyplus.auction.AuctionListener;
 import me.sbpro.cybereconomyplus.auction.AuctionManager;
 import me.sbpro.cybereconomyplus.auction.AuctionMenu;
+import me.sbpro.cybereconomyplus.pay.PayCommand;
 import me.sbpro.cybereconomyplus.trade.TradeCommand;
 import me.sbpro.cybereconomyplus.trade.TradeListener;
 import me.sbpro.cybereconomyplus.trade.TradeManager;
@@ -60,6 +61,10 @@ public final class CyberEconomyPlus extends JavaPlugin {
         WithdrawCommand withdrawCommand = new WithdrawCommand(this);
         getCommand("withdraw").setExecutor(withdrawCommand);
         getCommand("withdraw").setTabCompleter(withdrawCommand);
+
+        PayCommand payCommand = new PayCommand(this);
+        getCommand("pay").setExecutor(payCommand);
+        getCommand("pay").setTabCompleter(payCommand);
 
         getServer().getPluginManager().registerEvents(chatInput, this);
         getServer().getPluginManager().registerEvents(new TradeListener(this), this);

@@ -9,7 +9,7 @@ There is no config file: settings are fixed in `Settings.java` and match the old
 
 `/trade <player>` sends a request with clickable **[ACCEPT]** / **[DENY]** buttons. If they already sent you one,
 it opens the trade straight away. Requests expire after 120 seconds. There is no distance limit, and players in
-spectator mode can't trade. Players can turn trade requests off in CyberSurvival's `/settings` (Chat).
+spectator mode can't trade. Players can turn trade requests off in CyberSurvival's `/settings` (General).
 
 - **Menu:** each player sees their own offer on the left (20 slots, normal item moving and shift-click) and a
   read-only copy of their partner's offer on the right, split by a blue divider.
@@ -48,8 +48,9 @@ only work once. Money notes can't be used in crafting.
 - `/trade <player>`, `/trade accept <player>`, `/trade deny <player>`
 - `/ah` (aliases `/auction`, `/auctionhouse`), `/ah <item>`, `/ah sell <price>`
 - `/withdraw <amount>` (alias `/withdrawmoney`)
+- `/pay <player> <amount>`: pays an online player (amounts like `500`, `2.5k`)
 
-Permissions (default: everyone): `cyber.trade`, `cyber.auction`, `cyber.auction.sell`, `cyber.withdraw`
+Permissions (default: everyone): `cyber.trade`, `cyber.auction`, `cyber.auction.sell`, `cyber.withdraw`, `cyber.pay`
 
 ## Files
 
