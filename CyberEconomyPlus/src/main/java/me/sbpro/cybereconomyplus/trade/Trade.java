@@ -2,8 +2,6 @@ package me.sbpro.cybereconomyplus.trade;
 
 import java.util.List;
 
-import net.milkbowl.vault.economy.Economy;
-
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -11,11 +9,10 @@ import org.bukkit.inventory.ItemStack;
 import me.sbpro.cybereconomyplus.Messages;
 import me.sbpro.cybereconomyplus.Settings;
 import me.sbpro.cybereconomyplus.util.MenuItems;
-import me.sbpro.cybereconomyplus.util.MoneyFormat;
 
 /**
- * An open trade between two players. When both accept, a countdown starts ({@link Settings#TRADE_CONFIRM_SECONDS});
- * any change to either offer cancels both accepts. Money is checked and moved through Vault when it completes.
+ * An open item trade between two players. When both accept, a countdown starts ({@link Settings#TRADE_CONFIRM_SECONDS});
+ * any change to either offer cancels both accepts.
  */
 public final class Trade {
 
@@ -27,8 +24,8 @@ public final class Trade {
     /** Seconds left before completing, or -1 if not counting down. */
     private int countdown = -1;
     private boolean renderQueued;
-    /** When the menus last opened; moving/interacting/commands only cancel the trade after a short grace period. */
-    private long prepTime = System.currentTimeMillis();
+    /** When the menus opened; moving/interacting/commands only cancel the trade after a short grace period. */
+    private final long openedAt = System.currentTimeMillis();
 
     Trade(TradeManager manager, Player first, Player second) {
         this.manager = manager;
@@ -46,10 +43,6 @@ public final class Trade {
         two.player().openInventory(two.menu().getInventory());
     }
 
-    public TradeSide side(Player player) {
-        return one.player().getUniqueId().equals(player.getUniqueId()) ? one : two;
-    }
-
     List<TradeSide> sides() {
         return List.of(one, two);
     }
@@ -58,17 +51,13 @@ public final class Trade {
         return ended;
     }
 
-    /** True while abort.move / abort.interact / abort.command are still ignored after opening. */
+    /** True while abort.move / abort.interact are still ignored after opening. */
     public boolean inGracePeriod() {
-        return System.currentTimeMillis() - prepTime < Settings.TRADE_ABORT_GRACE_MILLIS;
+        return System.currentTimeMillis() - openedAt < Settings.TRADE_ABORT_GRACE_MILLIS;
     }
 
     public int countdown() {
         return countdown;
-    }
-
-    TradeManager manager() {
-        return manager;
     }
 
     // =============================================================
@@ -99,12 +88,7 @@ public final class Trade {
 
     public void toggleAccept(TradeSide side) {
         side.accepted(!side.accepted());
-
-        if (one.accepted() && two.accepted()) {
-            countdown = Settings.TRADE_CONFIRM_SECONDS;
-        } else {
-            countdown = -1;
-        }
+        countdown = one.accepted() && two.accepted() ? Settings.TRADE_CONFIRM_SECONDS : -1;
 
         one.player().playSound(Messages.SOUND_CLICK);
         two.player().playSound(Messages.SOUND_CLICK);
@@ -127,46 +111,6 @@ public final class Trade {
     }
 
     // =============================================================
-    // Money input
-    // =============================================================
-
-    /** Closes the menu and asks for an amount in chat; the trade stays open meanwhile. */
-    public void promptMoney(TradeSide side) {
-        changed();
-        side.inputting(true);
-
-        Player player = side.player();
-        Economy economy = manager.plugin().economy();
-        player.closeInventory();
-        player.sendMessage(Messages.tradeMoneyPrompt(side.money(), economy.getBalance(player)));
-
-        manager.plugin().chatInput().await(player, text -> {
-            if (ended) return;
-            side.inputting(false);
-
-            if (!text.equalsIgnoreCase("cancel")) {
-                double balance = economy.getBalance(player);
-                Double amount = text.trim().equals("0") ? Double.valueOf(0) : MoneyFormat.parse(text);
-
-                if (amount == null) {
-                    player.sendMessage(Messages.TRADE_MONEY_INVALID);
-                    player.playSound(Messages.SOUND_ERROR);
-                } else if (amount > balance) {
-                    player.sendMessage(Messages.tradeMoneyTooMuch(balance));
-                    player.playSound(Messages.SOUND_ERROR);
-                } else {
-                    side.money(amount);
-                    player.sendMessage(Messages.tradeMoneySet(amount));
-                }
-            }
-
-            prepTime = System.currentTimeMillis();
-            player.openInventory(side.menu().getInventory());
-            changed();
-        });
-    }
-
-    // =============================================================
     // Ending
     // =============================================================
 
@@ -181,12 +125,10 @@ public final class Trade {
 
         for (TradeSide side : sides()) {
             Player player = side.player();
-            manager.plugin().chatInput().cancel(player);
             List<ItemStack> items = side.menu().takeOffer();
 
             if (player != closer) closeMenu(player);
-            if (player.isOnline() && !items.isEmpty()) MenuItems.giveOrDrop(player, items.toArray(ItemStack[]::new));
-            else if (!items.isEmpty()) dropAt(player, items);
+            if (!items.isEmpty()) MenuItems.giveOrDrop(player, items.toArray(ItemStack[]::new));
 
             player.sendMessage(Messages.tradeCancelled(side.partner().player().getName()));
             player.playSound(Messages.SOUND_ERROR);
@@ -203,16 +145,6 @@ public final class Trade {
         closeMenu(one.player());
         closeMenu(two.player());
 
-        if (!transferMoney()) {
-            MenuItems.giveOrDrop(one.player(), oneItems.toArray(ItemStack[]::new));
-            MenuItems.giveOrDrop(two.player(), twoItems.toArray(ItemStack[]::new));
-            for (TradeSide side : sides()) {
-                side.player().sendMessage(Messages.TRADE_MONEY_FAILED);
-                side.player().playSound(Messages.SOUND_ERROR);
-            }
-            return;
-        }
-
         MenuItems.giveOrDrop(two.player(), oneItems.toArray(ItemStack[]::new));
         MenuItems.giveOrDrop(one.player(), twoItems.toArray(ItemStack[]::new));
 
@@ -222,34 +154,10 @@ public final class Trade {
         two.player().playSound(Messages.SOUND_SUCCESS);
     }
 
-    /** Takes both offers first, then pays them out. Rolls back if any step fails. */
-    private boolean transferMoney() {
-        Economy economy = manager.plugin().economy();
-        Player first = one.player();
-        Player second = two.player();
-
-        if (one.money() > 0 && !economy.has(first, one.money())) return false;
-        if (two.money() > 0 && !economy.has(second, two.money())) return false;
-
-        if (one.money() > 0 && !economy.withdrawPlayer(first, one.money()).transactionSuccess()) return false;
-        if (two.money() > 0 && !economy.withdrawPlayer(second, two.money()).transactionSuccess()) {
-            if (one.money() > 0) economy.depositPlayer(first, one.money());
-            return false;
-        }
-
-        if (one.money() > 0) economy.depositPlayer(second, one.money());
-        if (two.money() > 0) economy.depositPlayer(first, two.money());
-        return true;
-    }
-
     private void closeMenu(Player player) {
         if (player.getOpenInventory().getTopInventory().getHolder(false) instanceof TradeMenuHolder menu
                 && menu.trade() == this) {
             player.closeInventory();
         }
-    }
-
-    private static void dropAt(Player player, List<ItemStack> items) {
-        items.forEach(item -> player.getWorld().dropItemNaturally(player.getLocation(), item));
     }
 }

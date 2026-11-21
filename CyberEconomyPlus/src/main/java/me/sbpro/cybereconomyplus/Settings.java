@@ -33,7 +33,7 @@ public final class Settings {
 
     // trade-max-distance: -1 (any distance), shift-click-send-request: false, enable-trade-summaries: false,
     // prevent-adding-items-when-inventory-full: true, disallow-same-ip-trade: false,
-    // static-accept-item-amount: false, number-formatting mode 2 (raw) - built into the trade code.
+    // static-accept-item-amount: false - built into the trade code. Trades are items only (no money).
 
     // =============================================================
     // Auction
@@ -57,8 +57,14 @@ public final class Settings {
     /** Highest listing price: 1 trillion. */
     public static final double AUCTION_MAX_PRICE = 1.0E12;
 
-    /** Active listings one player can have at once. */
-    public static final int AUCTION_MAX_LISTINGS = 10;
+    /** Active listings a player can have without a listings permission. */
+    public static final int AUCTION_DEFAULT_LISTINGS = 9;
+
+    /**
+     * Extra listing limits, highest first. Permission cyber.auction.listings.&lt;n&gt; allows n active listings
+     * (Knight 18, Lord 27, King 36, Cyber 45).
+     */
+    public static final int[] AUCTION_LISTING_LIMITS = {45, 36, 27, 18};
 
     // =============================================================
     // Withdraw

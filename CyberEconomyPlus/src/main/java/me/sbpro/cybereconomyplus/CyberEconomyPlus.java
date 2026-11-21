@@ -16,7 +16,8 @@ import me.sbpro.cybereconomyplus.pay.PayCommand;
 import me.sbpro.cybereconomyplus.trade.TradeCommand;
 import me.sbpro.cybereconomyplus.trade.TradeListener;
 import me.sbpro.cybereconomyplus.trade.TradeManager;
-import me.sbpro.cybereconomyplus.util.ChatInput;
+import me.sbpro.cybereconomyplus.util.ConfirmMenu;
+import me.sbpro.cybereconomyplus.util.ConfirmMenuListener;
 import me.sbpro.cybereconomyplus.withdraw.MoneyNoteListener;
 import me.sbpro.cybereconomyplus.withdraw.MoneyNoteManager;
 import me.sbpro.cybereconomyplus.withdraw.WithdrawCommand;
@@ -24,7 +25,6 @@ import me.sbpro.cybereconomyplus.withdraw.WithdrawCommand;
 public final class CyberEconomyPlus extends JavaPlugin {
 
     private Economy economy;
-    private ChatInput chatInput;
     private TradeManager trades;
     private AuctionManager auctions;
     private MoneyNoteManager moneyNotes;
@@ -45,7 +45,6 @@ public final class CyberEconomyPlus extends JavaPlugin {
             return;
         }
 
-        chatInput = new ChatInput(this);
         trades = new TradeManager(this);
         auctions = new AuctionManager(this, database);
         moneyNotes = new MoneyNoteManager(this);
@@ -66,7 +65,7 @@ public final class CyberEconomyPlus extends JavaPlugin {
         getCommand("pay").setExecutor(payCommand);
         getCommand("pay").setTabCompleter(payCommand);
 
-        getServer().getPluginManager().registerEvents(chatInput, this);
+        getServer().getPluginManager().registerEvents(new ConfirmMenuListener(), this);
         getServer().getPluginManager().registerEvents(new TradeListener(this), this);
         getServer().getPluginManager().registerEvents(new AuctionListener(this), this);
         getServer().getPluginManager().registerEvents(new MoneyNoteListener(this), this);
@@ -83,9 +82,10 @@ public final class CyberEconomyPlus extends JavaPlugin {
             trades.save();
         }
 
-        // Close auction menus so nothing can be clicked while the plugin is gone
+        // Close auction and confirm menus so nothing can be clicked while the plugin is gone
         for (Player player : Bukkit.getOnlinePlayers()) {
-            if (player.getOpenInventory().getTopInventory().getHolder(false) instanceof AuctionMenu) {
+            Object holder = player.getOpenInventory().getTopInventory().getHolder(false);
+            if (holder instanceof AuctionMenu || holder instanceof ConfirmMenu) {
                 player.closeInventory();
             }
         }
@@ -103,10 +103,6 @@ public final class CyberEconomyPlus extends JavaPlugin {
 
     public Economy economy() {
         return economy;
-    }
-
-    public ChatInput chatInput() {
-        return chatInput;
     }
 
     public TradeManager trades() {

@@ -103,6 +103,14 @@ public final class AuctionManager {
                 .count();
     }
 
+    /** How many active listings the player may have (cyber.auction.listings.<n>, default 9). */
+    public static int listingLimit(Player player) {
+        for (int limit : Settings.AUCTION_LISTING_LIMITS) {
+            if (player.hasPermission("cyber.auction.listings." + limit)) return limit;
+        }
+        return Settings.AUCTION_DEFAULT_LISTINGS;
+    }
+
     public int activeCount() {
         long now = System.currentTimeMillis();
         return (int) listings.values().stream().filter(listing -> listing.isActive(now)).count();

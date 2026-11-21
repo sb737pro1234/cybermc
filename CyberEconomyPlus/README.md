@@ -11,15 +11,14 @@ There is no config file: settings are fixed in `Settings.java` and match the old
 it opens the trade straight away. Requests expire after 120 seconds. There is no distance limit, and players in
 spectator mode can't trade. Players can turn trade requests off in CyberSurvival's `/settings` (General).
 
+- **Items only:** money can't be added to a trade (use `/pay`).
 - **Menu:** each player sees their own offer on the left (20 slots, normal item moving and shift-click) and a
-  read-only copy of their partner's offer on the right, split by a blue divider.
-- **Money:** click the gold ingot and type an amount in chat (`500`, `2.5k`, `1m`; `0` removes it, `cancel` goes back).
-  Trade amounts are shown raw (no thousands separators).
+  read-only copy of their partner's offer on the right, split by a blue divider. The bottom row holds your accept
+  button and head, and your partner's head and status.
 - **Full inventories:** you can't fill more offer slots than your partner has empty inventory slots.
-- **Accepting:** both players accept, then a 5 second countdown runs (shown as the accept item's amount). Any change
-  to either offer cancels both accepts.
-- **Completing:** money is checked and moved through Vault first; if either player no longer has it, the trade fails
-  and items are returned. Only a short "trade complete" message is sent (no summary).
+- **Accepting:** both players accept, then a 5 second countdown runs, shown as the amount on both green concretes.
+  Any change to either offer cancels both accepts.
+- **Completing:** items are swapped. Only a short "trade complete" message is sent (no summary).
 - **Cancelling:** closing the menu, leaving, moving, interacting or running a command (after the first second)
   cancels the trade and returns everyone's items. Open trades are cancelled when the server stops.
 
@@ -28,9 +27,14 @@ spectator mode can't trade. Players can turn trade requests off in CyberSurvival
 Messages use the **AUCTION** prefix.
 
 - `/ah` opens the browser: 45 listings per page, sort (recently listed, ending soon, lowest/highest price), category
-  filter (left/right-click to cycle), search, refresh and **Your Items**.
+  filter (left/right-click to cycle), search (typed in an anvil menu, like CyberHomes' rename), refresh and
+  **Your Items**.
 - `/ah <item>` opens the browser searching for that item (matches item names and custom names).
-- `/ah sell <price>` lists the whole stack in your main hand ($1 to $1,000,000,000,000, up to 10 active listings).
+- `/ah sell <price>` lists the whole stack in your main hand ($1 to $1,000,000,000,000) after a confirm menu. The item
+  must still be in the same slot when you confirm.
+- **Listing limits:** 9 active listings by default; `cyber.auction.listings.18` / `.27` / `.36` / `.45` raise it
+  (Knight 18, Lord 27, King 36, Cyber 45, give these in LuckPerms). In **Your Items**, empty slots you can still
+  use are gray glass panes and slots past your limit are red glass panes.
 - Clicking a listing opens a confirm menu. Buying pays the seller straight away; offline sellers get a summary when
   they next join.
 - Listings expire after 7 days (checked every 60 seconds). Expired items stay in **Your Items** until reclaimed;
@@ -48,9 +52,12 @@ only work once. Money notes can't be used in crafting.
 - `/trade <player>`, `/trade accept <player>`, `/trade deny <player>`
 - `/ah` (aliases `/auction`, `/auctionhouse`), `/ah <item>`, `/ah sell <price>`
 - `/withdraw <amount>` (alias `/withdrawmoney`)
-- `/pay <player> <amount>`: pays an online player (amounts like `500`, `2.5k`)
+- `/pay <player> <amount>`: pays an online player after a confirm menu (amounts like `500`, `2.5k`)
 
-Permissions (default: everyone): `cyber.trade`, `cyber.auction`, `cyber.auction.sell`, `cyber.withdraw`, `cyber.pay`
+Confirm menus (pay, listing, buying) are the standard Cyber ones: cancel (red pane) | item | confirm (green pane).
+
+Permissions (default: everyone): `cyber.trade`, `cyber.auction`, `cyber.auction.sell`, `cyber.withdraw`, `cyber.pay`.
+Listing limits (default: nobody): `cyber.auction.listings.18`, `.27`, `.36`, `.45`.
 
 ## Files
 

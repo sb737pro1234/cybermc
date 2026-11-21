@@ -14,28 +14,26 @@ import me.sbpro.cybereconomyplus.util.MenuItems;
 
 /**
  * One player's trade menu (each player has their own). Left side = your offer (real items you can move),
- * right side = a read-only copy of your partner's offer. Top row holds the accept buttons and money.
+ * right side = a read-only copy of your partner's offer. The bottom row holds the accept buttons.
  *
  * <pre>
- *  [ACCEPT][YOU ][$YOU][ -- ][ || ][ -- ][$THEM][THEM][STATUS]
- *  [ own  ][ own][ own][ own][ || ][ ptn][ ptn ][ ptn][ ptn  ]   x5 rows
+ *  [ own  ][ own][ own][ own][ || ][ ptn][ ptn][ ptn][ ptn  ]   x5 rows
+ *  [ACCEPT][YOU ][ -- ][ -- ][ || ][ -- ][ -- ][THEM][STATUS]
  * </pre>
  */
 public final class TradeMenuHolder implements InventoryHolder {
 
     public static final int SIZE = 54;
 
-    public static final int ACCEPT_SLOT = 0;
-    public static final int OWN_HEAD_SLOT = 1;
-    public static final int OWN_MONEY_SLOT = 2;
-    public static final int PARTNER_MONEY_SLOT = 6;
-    public static final int PARTNER_HEAD_SLOT = 7;
-    public static final int PARTNER_STATUS_SLOT = 8;
+    public static final int ACCEPT_SLOT = 45;
+    public static final int OWN_HEAD_SLOT = 46;
+    public static final int PARTNER_HEAD_SLOT = 52;
+    public static final int PARTNER_STATUS_SLOT = 53;
 
-    private static final int[] FILLER_SLOTS = {3, 5};
+    private static final int[] FILLER_SLOTS = {47, 48, 50, 51};
     private static final int[] DIVIDER_SLOTS = {4, 13, 22, 31, 40, 49};
-    public static final int[] OWN_SLOTS = {9, 10, 11, 12, 18, 19, 20, 21, 27, 28, 29, 30, 36, 37, 38, 39, 45, 46, 47, 48};
-    public static final int[] PARTNER_SLOTS = {14, 15, 16, 17, 23, 24, 25, 26, 32, 33, 34, 35, 41, 42, 43, 44, 50, 51, 52, 53};
+    public static final int[] OWN_SLOTS = {0, 1, 2, 3, 9, 10, 11, 12, 18, 19, 20, 21, 27, 28, 29, 30, 36, 37, 38, 39};
+    public static final int[] PARTNER_SLOTS = {5, 6, 7, 8, 14, 15, 16, 17, 23, 24, 25, 26, 32, 33, 34, 35, 41, 42, 43, 44};
 
     private final Trade trade;
     private final TradeSide side;
@@ -57,31 +55,30 @@ public final class TradeMenuHolder implements InventoryHolder {
         return false;
     }
 
-    /** Redraws the buttons, money and the copy of the partner's items. Your own offer slots are never touched. */
+    /** Redraws the buttons and the copy of the partner's items. Your own offer slots are never touched. */
     public void render() {
         Player player = side.player();
         TradeSide partner = side.partner();
         String partnerName = partner.player().getName();
-        double balance = trade.manager().plugin().economy().getBalance(player);
+        int countdown = trade.countdown();
 
         ItemStack accept = side.accepted()
-                ? MenuItems.item(Messages.TRADE_ACCEPTED_MATERIAL, Messages.tradeAcceptedName(), Messages.tradeAcceptedLore(trade.countdown()))
+                ? MenuItems.item(Messages.TRADE_ACCEPTED_MATERIAL, Messages.tradeAcceptedName(), Messages.tradeAcceptedLore(countdown))
                 : MenuItems.item(Messages.TRADE_NOT_ACCEPTED_MATERIAL, Messages.tradeAcceptName(), Messages.tradeAcceptLore());
-        if (trade.countdown() > 0) accept.setAmount(trade.countdown());
+        if (countdown > 0) accept.setAmount(countdown);
         inventory.setItem(ACCEPT_SLOT, accept);
 
-        inventory.setItem(OWN_HEAD_SLOT, MenuItems.head(player, Messages.tradeOwnHeadName(), Messages.tradeOwnHeadLore()));
-        inventory.setItem(OWN_MONEY_SLOT, MenuItems.item(Messages.TRADE_MONEY_MATERIAL,
-                Messages.tradeOwnMoneyName(), Messages.tradeOwnMoneyLore(side.money(), balance)));
-
-        inventory.setItem(PARTNER_MONEY_SLOT, MenuItems.item(Messages.TRADE_MONEY_MATERIAL,
-                Messages.tradePartnerMoneyName(partnerName), Messages.tradePartnerMoneyLore(partner.money())));
-        inventory.setItem(PARTNER_HEAD_SLOT, MenuItems.head(partner.player(),
-                Messages.tradePartnerHeadName(partnerName), Messages.tradePartnerHeadLore(partnerName)));
-        inventory.setItem(PARTNER_STATUS_SLOT, MenuItems.item(
+        // The partner's green concrete counts down too
+        ItemStack status = MenuItems.item(
                 partner.accepted() ? Messages.TRADE_ACCEPTED_MATERIAL : Messages.TRADE_NOT_ACCEPTED_MATERIAL,
                 Messages.tradePartnerStatusName(partnerName, partner.accepted()),
-                Messages.tradePartnerStatusLore(partnerName, partner.accepted())));
+                Messages.tradePartnerStatusLore(partnerName, partner.accepted(), countdown));
+        if (countdown > 0) status.setAmount(countdown);
+        inventory.setItem(PARTNER_STATUS_SLOT, status);
+
+        inventory.setItem(OWN_HEAD_SLOT, MenuItems.head(player, Messages.tradeOwnHeadName(), Messages.tradeOwnHeadLore()));
+        inventory.setItem(PARTNER_HEAD_SLOT, MenuItems.head(partner.player(),
+                Messages.tradePartnerHeadName(partnerName), Messages.tradePartnerHeadLore(partnerName)));
 
         Inventory partnerInventory = partner.menu().getInventory();
         for (int i = 0; i < OWN_SLOTS.length; i++) {

@@ -2,6 +2,7 @@ package me.sbpro.cybereconomyplus.pay;
 
 import java.util.List;
 import java.util.Locale;
+import java.util.UUID;
 
 import net.kyori.adventure.text.Component;
 import net.milkbowl.vault.economy.Economy;
@@ -15,9 +16,11 @@ import org.bukkit.entity.Player;
 
 import me.sbpro.cybereconomyplus.CyberEconomyPlus;
 import me.sbpro.cybereconomyplus.Messages;
+import me.sbpro.cybereconomyplus.util.ConfirmMenu;
+import me.sbpro.cybereconomyplus.util.MenuItems;
 import me.sbpro.cybereconomyplus.util.MoneyFormat;
 
-/** /pay <player> <amount>: pays an online player through Vault. */
+/** /pay <player> <amount>: pays an online player through Vault, after a confirm menu. */
 public final class PayCommand implements CommandExecutor, TabCompleter {
 
     private final CyberEconomyPlus plugin;
@@ -57,27 +60,60 @@ public final class PayCommand implements CommandExecutor, TabCompleter {
             return true;
         }
 
-        Economy economy = plugin.economy();
-        double balance = economy.getBalance(player);
-        if (balance < amount) {
-            fail(player, Messages.payNotEnough(balance, amount));
-            return true;
-        }
+        if (!hasEnough(player, amount)) return true;
 
+        // Confirm first (target's head in the middle)
+        UUID targetId = target.getUniqueId();
+        String targetName = target.getName();
+        double finalAmount = amount;
+
+        ConfirmMenu.open(player,
+                Messages.payConfirmTitle(),
+                MenuItems.head(target, Messages.payPreviewName(targetName), Messages.payPreviewLore(finalAmount)),
+                Messages.payConfirmLore(targetName, finalAmount),
+                Messages.CONFIRM_MENU_CANCEL_LORE,
+                () -> {
+                    player.closeInventory();
+                    pay(player, targetId, finalAmount);
+                },
+                () -> {
+                    player.closeInventory();
+                    player.sendMessage(Messages.PAY_CANCELLED);
+                });
+        return true;
+    }
+
+    /** Confirmed: checks again (they may have left or spent the money) and pays. */
+    private void pay(Player player, UUID targetId, double amount) {
+        Player target = Bukkit.getPlayer(targetId);
+        if (target == null || !player.canSee(target)) {
+            fail(player, Messages.PAY_PLAYER_NOT_FOUND);
+            return;
+        }
+        if (!hasEnough(player, amount)) return;
+
+        Economy economy = plugin.economy();
         if (!economy.withdrawPlayer(player, amount).transactionSuccess()) {
             fail(player, Messages.PAY_FAILED);
-            return true;
+            return;
         }
         if (!economy.depositPlayer(target, amount).transactionSuccess()) {
             economy.depositPlayer(player, amount);
             fail(player, Messages.PAY_FAILED);
-            return true;
+            return;
         }
 
         player.sendMessage(Messages.paySent(target.getName(), amount));
         target.sendMessage(Messages.payReceived(player.getName(), amount));
         target.playSound(Messages.SOUND_MONEY);
-        return true;
+    }
+
+    private boolean hasEnough(Player player, double amount) {
+        double balance = plugin.economy().getBalance(player);
+        if (balance >= amount) return true;
+
+        fail(player, Messages.payNotEnough(balance, amount));
+        return false;
     }
 
     private static void fail(Player player, Component message) {

@@ -36,8 +36,20 @@ permissions:
     description: Allows browsing and buying from the auction house.
     default: true
   cyber.auction.sell:
-    description: Allows listing items on the auction house.
+    description: Allows listing items on the auction house (9 active listings by default).
     default: true
+  cyber.auction.listings.18:
+    description: Allows 18 active auction listings (Knight).
+    default: false
+  cyber.auction.listings.27:
+    description: Allows 27 active auction listings (Lord).
+    default: false
+  cyber.auction.listings.36:
+    description: Allows 36 active auction listings (King).
+    default: false
+  cyber.auction.listings.45:
+    description: Allows 45 active auction listings (Cyber).
+    default: false
   cyber.withdraw:
     description: Allows withdrawing money into money notes.
     default: true

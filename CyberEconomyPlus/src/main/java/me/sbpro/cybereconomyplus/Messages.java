@@ -89,11 +89,6 @@ public final class Messages {
         return Component.text(MoneyFormat.format(amount), CUSTOM);
     }
 
-    /** Trade amounts use AxTrade's raw number format (no thousands separators). */
-    private static Component rawMoney(double amount) {
-        return Component.text(MoneyFormat.raw(amount), CUSTOM);
-    }
-
     private static Component loreValue(String label, Component value) {
         return Component.text(label + ": ", NamedTextColor.WHITE).append(value);
     }
@@ -235,7 +230,6 @@ public final class Messages {
 
     public static final Material TRADE_NOT_ACCEPTED_MATERIAL = Material.RED_CONCRETE;
     public static final Material TRADE_ACCEPTED_MATERIAL = Material.LIME_CONCRETE;
-    public static final Material TRADE_MONEY_MATERIAL = Material.GOLD_INGOT;
 
     public static Component tradeAcceptName() {
         return Component.text("Accept Trade", NamedTextColor.GREEN, TextDecoration.BOLD);
@@ -272,10 +266,11 @@ public final class Messages {
                 : Component.text("Waiting for " + partner, NamedTextColor.RED, TextDecoration.BOLD);
     }
 
-    public static List<Component> tradePartnerStatusLore(String partner, boolean accepted) {
-        return List.of(accepted
-                ? Component.text(partner + " is happy with the trade.", NamedTextColor.WHITE)
-                : Component.text(partner + " has not accepted yet.", NamedTextColor.WHITE));
+    /** countdown > 0 = both accepted and the trade is completing. */
+    public static List<Component> tradePartnerStatusLore(String partner, boolean accepted, int countdown) {
+        if (!accepted) return List.of(Component.text(partner + " has not accepted yet.", NamedTextColor.WHITE));
+        if (countdown > 0) return List.of(loreValue("Completing in", Component.text(countdown + "s", CUSTOM)));
+        return List.of(Component.text(partner + " is happy with the trade.", NamedTextColor.WHITE));
     }
 
     public static Component tradeOwnHeadName() {
@@ -285,6 +280,7 @@ public final class Messages {
     public static List<Component> tradeOwnHeadLore() {
         return List.of(
                 Component.text("Put items in the slots on the left.", NamedTextColor.WHITE),
+                Component.text("Items only: money can't be traded.", NamedTextColor.WHITE),
                 Component.text("Any change cancels both accepts.", NamedTextColor.WHITE)
         );
     }
@@ -297,63 +293,6 @@ public final class Messages {
         return List.of(Component.text(partner + "'s items are on the right.", NamedTextColor.WHITE));
     }
 
-    public static Component tradeOwnMoneyName() {
-        return Component.text("Your Money", CUSTOM, TextDecoration.BOLD);
-    }
-
-    public static List<Component> tradeOwnMoneyLore(double amount, double balance) {
-        return List.of(
-                loreValue("Offering", rawMoney(amount)),
-                loreValue("Balance", rawMoney(balance)),
-                Component.empty(),
-                loreAction("Click to change the amount.")
-        );
-    }
-
-    public static Component tradePartnerMoneyName(String partner) {
-        return Component.text(partner + "'s Money", CUSTOM, TextDecoration.BOLD);
-    }
-
-    public static List<Component> tradePartnerMoneyLore(double amount) {
-        return List.of(loreValue("Offering", rawMoney(amount)));
-    }
-
-    // =============================================================
-    // Trade: money input
-    // =============================================================
-
-    public static Component tradeMoneyPrompt(double current, double balance) {
-        return TRADE_PREFIX
-                .append(Component.text("Type how much money to offer in chat (", NamedTextColor.WHITE))
-                .append(Component.text("e.g. 500, 2.5k", CUSTOM))
-                .append(Component.text("). Current: ", NamedTextColor.WHITE))
-                .append(rawMoney(current))
-                .append(Component.text(" | Balance: ", NamedTextColor.WHITE))
-                .append(rawMoney(balance))
-                .append(Component.text(". Type ", NamedTextColor.WHITE))
-                .append(Component.text("0", CUSTOM))
-                .append(Component.text(" to remove it or ", NamedTextColor.WHITE))
-                .append(Component.text("cancel", CUSTOM))
-                .append(Component.text(" to go back.", NamedTextColor.WHITE));
-    }
-
-    public static final Component TRADE_MONEY_INVALID = TRADE_PREFIX
-            .append(Component.text("That is not a valid amount.", NamedTextColor.RED));
-
-    public static Component tradeMoneyTooMuch(double balance) {
-        return TRADE_PREFIX
-                .append(Component.text("You only have ", NamedTextColor.RED))
-                .append(rawMoney(balance))
-                .append(Component.text(".", NamedTextColor.RED));
-    }
-
-    public static Component tradeMoneySet(double amount) {
-        return TRADE_PREFIX
-                .append(Component.text("You are now offering ", NamedTextColor.WHITE))
-                .append(rawMoney(amount))
-                .append(Component.text(".", NamedTextColor.WHITE));
-    }
-
     // =============================================================
     // Trade: results
     // =============================================================
@@ -364,9 +303,6 @@ public final class Messages {
                 .append(Component.text(partner, CUSTOM))
                 .append(Component.text(" was cancelled. Your items were returned.", NamedTextColor.RED));
     }
-
-    public static final Component TRADE_MONEY_FAILED = TRADE_PREFIX
-            .append(Component.text("The trade failed because a player no longer had enough money. Items were returned.", NamedTextColor.RED));
 
     /** Trade summaries are off (enable-trade-summaries: false), so this is the only completion message. */
     public static Component tradeCompleted(String partner) {
@@ -538,37 +474,95 @@ public final class Messages {
     // Auction: search
     // =============================================================
 
-    public static final Component AUCTION_SEARCH_PROMPT = AUCTION_PREFIX
-            .append(Component.text("Type an item to search for in chat, or ", NamedTextColor.WHITE))
-            .append(Component.text("cancel", CUSTOM))
-            .append(Component.text(" to go back.", NamedTextColor.WHITE));
+    /** Anvil title for the search box. */
+    public static final Component AUCTION_SEARCH_TITLE = Component.text("Search Auctions");
+
+    public static final Material AUCTION_SEARCH_ICON = Material.OAK_SIGN;
+
+    /** Text already in the search box when nothing has been searched yet. */
+    public static final String AUCTION_SEARCH_PLACEHOLDER = "Item name";
 
     // =============================================================
-    // Auction: confirm purchase menu
+    // Confirm menus (pay, listing, buying)
     // =============================================================
 
+    public static final Component CONFIRM_MENU_CONFIRM = Component.text("Confirm", NamedTextColor.GREEN, TextDecoration.BOLD);
+    public static final Component CONFIRM_MENU_CANCEL = Component.text("Cancel", NamedTextColor.RED, TextDecoration.BOLD);
+
+    public static final List<Component> CONFIRM_MENU_CANCEL_LORE = List.of(
+            Component.empty(),
+            Component.text("Click to cancel.", NamedTextColor.WHITE)
+    );
+
+    // Buying
     public static Component auctionConfirmTitle() {
         return Component.text("CONFIRM PURCHASE", CUSTOM, TextDecoration.BOLD);
     }
 
-    public static Component auctionConfirmName() {
-        return Component.text("Confirm", NamedTextColor.GREEN, TextDecoration.BOLD);
-    }
-
     public static List<Component> auctionConfirmLore(double price) {
         return List.of(
+                Component.empty(),
                 Component.text("Click to buy this item.", NamedTextColor.WHITE),
                 loreValue("Cost", money(price))
         );
     }
 
-    public static Component auctionCancelName() {
-        return Component.text("Cancel", NamedTextColor.RED, TextDecoration.BOLD);
+    public static List<Component> auctionCancelLore() {
+        return List.of(
+                Component.empty(),
+                Component.text("Click to return to the auction house.", NamedTextColor.WHITE)
+        );
     }
 
-    public static List<Component> auctionCancelLore() {
-        return List.of(Component.text("Click to return to the auction house.", NamedTextColor.WHITE));
+    // Listing (/ah sell)
+    public static Component auctionListConfirmTitle() {
+        return Component.text("CONFIRM LISTING", CUSTOM, TextDecoration.BOLD);
     }
+
+    public static List<Component> auctionListPreviewLore(double price) {
+        return List.of(
+                loreValue("Price", money(price)),
+                loreValue("Lasts", Component.text(Settings.AUCTION_LISTING_DURATION_HOURS / 24 + " days", CUSTOM))
+        );
+    }
+
+    public static List<Component> auctionListConfirmLore(double price) {
+        return List.of(
+                Component.empty(),
+                Component.text("Click to list this item.", NamedTextColor.WHITE),
+                loreValue("Price", money(price))
+        );
+    }
+
+    public static final Component AUCTION_ITEM_CHANGED = AUCTION_PREFIX
+            .append(Component.text("The item in your hand changed, so the listing was cancelled.", NamedTextColor.RED));
+
+    public static final Component AUCTION_LIST_CANCELLED = AUCTION_PREFIX
+            .append(Component.text("Listing cancelled.", NamedTextColor.WHITE));
+
+    // Paying (/pay)
+    public static Component payConfirmTitle() {
+        return Component.text("CONFIRM PAYMENT", CUSTOM, TextDecoration.BOLD);
+    }
+
+    public static Component payPreviewName(String target) {
+        return Component.text(target, CUSTOM, TextDecoration.BOLD);
+    }
+
+    public static List<Component> payPreviewLore(double amount) {
+        return List.of(loreValue("Amount", money(amount)));
+    }
+
+    public static List<Component> payConfirmLore(String target, double amount) {
+        return List.of(
+                Component.empty(),
+                Component.text("Click to pay " + target + ".", NamedTextColor.WHITE),
+                loreValue("Amount", money(amount))
+        );
+    }
+
+    public static final Component PAY_CANCELLED = PAY_PREFIX
+            .append(Component.text("Payment cancelled.", NamedTextColor.WHITE));
 
     // =============================================================
     // Auction: your items menu
@@ -594,6 +588,32 @@ public final class Messages {
                 loreValue("Status", Component.text("Expired", NamedTextColor.RED)),
                 Component.empty(),
                 loreAction("Click to reclaim.")
+        );
+    }
+
+    public static Component auctionFreeSlotName() {
+        return Component.text("Empty Slot", NamedTextColor.GRAY, TextDecoration.BOLD);
+    }
+
+    public static List<Component> auctionFreeSlotLore(int limit) {
+        return List.of(
+                Component.text("You can list another item here.", NamedTextColor.WHITE),
+                loreValue("Your limit", Component.text(limit + " listings", CUSTOM)),
+                Component.empty(),
+                loreAction("Hold an item and use /ah sell <price>.")
+        );
+    }
+
+    public static Component auctionLockedSlotName() {
+        return Component.text("Locked Slot", NamedTextColor.RED, TextDecoration.BOLD);
+    }
+
+    public static List<Component> auctionLockedSlotLore(int limit) {
+        return List.of(
+                Component.text("You have reached your listing limit.", NamedTextColor.WHITE),
+                loreValue("Your limit", Component.text(limit + " listings", CUSTOM)),
+                Component.empty(),
+                loreAction("Rank up to list more items. See /ranks.")
         );
     }
 

@@ -69,11 +69,7 @@ public final class TradeListener implements Listener {
             }
 
             event.setCancelled(true);
-            if (slot == TradeMenuHolder.ACCEPT_SLOT) {
-                trade.toggleAccept(menu.side());
-            } else if (slot == TradeMenuHolder.OWN_MONEY_SLOT) {
-                trade.promptMoney(menu.side());
-            }
+            if (slot == TradeMenuHolder.ACCEPT_SLOT) trade.toggleAccept(menu.side());
             return;
         }
 
@@ -125,7 +121,7 @@ public final class TradeListener implements Listener {
         if (!(event.getPlayer() instanceof Player player)) return;
 
         Trade trade = menu.trade();
-        if (trade.isEnded() || menu.side().inputting()) return;
+        if (trade.isEnded()) return;
         trade.abort(player);
     }
 

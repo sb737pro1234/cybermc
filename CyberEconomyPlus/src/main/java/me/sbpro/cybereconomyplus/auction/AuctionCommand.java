@@ -14,6 +14,8 @@ import org.bukkit.inventory.ItemStack;
 import me.sbpro.cybereconomyplus.CyberEconomyPlus;
 import me.sbpro.cybereconomyplus.Messages;
 import me.sbpro.cybereconomyplus.Settings;
+import me.sbpro.cybereconomyplus.util.ConfirmMenu;
+import me.sbpro.cybereconomyplus.util.MenuItems;
 import me.sbpro.cybereconomyplus.util.MoneyFormat;
 
 public final class AuctionCommand implements CommandExecutor, TabCompleter {
@@ -90,21 +92,54 @@ public final class AuctionCommand implements CommandExecutor, TabCompleter {
             return;
         }
 
-        if (plugin.auctions().activeCount(player.getUniqueId()) >= Settings.AUCTION_MAX_LISTINGS) {
-            fail(player, Messages.auctionMaxListings(Settings.AUCTION_MAX_LISTINGS));
+        if (!underListingLimit(player)) return;
+
+        // Confirm first; the item stays in the player's hand until they confirm
+        int heldSlot = player.getInventory().getHeldItemSlot();
+        ItemStack snapshot = item.clone();
+        double finalPrice = price;
+
+        ConfirmMenu.open(player,
+                Messages.auctionListConfirmTitle(),
+                MenuItems.withExtraLore(snapshot, Messages.auctionListPreviewLore(finalPrice)),
+                Messages.auctionListConfirmLore(finalPrice),
+                Messages.CONFIRM_MENU_CANCEL_LORE,
+                () -> {
+                    player.closeInventory();
+                    list(player, heldSlot, snapshot, finalPrice);
+                },
+                () -> {
+                    player.closeInventory();
+                    player.sendMessage(Messages.AUCTION_LIST_CANCELLED);
+                });
+    }
+
+    /** Confirmed: lists the item if it's still the same stack in the same slot. */
+    private void list(Player player, int heldSlot, ItemStack snapshot, double price) {
+        ItemStack current = player.getInventory().getItem(heldSlot);
+        if (current == null || !current.equals(snapshot)) {
+            fail(player, Messages.AUCTION_ITEM_CHANGED);
             return;
         }
+        if (!underListingLimit(player)) return;
 
         // Only take the item once the listing is saved
-        ItemStack listed = item.clone();
-        if (!plugin.auctions().create(player, listed, price)) {
+        if (!plugin.auctions().create(player, snapshot, price)) {
             fail(player, Messages.AUCTION_LIST_FAILED);
             return;
         }
-        player.getInventory().setItemInMainHand(null);
+        player.getInventory().setItem(heldSlot, null);
 
-        player.sendMessage(Messages.auctionListed(listed, price));
+        player.sendMessage(Messages.auctionListed(snapshot, price));
         player.playSound(Messages.SOUND_SUCCESS);
+    }
+
+    private boolean underListingLimit(Player player) {
+        int limit = AuctionManager.listingLimit(player);
+        if (plugin.auctions().activeCount(player.getUniqueId()) < limit) return true;
+
+        fail(player, Messages.auctionMaxListings(limit));
+        return false;
     }
 
     private static void fail(Player player, net.kyori.adventure.text.Component message) {

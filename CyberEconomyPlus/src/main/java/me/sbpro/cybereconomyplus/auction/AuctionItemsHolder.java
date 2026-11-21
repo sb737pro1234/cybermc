@@ -50,11 +50,20 @@ public final class AuctionItemsHolder implements AuctionMenu {
         int page = session.itemsPage;
         long now = System.currentTimeMillis();
 
+        // Empty slots: gray = free listing slots you can still use, red = locked (needs a higher rank)
+        int limit = AuctionManager.listingLimit(player);
+        int free = Math.max(0, limit - manager.activeCount(player.getUniqueId()));
+        int emptyShown = 0;
+
         slots.clear();
         for (int slot = 0; slot < PAGE_SIZE; slot++) {
             int index = page * PAGE_SIZE + slot;
             if (index >= listings.size()) {
-                inventory.setItem(slot, null);
+                // Free slots on earlier pages count too, so the gray ones carry on across pages
+                int emptyIndex = Math.max(0, page * PAGE_SIZE - listings.size()) + emptyShown++;
+                inventory.setItem(slot, emptyIndex < free
+                        ? MenuItems.item(Material.GRAY_STAINED_GLASS_PANE, Messages.auctionFreeSlotName(), Messages.auctionFreeSlotLore(limit))
+                        : MenuItems.item(Material.RED_STAINED_GLASS_PANE, Messages.auctionLockedSlotName(), Messages.auctionLockedSlotLore(limit)));
                 continue;
             }
 

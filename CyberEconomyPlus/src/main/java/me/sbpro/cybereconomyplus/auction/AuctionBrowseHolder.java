@@ -102,7 +102,7 @@ public final class AuctionBrowseHolder implements AuctionMenu {
         int active = manager.activeCount(player.getUniqueId());
         int expired = manager.playerListings(player.getUniqueId()).size() - active;
         inventory.setItem(ITEMS_SLOT, MenuItems.item(Material.CHEST, Messages.auctionYourItemsName(),
-                Messages.auctionYourItemsLore(active, expired, Settings.AUCTION_MAX_LISTINGS)));
+                Messages.auctionYourItemsLore(active, expired, AuctionManager.listingLimit(player))));
     }
 
     /** The listing shown in a slot, or null. */

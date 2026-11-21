@@ -13,6 +13,9 @@ import org.bukkit.event.player.PlayerQuitEvent;
 
 import me.sbpro.cybereconomyplus.CyberEconomyPlus;
 import me.sbpro.cybereconomyplus.Messages;
+import me.sbpro.cybereconomyplus.util.AnvilInput;
+import me.sbpro.cybereconomyplus.util.ConfirmMenu;
+import me.sbpro.cybereconomyplus.util.MenuItems;
 
 public final class AuctionListener implements Listener {
 
@@ -37,18 +40,6 @@ public final class AuctionListener implements Listener {
         // /ah browse menu
         if (menu instanceof AuctionBrowseHolder browse) {
             clickBrowse(player, browse, slot, event.isRightClick(), auctions);
-            return;
-        }
-
-        // Confirm purchase
-        if (menu instanceof AuctionConfirmHolder confirm) {
-            if (slot == AuctionConfirmHolder.CONFIRM_SLOT) {
-                auctions.buy(player, confirm.listingId());
-                AuctionBrowseHolder.open(auctions, player);
-            } else if (slot == AuctionConfirmHolder.CANCEL_SLOT) {
-                player.playSound(Messages.SOUND_CLICK);
-                AuctionBrowseHolder.open(auctions, player);
-            }
             return;
         }
 
@@ -94,7 +85,7 @@ public final class AuctionListener implements Listener {
                 return;
             }
             player.playSound(Messages.SOUND_CLICK);
-            player.openInventory(new AuctionConfirmHolder(auctions, id).getInventory());
+            openBuyConfirm(player, listing, auctions);
             return;
         }
 
@@ -144,16 +135,40 @@ public final class AuctionListener implements Listener {
         AuctionBrowseHolder.open(auctions, player);
     }
 
+    /** Confirm purchase: buying, or cancelling, goes back to the auction house. */
+    private static void openBuyConfirm(Player player, AuctionListing listing, AuctionManager auctions) {
+        long timeLeft = listing.expiresAt() - System.currentTimeMillis();
+        ConfirmMenu.open(player,
+                Messages.auctionConfirmTitle(),
+                MenuItems.withExtraLore(listing.item(),
+                        Messages.auctionListingLore(listing.price(), listing.sellerName(), timeLeft, false)),
+                Messages.auctionConfirmLore(listing.price()),
+                Messages.auctionCancelLore(),
+                () -> {
+                    auctions.buy(player, listing.id());
+                    AuctionBrowseHolder.open(auctions, player);
+                },
+                () -> {
+                    player.playSound(Messages.SOUND_CLICK);
+                    AuctionBrowseHolder.open(auctions, player);
+                });
+    }
+
+    /** Search box: an anvil menu. Searching or closing it goes back to the auction house. */
     private void promptSearch(Player player, AuctionSession session, AuctionManager auctions) {
-        player.closeInventory();
-        player.sendMessage(Messages.AUCTION_SEARCH_PROMPT);
-        plugin.chatInput().await(player, text -> {
-            if (!text.equalsIgnoreCase("cancel")) {
-                session.search = text;
-                session.page = 0;
-            }
-            AuctionBrowseHolder.open(auctions, player);
-        });
+        player.playSound(Messages.SOUND_CLICK);
+        AnvilInput.open(plugin, player,
+                Messages.AUCTION_SEARCH_TITLE,
+                Messages.AUCTION_SEARCH_ICON,
+                session.search.isEmpty() ? Messages.AUCTION_SEARCH_PLACEHOLDER : session.search,
+                text -> {
+                    session.search = text;
+                    session.page = 0;
+                    AuctionBrowseHolder.open(auctions, player);
+                },
+                () -> {
+                    if (player.isOnline()) AuctionBrowseHolder.open(auctions, player);
+                });
     }
 
     @EventHandler
