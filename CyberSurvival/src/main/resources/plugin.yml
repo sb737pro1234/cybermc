@@ -84,6 +84,14 @@ commands:
       - lobby
     permission: cyber.hub
 
+  enderchest:
+    description: Opens your ender chest, or another player's.
+    usage: "/enderchest [player]"
+    aliases:
+      - ec
+      - echest
+    permission: cyber.enderchest
+
 
 permissions:
   cyber.restart:
@@ -126,6 +134,22 @@ permissions:
   cyber.hub:
     description: Allows players to use /hub
     default: true
+
+  cyber.enderchest:
+    description: Allows players to open their ender chest with /enderchest.
+    default: op
+  cyber.enderchest.others:
+    description: Allows players to open other players' ender chests.
+    default: op
+  cyber.enderchest.rows.4:
+    description: Gives a 4 row ender chest.
+    default: false
+  cyber.enderchest.rows.5:
+    description: Gives a 5 row ender chest.
+    default: false
+  cyber.enderchest.rows.6:
+    description: Gives a 6 row ender chest.
+    default: op
 
 
 

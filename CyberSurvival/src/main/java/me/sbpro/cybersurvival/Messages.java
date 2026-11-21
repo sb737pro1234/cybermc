@@ -82,6 +82,21 @@ public final class Messages {
     // Menu titles
     public static final Component BALTOP_TITLE = Component.text("Balance Top", CUSTOM);
     public static final Component RANKS_TITLE = Component.text("Ranks", CUSTOM, TextDecoration.BOLD);
+    public static final Component ENDERCHEST_TITLE = Component.text("Ender Chest", CUSTOM);
+
+    public static Component enderChestTitle(String owner) {
+        return Component.text(owner + "'s Ender Chest", CUSTOM);
+    }
+
+    // Ender chest
+    public static final Component ENDERCHEST_PLAYER_OFFLINE = error("That player is not online.");
+
+    public static Component openingEnderChest(String owner) {
+        return PREFIX
+                .append(Component.text("Opening ", NamedTextColor.WHITE))
+                .append(Component.text(owner, CUSTOM))
+                .append(Component.text("'s ender chest.", NamedTextColor.WHITE));
+    }
 
     // Menu items
     public static final Component YOUR_BALANCE_NAME = item("Your Balance", CUSTOM);

@@ -30,6 +30,9 @@ import me.sbpro.cybersurvival.commands.baltop.BalTopCommand;
 import me.sbpro.cybersurvival.commands.baltop.BalTopListener;
 import me.sbpro.cybersurvival.commands.baltop.BalTopMenu;
 import me.sbpro.cybersurvival.commands.hub.HubCommand;
+import me.sbpro.cybersurvival.commands.enderchest.EnderChestCommand;
+import me.sbpro.cybersurvival.commands.enderchest.EnderChestListener;
+import me.sbpro.cybersurvival.commands.enderchest.EnderChestManager;
 import me.sbpro.cybersurvival.listeners.HidePlayerListener;
 import me.sbpro.cybersurvival.util.ServerConnector;
 
@@ -104,6 +107,12 @@ public final class CyberSurvival extends JavaPlugin implements Listener {
         return glowManager;
     }
 
+    private EnderChestManager enderChestManager;
+
+    public EnderChestManager getEnderChestManager() {
+        return enderChestManager;
+    }
+
     // Enable
     @Override
     public void onEnable() {
@@ -133,6 +142,12 @@ public final class CyberSurvival extends JavaPlugin implements Listener {
         ServerConnector.register(this);
         getCommand("hub").setExecutor(new HubCommand(this));
 
+        // Ender chests (up to 6 rows by permission)
+        enderChestManager = new EnderChestManager(this);
+        EnderChestCommand enderChestCommand = new EnderChestCommand(enderChestManager);
+        getCommand("enderchest").setExecutor(enderChestCommand);
+        getCommand("enderchest").setTabCompleter(enderChestCommand);
+
         // Listeners / Events
         getServer().getPluginManager().registerEvents(this, this);
         getServer().getPluginManager().registerEvents(new HidePlayerListener(this), this);
@@ -140,6 +155,7 @@ public final class CyberSurvival extends JavaPlugin implements Listener {
         getServer().getPluginManager().registerEvents(new SettingsListener(this), this);
         getServer().getPluginManager().registerEvents(new PlayerSettingsListener(this), this);
         getServer().getPluginManager().registerEvents(new BalTopListener(), this);
+        getServer().getPluginManager().registerEvents(new EnderChestListener(enderChestManager), this);
 
         // Economy
         economy = setupEconomy();
@@ -184,6 +200,11 @@ public final class CyberSurvival extends JavaPlugin implements Listener {
         }
 
         ServerConnector.unregister(this);
+
+        // Save any open ender chests before players are kicked
+        if (enderChestManager != null) {
+            enderChestManager.closeAll();
+        }
 
         getLogger().info("Cyber » Server Stopping.");
     }
