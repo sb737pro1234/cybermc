@@ -40,7 +40,8 @@ public class RanksCommand implements CommandExecutor {
                 "Can access to 2 homes.",
                 "Can select a cosmetic tag.",
                 "Can rename items in an anvil using color codes.",
-                "Can change nickname."));
+                "Can change nickname.",
+                "Can list up to 9 items on the auction house."));
         ranks.setItem(12, rank(JESTER_COLOR, "Jester",
                 "Can use chat colors.",
                 "Can clear own inventory.",
@@ -60,18 +61,22 @@ public class RanksCommand implements CommandExecutor {
         ranks.setItem(28, rank(KNIGHT_COLOR, "Knight",
                 "Join and leave messages visible by all players.",
                 "Can set up to 4 homes.",
-                "Can use fastplace with a range of 32 blocks."));
+                "Can use fastplace with a range of 32 blocks.",
+                "Can list up to 18 items on the auction house."));
         ranks.setItem(30, rank(LORD_COLOR, "Lord",
                 "Can set up to 5 homes.",
                 "Can use up to 4 enderchest rows.",
-                "Can use fastplace with a range of 64 blocks."));
+                "Can use fastplace with a range of 64 blocks.",
+                "Can list up to 27 items on the auction house."));
         ranks.setItem(32, rank(KING_COLOR, "King",
                 "Can set up to 6 homes.",
                 "Can use up to 5 enderchest rows.",
-                "Can use fastplace with a range of 128 blocks."));
+                "Can use fastplace with a range of 128 blocks.",
+                "Can list up to 36 items on the auction house."));
         ranks.setItem(34, rank(CYBER_COLOR, "Cyber",
                 "Can set up to 7 homes.",
-                "Can use up to 6 enderchest rows."));
+                "Can use up to 6 enderchest rows.",
+                "Can list up to 45 items on the auction house."));
 
         player.openInventory(ranks);
         return true;

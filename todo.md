@@ -4,10 +4,10 @@
 ### Add Plugins:
 - CyberTech (Tech Slots)
 - CyberUtils (Mod)
-- CyberGames (KOTH, Chat Games)
+- CyberGames (KOTH, Chat Games, Warzone Safe Area)
 
 ### Change Plugins:
-- Add 6 rows of enderchest to CyberSurvival
+- ClearLag and Laggy Chunk Finder from ClearLaggEnhanced to CyberSurvival
 
 ### Other:
 - Add Items to Shop: Ice, Dirt + Sand Variants
