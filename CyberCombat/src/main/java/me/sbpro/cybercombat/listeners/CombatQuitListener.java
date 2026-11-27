@@ -50,7 +50,9 @@ public class CombatQuitListener implements Listener {
         Location location = player.getLocation();
 
         /*
-         * Drop main inventory.
+         * Drop the whole inventory.
+         * getContents() already includes armor and the off-hand,
+         * so dropping those separately would duplicate them.
          */
         for (ItemStack item : player.getInventory().getContents()) {
 
@@ -59,27 +61,6 @@ public class CombatQuitListener implements Listener {
             }
 
             location.getWorld().dropItemNaturally(location, item);
-        }
-
-        /*
-         * Drop armor.
-         */
-        for (ItemStack item : player.getInventory().getArmorContents()) {
-
-            if (item == null || item.getType().isAir()) {
-                continue;
-            }
-
-            location.getWorld().dropItemNaturally(location, item);
-        }
-
-        /*
-         * Drop off-hand item.
-         */
-        ItemStack offHand = player.getInventory().getItemInOffHand();
-
-        if (!offHand.getType().isAir()) {
-            location.getWorld().dropItemNaturally(location, offHand);
         }
 
         /*
