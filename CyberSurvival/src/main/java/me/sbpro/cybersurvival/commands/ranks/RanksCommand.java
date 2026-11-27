@@ -1,6 +1,8 @@
 package me.sbpro.cybersurvival.commands.ranks;
 
+import me.sbpro.cybersurvival.CyberSurvival;
 import me.sbpro.cybersurvival.Messages;
+import me.sbpro.cybersurvival.commands.ranks.note.RankNoteManager;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextColor;
 import org.bukkit.Bukkit;
@@ -8,13 +10,18 @@ import org.bukkit.Material;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
+import org.bukkit.command.TabCompleter;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.jetbrains.annotations.NotNull;
 
-public class RanksCommand implements CommandExecutor {
+import java.util.List;
+import java.util.Locale;
+import java.util.stream.Stream;
+
+public class RanksCommand implements CommandExecutor, TabCompleter {
 
     private static final TextColor PLAYER_COLOR = NamedTextColor.WHITE;
     private static final TextColor JESTER_COLOR = TextColor.color(0x6EE7B7);
@@ -25,8 +32,25 @@ public class RanksCommand implements CommandExecutor {
     private static final TextColor KING_COLOR = TextColor.color(0xFDE047);
     private static final TextColor CYBER_COLOR = TextColor.color(0x008BD1);
 
+    private static final String GIVE_PERMISSION = "cyber.ranks.give";
+
+    private final CyberSurvival plugin;
+    private final RankNoteManager notes;
+
+    public RanksCommand(CyberSurvival plugin, RankNoteManager notes) {
+        this.plugin = plugin;
+        this.notes = notes;
+    }
+
     @Override
     public boolean onCommand(@NotNull CommandSender sender, @NotNull Command command, @NotNull String label, @NotNull String[] args) {
+        // /ranks give <player> <rank>
+        if (args.length > 0 && args[0].equalsIgnoreCase("give")) {
+            give(sender, args);
+            return true;
+        }
+
+        // /ranks
         if (!(sender instanceof Player player)) {
             sender.sendMessage(Messages.PLAYER_ONLY);
             return true;
@@ -80,6 +104,67 @@ public class RanksCommand implements CommandExecutor {
 
         player.openInventory(ranks);
         return true;
+    }
+
+    private void give(CommandSender sender, String[] args) {
+        if (!sender.hasPermission(GIVE_PERMISSION)) {
+            sender.sendMessage(Messages.NO_PERMISSION);
+            return;
+        }
+        if (args.length != 3) {
+            sender.sendMessage(Messages.USAGE_RANKS_GIVE);
+            return;
+        }
+
+        Player target = Bukkit.getPlayerExact(args[1]);
+        if (target == null) {
+            sender.sendMessage(Messages.PLAYER_NOT_FOUND);
+            return;
+        }
+
+        Rank rank = Ranks.byId(args[2]);
+        if (rank == null) {
+            sender.sendMessage(Messages.UNKNOWN_RANK);
+            return;
+        }
+
+        // Checked here too, so a note that can't be redeemed is never given out
+        if (!RankGroups.isAvailable()) {
+            sender.sendMessage(Messages.LUCKPERMS_UNAVAILABLE);
+            return;
+        }
+        if (!RankGroups.groupExists(rank)) {
+            sender.sendMessage(Messages.rankGroupMissing(rank.group()));
+            return;
+        }
+
+        if (target.getInventory().firstEmpty() == -1) {
+            sender.sendMessage(Messages.rankGiveInventoryFull(target.getName()));
+            return;
+        }
+
+        target.getInventory().addItem(notes.create(rank));
+        plugin.getLogger().info(sender.getName() + " gave " + target.getName() + " a " + rank.id() + " rank note.");
+
+        sender.sendMessage(Messages.rankNoteGiven(target.getName(), rank));
+        target.sendMessage(Messages.rankNoteReceived(rank));
+        target.playSound(Messages.SOUND_RANK_REDEEMED);
+    }
+
+    @Override
+    public List<String> onTabComplete(@NotNull CommandSender sender, @NotNull Command command, @NotNull String alias, @NotNull String[] args) {
+        if (!sender.hasPermission(GIVE_PERMISSION)) return List.of();
+
+        if (args.length == 1) return partial(args[0], Stream.of("give"));
+        if (!args[0].equalsIgnoreCase("give")) return List.of();
+        if (args.length == 2) return partial(args[1], Bukkit.getOnlinePlayers().stream().map(Player::getName));
+        if (args.length == 3) return partial(args[2], Ranks.RANKS.stream().map(Rank::id));
+        return List.of();
+    }
+
+    private static List<String> partial(String input, Stream<String> options) {
+        String lower = input.toLowerCase(Locale.ROOT);
+        return options.filter(option -> option.toLowerCase(Locale.ROOT).startsWith(lower)).toList();
     }
 
     private ItemStack rank(TextColor color, String name, String... perks) {

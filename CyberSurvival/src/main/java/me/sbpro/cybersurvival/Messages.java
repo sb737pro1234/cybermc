@@ -1,11 +1,15 @@
 package me.sbpro.cybersurvival;
 
+import me.sbpro.cybersurvival.commands.ranks.Rank;
+import net.kyori.adventure.key.Key;
+import net.kyori.adventure.sound.Sound;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextColor;
 import net.kyori.adventure.text.format.TextDecoration;
 
 import net.kyori.adventure.title.Title;
+import org.bukkit.Material;
 
 import java.time.Duration;
 import java.util.List;
@@ -78,6 +82,34 @@ public final class Messages {
             .append(Component.text("✔ Players are now ", NamedTextColor.WHITE))
             .append(Component.text("hidden", NamedTextColor.RED, TextDecoration.BOLD))
             .append(Component.text(".", NamedTextColor.WHITE));
+
+    // /cybersurvival
+    public static final Component CONFIG_RELOADED = info("CyberSurvival config has been reloaded.");
+    public static final Component GAMERULES_DISABLED = info("Gamerules are disabled in the config, no worlds were changed.");
+
+    public static final Component GAMERULE_CONFIG_NOTICE = PREFIX
+            .append(Component.text("Reminder: ", NamedTextColor.WHITE))
+            .append(Component.text("pvp", CUSTOM))
+            .append(Component.text(" and ", NamedTextColor.WHITE))
+            .append(Component.text("keep_inventory", CUSTOM))
+            .append(Component.text(" should be changed in the CyberSurvival config, then ", NamedTextColor.WHITE))
+            .append(Component.text("/cybersurvival reload", CUSTOM))
+            .append(Component.text(". Otherwise they get reset on restart.", NamedTextColor.WHITE));
+
+    public static Component usageCyberSurvival(String label) {
+        return error("Usage: /" + label + " reload");
+    }
+
+    public static Component gameRulesApplied(int worlds) {
+        return PREFIX
+                .append(Component.text("Gamerules applied to ", NamedTextColor.WHITE))
+                .append(Component.text(worlds + (worlds == 1 ? " world" : " worlds"), CUSTOM))
+                .append(Component.text(".", NamedTextColor.WHITE));
+    }
+
+    public static Component invalidGameRule(String name) {
+        return error("Skipped invalid gamerule in config: " + name);
+    }
 
     // Menu titles
     public static final Component BALTOP_TITLE = Component.text("Balance Top", CUSTOM);
@@ -195,5 +227,92 @@ public final class Messages {
 
     public static List<Component> rankPerks(TextColor color, String... perks) {
         return java.util.Arrays.stream(perks).map(perk -> rankPerk(color, perk)).toList();
+    }
+
+    // /ranks give
+
+    public static final Component USAGE_RANKS_GIVE = error("Usage: /ranks give <player> <rank>");
+    public static final Component UNKNOWN_RANK = error("That rank could not be found.");
+    public static final Component LUCKPERMS_UNAVAILABLE = error("LuckPerms is currently unavailable.");
+
+    public static Component rankGroupMissing(String group) {
+        return error("The LuckPerms group '" + group + "' does not exist.");
+    }
+
+    public static Component rankGiveInventoryFull(String player) {
+        return error(player + " needs a free inventory slot for the Rank Note.");
+    }
+
+    public static Component rankNoteGiven(String player, Rank rank) {
+        return PREFIX
+                .append(Component.text("Gave ", NamedTextColor.WHITE))
+                .append(Component.text(player, CUSTOM))
+                .append(Component.text(" a ", NamedTextColor.WHITE))
+                .append(rank.displayName())
+                .append(Component.text(" Rank Note.", NamedTextColor.WHITE));
+    }
+
+    public static Component rankNoteReceived(Rank rank) {
+        return PREFIX
+                .append(Component.text("You received a ", NamedTextColor.WHITE))
+                .append(rank.displayName())
+                .append(Component.text(" Rank Note! Right-click it to redeem the rank.", NamedTextColor.WHITE));
+    }
+
+    // Rank notes (right-click to get the LuckPerms rank, can be passed to other players)
+
+    public static final Material RANK_NOTE_MATERIAL = Material.PAPER;
+
+    public static final Component RANK_NOTE_NAME = item("Rank Note", CUSTOM).decorate(TextDecoration.BOLD);
+
+    public static List<Component> rankNoteLore(Rank rank) {
+        return List.of(
+                rankNoteLine(rank),
+                blankLore(),
+                item("Right-click to redeem this rank.", CUSTOM)
+        );
+    }
+
+    private static Component rankNoteLine(Rank rank) {
+        return item("Rank: ", NamedTextColor.GRAY).append(rank.displayName());
+    }
+
+    public static final Component RANK_NOTE_ALREADY_USED = error("This Rank Note has already been used.");
+    public static final Component RANK_NOTE_UNKNOWN_RANK = error("This Rank Note is for a rank that no longer exists.");
+    public static final Component RANK_NOTE_ERROR = error("This Rank Note could not be redeemed. The note was not used.");
+    public static final Component RANK_NOTE_MISSING = error("The Rank Note is no longer in your inventory.");
+    public static final Component RANK_NOTE_NO_CRAFT = error("Rank Notes cannot be used in crafting.");
+
+    public static Component rankAlreadyOwned(Rank rank) {
+        return Component.text("You already have the ", NamedTextColor.RED)
+                .append(rank.displayName())
+                .append(Component.text(" rank or higher.", NamedTextColor.RED));
+    }
+
+    public static Component rankRedeemed(Rank rank) {
+        return PREFIX
+                .append(Component.text("You redeemed the ", NamedTextColor.WHITE))
+                .append(rank.displayName())
+                .append(Component.text(" rank!", NamedTextColor.WHITE));
+    }
+
+    public static final Sound SOUND_RANK_REDEEMED = Sound.sound(Key.key("entity.player.levelup"), Sound.Source.MASTER, 1F, 1.2F);
+    public static final Sound SOUND_ERROR = Sound.sound(Key.key("entity.villager.no"), Sound.Source.MASTER, 1F, 1F);
+
+    // Rank note confirm menu
+
+    public static final Component RANK_CONFIRM_TITLE = Component.text("CONFIRM RANK", CUSTOM, TextDecoration.BOLD);
+    public static final Component CONFIRM_ACCEPT = item("Confirm", NamedTextColor.GREEN).decorate(TextDecoration.BOLD);
+    public static final Component CONFIRM_CANCEL = item("Cancel", NamedTextColor.RED).decorate(TextDecoration.BOLD);
+
+    public static final List<Component> RANK_CONFIRM_LORE = List.of(
+            loreLine("Click to redeem this rank."),
+            loreLine("This will use up your Rank Note.")
+    );
+
+    public static final List<Component> RANK_CANCEL_LORE = List.of(loreLine("Click to keep your Rank Note."));
+
+    public static List<Component> rankConfirmDisplayLore(Rank rank) {
+        return List.of(rankNoteLine(rank));
     }
 }

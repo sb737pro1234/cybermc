@@ -8,6 +8,8 @@ import java.util.UUID;
 // Bukkit Imports
 import me.sbpro.cybersurvival.commands.ranks.RanksCommand;
 import me.sbpro.cybersurvival.commands.ranks.RanksListener;
+import me.sbpro.cybersurvival.commands.ranks.note.RankNoteListener;
+import me.sbpro.cybersurvival.commands.ranks.note.RankNoteManager;
 import org.bukkit.*;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -35,6 +37,8 @@ import me.sbpro.cybersurvival.commands.enderchest.EnderChestListener;
 import me.sbpro.cybersurvival.commands.enderchest.EnderChestManager;
 import me.sbpro.cybersurvival.listeners.HidePlayerListener;
 import me.sbpro.cybersurvival.util.ServerConnector;
+import me.sbpro.cybersurvival.world.GameRuleCommandListener;
+import me.sbpro.cybersurvival.world.GameRuleManager;
 
 public final class CyberSurvival extends JavaPlugin implements Listener {
 
@@ -113,6 +117,12 @@ public final class CyberSurvival extends JavaPlugin implements Listener {
         return enderChestManager;
     }
 
+    private GameRuleManager gameRuleManager;
+
+    public GameRuleManager getGameRuleManager() {
+        return gameRuleManager;
+    }
+
     // Enable
     @Override
     public void onEnable() {
@@ -121,8 +131,24 @@ public final class CyberSurvival extends JavaPlugin implements Listener {
 
         getLogger().info("Cyber » Server Starting.");
 
-        getConfig().options().copyDefaults();
         saveDefaultConfig();
+        // Fill in an older (empty) config.yml once. Not done every start, or rules the owner removed would come back.
+        if (!getConfig().contains("gamerules", true)) {
+            getConfig().options().copyDefaults(true);
+            saveConfig();
+            reloadConfig();
+        }
+
+        // Gamerules forced in every world (config.yml > gamerules)
+        gameRuleManager = new GameRuleManager(this);
+        gameRuleManager.load();
+        gameRuleManager.applyAll();
+        getServer().getPluginManager().registerEvents(gameRuleManager, this);
+        getServer().getPluginManager().registerEvents(new GameRuleCommandListener(this), this);
+
+        CyberSurvivalCommand cyberSurvivalCommand = new CyberSurvivalCommand(this);
+        getCommand("cybersurvival").setExecutor(cyberSurvivalCommand);
+        getCommand("cybersurvival").setTabCompleter(cyberSurvivalCommand);
 
         // Commands
         HidePlayerCommand hidePlayerCommand = new HidePlayerCommand(this);
@@ -185,7 +211,13 @@ public final class CyberSurvival extends JavaPlugin implements Listener {
         joinTitleManager = new JoinTitleManager(this);
 
         getServer().getPluginManager().registerEvents(new RanksListener(), this);
-        getCommand("ranks").setExecutor(new RanksCommand());
+
+        // Rank notes (/ranks give)
+        RankNoteManager rankNotes = new RankNoteManager(this);
+        getServer().getPluginManager().registerEvents(new RankNoteListener(this, rankNotes), this);
+        RanksCommand ranksCommand = new RanksCommand(this, rankNotes);
+        getCommand("ranks").setExecutor(ranksCommand);
+        getCommand("ranks").setTabCompleter(ranksCommand);
 
         getCommand("reboot").setExecutor(new RebootCommand(this));
          getServer().getPluginManager().registerEvents(new StartupJoinGate(this), this);

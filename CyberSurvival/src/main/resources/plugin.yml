@@ -18,6 +18,13 @@ softdepend:
 
 commands:
 
+  cybersurvival:
+    description: CyberSurvival admin commands.
+    usage: "/cybersurvival reload"
+    aliases:
+      - survival
+    permission: cyber.admin
+
   reboot:
     description: Reboots the server with a countdown
     permission: cyber.restart
@@ -71,8 +78,8 @@ commands:
     permission: cyber.baltop
 
   ranks:
-    description: View the ranks
-    usage: "/ranks"
+    description: View the ranks, or give a player a Rank Note.
+    usage: "/ranks [give <player> <rank>]"
     aliases:
       - perks
       - permissions
@@ -94,6 +101,14 @@ commands:
 
 
 permissions:
+  cyber.admin:
+    description: Allows CyberSurvival admin commands (/cybersurvival reload, /customenchant, /baltop reload).
+    default: op
+
+  cyber.ranks.give:
+    description: Allows giving Rank Notes with /ranks give.
+    default: op
+
   cyber.restart:
     description: Allows players to use /reboot
     default: op

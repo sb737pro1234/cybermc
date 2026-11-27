@@ -1,0 +1,17 @@
+# CyberSurvival config
+# Reload with /cybersurvival reload (alias /survival reload)
+
+# Gamerules forced in EVERY world (main world, nether, end and Multiverse worlds).
+# Applied on startup, on reload, and whenever a world loads.
+# Use the modern names (keep_inventory, not keepInventory). Any gamerule works here.
+# Turning this off does NOT undo the rules — worlds keep whatever they were last set to.
+gamerules:
+  enabled: true
+  # Worlds listed here are left alone. Use the world name or its key (not case sensitive), e.g.
+  # disabled-worlds:
+  #   - SurvivalSpawn
+  #   - minecraft:the_end
+  disabled-worlds: []
+  rules:
+    pvp: true
+    keep_inventory: true
