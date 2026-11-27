@@ -48,6 +48,8 @@ be traded or given to other players, and anyone holding one can open it.
 - `/kits` (alias `/kit`): opens the kits menu
 - `/kits editor [kit]` (admin): pick a kit (or go straight to one), place the items, then close the menu to save them to `kititems.yml`
 - `/kits reload` (admin): re-reads `kititems.yml` and `cooldowns.yml`
+- `/kits give <player> <rank>` (admin, works from console): gives an online player that rank's Kit Note. Ignores their
+  rank and cooldown, and does not start a cooldown. Refused if they have no free slot or the kit has no items
 - `/kits cooldown reset <player> [kit]` (admin): clears the cooldown (all kits if no kit is given)
 - `/kits cooldown lock <player> [kit]` (admin): restarts a full cooldown (all kits if no kit is given)
 

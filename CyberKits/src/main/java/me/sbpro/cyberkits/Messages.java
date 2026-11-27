@@ -44,7 +44,8 @@ public final class Messages {
     // Command feedback
     public static final Component INVALID_PLAYER = error("That player could not be found.");
     public static final Component INVALID_KIT = error("That kit could not be found.");
-    public static final Component USAGE = error("Usage: /kits [editor [kit] | reload | cooldown <reset|lock> <player> [kit]]");
+    public static final Component USAGE = error("Usage: /kits [editor [kit] | reload | give <player> <rank> | cooldown <reset|lock> <player> [kit]]");
+    public static final Component USAGE_GIVE = error("Usage: /kits give <player> <rank>");
     public static final Component USAGE_COOLDOWN = error("Usage: /kits cooldown <reset|lock> <player> [kit]");
 
     public static final Component RELOAD_SUCCESS = PREFIX
@@ -80,6 +81,31 @@ public final class Messages {
                 : Component.text("the ", NamedTextColor.WHITE)
                         .append(kit.displayName())
                         .append(Component.text(" cooldown", NamedTextColor.WHITE));
+    }
+
+    // Giving
+    public static Component giveInventoryFull(String player) {
+        return PREFIX
+                .append(Component.text(player, CUSTOM))
+                .append(Component.text(" needs a free inventory slot for the Kit Note.", NamedTextColor.RED));
+    }
+
+    public static Component kitGiven(String player, Kit kit) {
+        return PREFIX
+                .append(Component.text("Gave ", NamedTextColor.WHITE))
+                .append(Component.text(player, CUSTOM))
+                .append(Component.text(" a ", NamedTextColor.WHITE))
+                .append(kit.displayName())
+                .append(Component.text(" note.", NamedTextColor.WHITE));
+    }
+
+    public static Component kitReceived(Kit kit) {
+        return PREFIX
+                .append(Component.text("You received the ", NamedTextColor.WHITE))
+                .append(kit.displayName())
+                .append(Component.text("! Right-click the ", NamedTextColor.WHITE))
+                .append(Component.text("Kit Note", CUSTOM))
+                .append(Component.text(" to open it.", NamedTextColor.WHITE));
     }
 
     // Claiming

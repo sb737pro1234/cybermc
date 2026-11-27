@@ -7,12 +7,12 @@ description: Cyber rank kits with per-kit cooldowns, an in-game item editor and 
 commands:
   kits:
     description: Opens the kits menu and manages kits.
-    usage: /kits [editor|reload|cooldown]
+    usage: /kits [editor|reload|give|cooldown]
     aliases:
       - kit
 permissions:
   cyber.kits.admin:
-    description: Allows /kits editor, /kits reload and /kits cooldown.
+    description: Allows /kits editor, /kits reload, /kits give and /kits cooldown.
     default: op
   # One permission per kit: cyber.kits.<kit id from Kits.java>
   cyber.kits.starter:

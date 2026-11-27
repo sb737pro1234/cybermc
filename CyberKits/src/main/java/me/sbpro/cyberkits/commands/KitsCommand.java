@@ -69,6 +69,28 @@ public final class KitsCommand implements CommandExecutor, TabCompleter {
                 sender.sendMessage(Messages.RELOAD_SUCCESS);
             }
 
+            // /kits give <player> <rank>
+            case "give" -> {
+                if (!isAdmin(sender)) return true;
+                if (args.length != 3) {
+                    sender.sendMessage(Messages.USAGE_GIVE);
+                    return true;
+                }
+
+                Player target = Bukkit.getPlayerExact(args[1]);
+                if (target == null) {
+                    sender.sendMessage(Messages.INVALID_PLAYER);
+                    return true;
+                }
+
+                Kit kit = Kits.byId(args[2]);
+                if (kit == null) {
+                    sender.sendMessage(Messages.INVALID_KIT);
+                    return true;
+                }
+                plugin.claimer().give(sender, target, kit);
+            }
+
             // /kits cooldown <reset|lock> <player> [kit]
             case "cooldown" -> {
                 if (!isAdmin(sender)) return true;
@@ -126,10 +148,12 @@ public final class KitsCommand implements CommandExecutor, TabCompleter {
     public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
         if (!sender.hasPermission(ADMIN_PERMISSION)) return Collections.emptyList();
 
-        if (args.length == 1) return partial(args[0], List.of("editor", "reload", "cooldown"));
+        if (args.length == 1) return partial(args[0], List.of("editor", "reload", "give", "cooldown"));
 
         String sub = args[0].toLowerCase(Locale.ROOT);
         if (args.length == 2 && sub.equals("editor")) return partial(args[1], kitIds());
+        if (args.length == 2 && sub.equals("give")) return partial(args[1], onlinePlayers());
+        if (args.length == 3 && sub.equals("give")) return partial(args[2], kitIds());
         if (args.length == 2 && sub.equals("cooldown")) return partial(args[1], List.of("reset", "lock"));
         if (args.length == 3 && sub.equals("cooldown")) return partial(args[2], onlinePlayers());
         if (args.length == 4 && sub.equals("cooldown")) return partial(args[3], kitIds());

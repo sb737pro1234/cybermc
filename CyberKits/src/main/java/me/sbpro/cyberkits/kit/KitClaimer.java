@@ -3,6 +3,7 @@ package me.sbpro.cyberkits.kit;
 import java.util.List;
 
 import org.bukkit.Bukkit;
+import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
@@ -67,6 +68,30 @@ public final class KitClaimer {
 
         player.sendMessage(Messages.kitClaimed(kit));
         player.playSound(Messages.SOUND_CLAIM);
+        return true;
+    }
+
+    /**
+     * Admin give: gives the target a Kit Note whatever their rank or cooldown, and doesn't start a cooldown.
+     * Same rules as claiming otherwise: refused if the kit is empty or there's no free slot. Returns true if it was given.
+     */
+    public boolean give(CommandSender sender, Player target, Kit kit) {
+        if (kitItems.count(kit) == 0) {
+            sender.sendMessage(Messages.KIT_EMPTY);
+            return false;
+        }
+
+        ItemStack note = kitNotes.create(target, kit);
+        if (!fits(target.getInventory().getStorageContents(), List.of(note))) {
+            sender.sendMessage(Messages.giveInventoryFull(target.getName()));
+            return false;
+        }
+
+        target.getInventory().addItem(note);
+
+        sender.sendMessage(Messages.kitGiven(target.getName(), kit));
+        target.sendMessage(Messages.kitReceived(kit));
+        target.playSound(Messages.SOUND_CLAIM);
         return true;
     }
 
