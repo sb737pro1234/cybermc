@@ -143,11 +143,21 @@ public final class StaffGuideMenus {
     private static Dialog sus() {
         return commandPage("Sus List", List.of(
                 command("/sus",
-                        "Opens a list of people with sus notes (people that staff think may be breaking the rules)."),
-                command("/sus add [PLAYER] [REASON]",
-                        "Adds a sus note for the specified player for the specified reason."),
+                        "Opens a list of people with sus notes (people that staff think may be breaking the rules). "
+                                + "Players reported with <c>/report<r> show here too, with a Reports section. "
+                                + "Click a head to view their inventory/ender chest, spectate, add a reason, "
+                                + "change your confidence, remove a reason or clear their reports."),
+                command("/sus add [PLAYER] [REASON] [1-5]",
+                        "Adds a sus note with how sure you are (1-5). Leave the number out to pick it in a menu. "
+                                + "You can add each reason once per player."),
                 command("/sus remove [PLAYER] [REASON]",
-                        "Removes the specified sus note from a player.")
+                        "Removes the specified sus note from a player."),
+                command("/reports",
+                        "Lists every reported player, newest first, with each report's reason and who sent it. "
+                                + "Click a head to manage that player."),
+                command("/report [PLAYER]",
+                        "The command players use to report someone: Hacking, XRay, Autoclicking, Macros, "
+                                + "or any other reason. The same reason can be reported once every 10 minutes.")
         ));
     }
 
@@ -208,6 +218,8 @@ public final class StaffGuideMenus {
 
     private static Dialog other() {
         return commandPage("Other", List.of(
+                command("/invsee [PLAYER]",
+                        "Opens an online player's inventory, armour and off hand."),
                 command("/inventoryrollback restore [PLAYER]",
                         "Opens a menu where you can rollback and view logs of specified player's inventories. "
                                 + "Logs are taken on player join, player leave, death and world changes."),

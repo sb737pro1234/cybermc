@@ -60,6 +60,21 @@ commands:
     usage: /sign
     permission: cyber.staff.sign
 
+  report:
+    description: Report a player to staff.
+    usage: /report <player>
+    permission: cyber.report
+
+  reports:
+    description: See reported players and who reported them.
+    usage: /reports
+    permission: cyber.staff.reports
+
+  invsee:
+    description: View (or edit) an online player's inventory.
+    usage: /invsee <player>
+    permission: cyber.staff.invsee
+
   vanish:
     description: Opens the vanish menu.
     usage: /vanish [player|list]
@@ -113,6 +128,26 @@ permissions:
 
   cyber.staff.sign:
     default: op
+
+  # /report is for every player.
+  cyber.report:
+    default: true
+
+  cyber.staff.reports:
+    default: op
+
+  # "Clear Reports" button in a player's /sus dialog.
+  cyber.staff.reports.clear:
+    default: op
+
+  # /invsee: view only. Add .modify to also move/take items.
+  cyber.staff.invsee:
+    default: op
+
+  cyber.staff.invsee.modify:
+    default: op
+    children:
+      cyber.staff.invsee: true
 
   # Vanish level 1 (moderators): can vanish, sees level 1 vanished staff.
   cyber.staff.vanish:

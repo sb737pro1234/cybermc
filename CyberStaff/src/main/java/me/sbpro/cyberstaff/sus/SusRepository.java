@@ -47,6 +47,7 @@ public final class SusRepository {
                     player_name VARCHAR(16) NOT NULL,
 
                     reason VARCHAR(255) NOT NULL,
+                    confidence INT NOT NULL DEFAULT 3,
 
                     staff_uuid CHAR(36) NOT NULL,
                     staff_name VARCHAR(16) NOT NULL,
@@ -69,6 +70,7 @@ public final class SusRepository {
                     player_uuid TEXT NOT NULL,
                     player_name TEXT NOT NULL,
                     reason TEXT NOT NULL,
+                    confidence INTEGER NOT NULL DEFAULT 3,
                     staff_uuid TEXT NOT NULL,
                     staff_name TEXT NOT NULL,
                     created_at INTEGER NOT NULL
@@ -97,6 +99,8 @@ public final class SusRepository {
                 }
             }
 
+            addConfidenceColumnIfMissing(connection);
+
             return true;
 
         } catch (SQLException exception) {
@@ -104,6 +108,56 @@ public final class SusRepository {
             exception.printStackTrace();
             return false;
         }
+    }
+
+    /** Tables created before confidence existed get the column, with old notes set to 3. */
+    private void addConfidenceColumnIfMissing(Connection connection) throws SQLException {
+
+        try (ResultSet columns = connection.getMetaData().getColumns(connection.getCatalog(), null, "cyber_sus", "confidence")) {
+            if (columns.next()) {
+                return;
+            }
+        }
+
+        String type = database.isSqlite() ? "INTEGER" : "INT";
+
+        try (PreparedStatement statement = connection.prepareStatement(
+                "ALTER TABLE cyber_sus ADD COLUMN confidence " + type + " NOT NULL DEFAULT 3")) {
+            statement.executeUpdate();
+        }
+    }
+
+    public CompletableFuture<Boolean> updateConfidence(
+            long susId,
+            int confidence
+    ) {
+
+        return CompletableFuture.supplyAsync(
+                () -> {
+
+                    String sql = """
+                            UPDATE cyber_sus
+                            SET confidence = ?
+                            WHERE sus_id = ?
+                            """;
+
+                    try (
+                            Connection connection = database.connection();
+                            PreparedStatement statement =
+                                    connection.prepareStatement(sql)
+                    ) {
+
+                        statement.setInt(1, SusNote.clampConfidence(confidence));
+                        statement.setLong(2, susId);
+
+                        return statement.executeUpdate() > 0;
+
+                    } catch (SQLException exception) {
+                        throw new DatabaseException(exception);
+                    }
+                },
+                executor
+        );
     }
 
     public CompletableFuture<List<SusNote>> findAll() {
@@ -119,6 +173,7 @@ public final class SusRepository {
                                 player_uuid,
                                 player_name,
                                 reason,
+                                confidence,
                                 staff_uuid,
                                 staff_name,
                                 created_at
@@ -163,6 +218,7 @@ public final class SusRepository {
                                 player_uuid,
                                 player_name,
                                 reason,
+                                confidence,
                                 staff_uuid,
                                 staff_name,
                                 created_at
@@ -206,9 +262,12 @@ public final class SusRepository {
             UUID playerUuid,
             String playerName,
             String reason,
+            int confidence,
             UUID staffUuid,
             String staffName
     ) {
+
+        int clamped = SusNote.clampConfidence(confidence);
 
         return CompletableFuture.supplyAsync(
                 () -> {
@@ -218,11 +277,12 @@ public final class SusRepository {
                                 player_uuid,
                                 player_name,
                                 reason,
+                                confidence,
                                 staff_uuid,
                                 staff_name,
                                 created_at
                             )
-                            VALUES (?, ?, ?, ?, ?, CURRENT_TIMESTAMP(3))
+                            VALUES (?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP(3))
                             """);
 
                     try (
@@ -249,13 +309,18 @@ public final class SusRepository {
                                 reason
                         );
 
-                        statement.setString(
+                        statement.setInt(
                                 4,
-                                staffUuid.toString()
+                                clamped
                         );
 
                         statement.setString(
                                 5,
+                                staffUuid.toString()
+                        );
+
+                        statement.setString(
+                                6,
                                 staffName
                         );
 
@@ -280,6 +345,7 @@ public final class SusRepository {
                                     playerUuid,
                                     playerName,
                                     reason,
+                                    clamped,
                                     staffUuid,
                                     staffName,
                                     java.time.Instant.now()
@@ -355,6 +421,7 @@ public final class SusRepository {
                 playerUuid,
                 resultSet.getString("player_name"),
                 resultSet.getString("reason"),
+                SusNote.clampConfidence(resultSet.getInt("confidence")),
                 staffUuid,
                 resultSet.getString("staff_name"),
                 timestamp.toInstant()

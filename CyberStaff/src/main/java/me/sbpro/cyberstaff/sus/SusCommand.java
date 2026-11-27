@@ -161,12 +161,56 @@ public final class SusCommand implements CommandExecutor, TabCompleter {
             return true;
         }
 
+        /*
+         * Players can leave parts out and finish in the menus:
+         *   /sus add                 -> pick player -> reason -> confidence
+         *   /sus add Steve           -> reason -> confidence
+         *   /sus add Steve X-Ray     -> confidence
+         *   /sus add Steve X-Ray 4   -> added straight away
+         * Console must give at least the player and reason.
+         */
         if (args.length < 3) {
-            sender.sendMessage(Messages.SUS_ADD_USAGE);
+
+            if (!(sender instanceof Player player)) {
+                sender.sendMessage(Messages.SUS_ADD_USAGE);
+                return true;
+            }
+
+            // /sus add
+            if (args.length == 1) {
+                plugin.getSusMenus().openPlayerPicker(player, 0);
+                return true;
+            }
+
+            // /sus add <player>
+            withPlayer(player, args[1], target ->
+                    plugin.getSusMenus().openAddReasonMenu(player, target));
             return true;
         }
 
         String playerName = args[1];
+
+        /*
+         * Optional confidence at the end: /sus add Steve X-Ray 4
+         * Players who leave it out pick it in the confidence menu;
+         * console defaults to 3.
+         */
+        Integer confidence = null;
+        int reasonEnd = args.length;
+
+        if (args.length >= 4) {
+            try {
+                int value = Integer.parseInt(args[args.length - 1]);
+                if (value < SusNote.MIN_CONFIDENCE || value > SusNote.MAX_CONFIDENCE) {
+                    sender.sendMessage(Messages.SUS_INVALID_CONFIDENCE);
+                    return true;
+                }
+                confidence = value;
+                reasonEnd = args.length - 1;
+            } catch (NumberFormatException ignored) {
+                // last word is part of the reason
+            }
+        }
 
         /*
          * Custom reasons are allowed.
@@ -181,7 +225,7 @@ public final class SusCommand implements CommandExecutor, TabCompleter {
                 Arrays.copyOfRange(
                         args,
                         2,
-                        args.length
+                        reasonEnd
                 )
         ).trim();
 
@@ -209,6 +253,15 @@ public final class SusCommand implements CommandExecutor, TabCompleter {
             staffName = "Console";
         }
 
+        // /sus add <player> <reason> (no confidence) -> confidence menu
+        if (confidence == null && sender instanceof Player player) {
+            withPlayer(player, playerName, target ->
+                    plugin.getSusMenus().pickReason(player, target, reason));
+            return true;
+        }
+
+        int finalConfidence = confidence != null ? confidence : 3;
+
         lookupPlayer(playerName)
                 .thenCompose(result -> {
 
@@ -225,6 +278,7 @@ public final class SusCommand implements CommandExecutor, TabCompleter {
                             result.uuid(),
                             result.name(),
                             reason,
+                            finalConfidence,
                             staffUuid,
                             staffName
                     );
@@ -269,7 +323,7 @@ public final class SusCommand implements CommandExecutor, TabCompleter {
                                         == SusManager.AddResult.Status.ALREADY_EXISTS) {
 
                                     sender.sendMessage(
-                                            Messages.susAlreadyExists(
+                                            Messages.susAlreadyAddedByYou(
                                                     playerName,
                                                     reason
                                             )
@@ -279,7 +333,7 @@ public final class SusCommand implements CommandExecutor, TabCompleter {
                                 }
 
                                 sender.sendMessage(
-                                        Messages.susAdded(
+                                        Messages.susAddedWithConfidence(
                                                 result.note()
                                         )
                                 );
@@ -303,8 +357,27 @@ public final class SusCommand implements CommandExecutor, TabCompleter {
             return true;
         }
 
+        /*
+         * Players can leave parts out and finish in the menus:
+         *   /sus remove         -> SUS list (click a head -> Remove SUS Reason)
+         *   /sus remove Steve   -> pick which of Steve's reasons to remove
+         */
         if (args.length < 3) {
-            sender.sendMessage(Messages.SUS_REMOVE_USAGE);
+
+            if (!(sender instanceof Player player)) {
+                sender.sendMessage(Messages.SUS_REMOVE_USAGE);
+                return true;
+            }
+
+            // /sus remove
+            if (args.length == 1) {
+                refreshAndOpen(player);
+                return true;
+            }
+
+            // /sus remove <player>
+            withPlayer(player, args[1], target ->
+                    plugin.getSusMenus().openNoteMenu(player, target, SusNoteMenuHolder.Mode.REMOVE));
             return true;
         }
 
@@ -338,7 +411,10 @@ public final class SusCommand implements CommandExecutor, TabCompleter {
 
                     return manager.removeNote(
                             result.uuid(),
-                            reason
+                            reason,
+                            sender instanceof Player remover
+                                    ? remover.getUniqueId()
+                                    : new UUID(0L, 0L)
                     );
                 })
                 .whenComplete((result, throwable) -> {
@@ -400,6 +476,31 @@ public final class SusCommand implements CommandExecutor, TabCompleter {
                 });
 
         return true;
+    }
+
+    /** Looks up a player by name (async), then runs the menu step on the main thread. */
+    private void withPlayer(
+            Player viewer,
+            String playerName,
+            java.util.function.Consumer<SusPlayer> next
+    ) {
+        lookupPlayer(playerName).whenComplete((result, throwable) ->
+                Bukkit.getScheduler().runTask(plugin, () -> {
+                    if (!viewer.isOnline()) {
+                        return;
+                    }
+                    if (throwable != null) {
+                        plugin.getLogger().warning("Failed to look up " + playerName + ": "
+                                + getCause(throwable).getMessage());
+                        viewer.sendMessage(Messages.DATABASE_ERROR);
+                        return;
+                    }
+                    if (!result.found()) {
+                        viewer.sendMessage(Messages.UNKNOWN_PLAYER);
+                        return;
+                    }
+                    next.accept(new SusPlayer(result.uuid(), result.name(), List.of()));
+                }));
     }
 
     private CompletableFuture<PlayerLookup.Result> lookupPlayer(

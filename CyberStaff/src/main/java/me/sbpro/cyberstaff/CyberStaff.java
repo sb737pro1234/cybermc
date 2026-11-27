@@ -27,6 +27,14 @@ import me.sbpro.cyberstaff.staffchat.StaffChatManager;
 import me.sbpro.cyberstaff.sus.SusCommand;
 import me.sbpro.cyberstaff.sus.SusManager;
 import me.sbpro.cyberstaff.sus.SusMenuListener;
+import me.sbpro.cyberstaff.sus.SusMenus;
+import me.sbpro.cyberstaff.report.ReportCommand;
+import me.sbpro.cyberstaff.report.ReportListener;
+import me.sbpro.cyberstaff.report.ReportManager;
+import me.sbpro.cyberstaff.report.ReportMenus;
+import me.sbpro.cyberstaff.report.ReportRepository;
+import me.sbpro.cyberstaff.commands.invsee.InvseeCommand;
+import me.sbpro.cyberstaff.commands.invsee.InvseeListener;
 import me.sbpro.cyberstaff.sus.SusRepository;
 import me.sbpro.cyberstaff.vanish.VanishCommand;
 import me.sbpro.cyberstaff.vanish.VanishListener;
@@ -47,6 +55,9 @@ public final class CyberStaff extends JavaPlugin {
 
     private SusRepository susRepository;
     private SusManager susManager;
+    private SusMenus susMenus;
+    private ReportRepository reportRepository;
+    private ReportManager reportManager;
     private StaffChatManager staffChatManager;
     private VanishManager vanishManager;
 
@@ -172,6 +183,68 @@ public final class CyberStaff extends JavaPlugin {
                 new SusManager(
                         this,
                         susRepository
+                );
+
+        this.susMenus =
+                new SusMenus(
+                        this,
+                        susManager
+                );
+
+        /*
+         * ============================================================
+         *                     PLAYER REPORTS
+         * ============================================================
+         */
+
+        this.reportRepository =
+                new ReportRepository(
+                        databaseManager
+                );
+
+        if (!reportRepository.createTable()) {
+
+            getLogger().severe(
+                    "Reports database table creation failed. Disabling CyberStaff."
+            );
+
+            getServer()
+                    .getPluginManager()
+                    .disablePlugin(this);
+
+            return;
+        }
+
+        this.reportManager =
+                new ReportManager(
+                        this,
+                        reportRepository
+                );
+
+        ReportMenus reportMenus =
+                new ReportMenus(
+                        this,
+                        reportManager
+                );
+
+        ReportCommand reportCommand =
+                new ReportCommand(
+                        this,
+                        reportMenus
+                );
+
+        getCommand("report").setExecutor(reportCommand);
+        getCommand("report").setTabCompleter(reportCommand);
+        getCommand("reports").setExecutor(reportCommand);
+
+        getServer()
+                .getPluginManager()
+                .registerEvents(
+                        new ReportListener(
+                                this,
+                                reportMenus
+                        ),
+                        this
                 );
 
         /*
@@ -322,11 +395,24 @@ public final class CyberStaff extends JavaPlugin {
                 .getPluginManager()
                 .registerEvents(
                         new SusMenuListener(
-                                this,
-                                susManager
+                                susManager,
+                                susMenus
                         ),
                         this
                 );
+
+        /*
+         * ============================================================
+         *                       /INVSEE
+         * ============================================================
+         */
+
+        InvseeListener invseeListener = new InvseeListener();
+        InvseeCommand invseeCommand = new InvseeCommand(invseeListener);
+
+        getCommand("invsee").setExecutor(invseeCommand);
+        getCommand("invsee").setTabCompleter(invseeCommand);
+        getServer().getPluginManager().registerEvents(invseeListener, this);
 
         /*
          * ============================================================
@@ -336,6 +422,7 @@ public final class CyberStaff extends JavaPlugin {
 
         enforcementManager.start();
         susManager.start();
+        reportManager.start();
 
         /*
          * ============================================================
@@ -438,6 +525,14 @@ public final class CyberStaff extends JavaPlugin {
             susRepository.shutdown();
         }
 
+        if (reportManager != null) {
+            reportManager.shutdown();
+        }
+
+        if (reportRepository != null) {
+            reportRepository.shutdown();
+        }
+
         if (databaseManager != null) {
             databaseManager.close();
         }
@@ -497,6 +592,14 @@ public final class CyberStaff extends JavaPlugin {
 
     public SusManager getSusManager() {
         return susManager;
+    }
+
+    public SusMenus getSusMenus() {
+        return susMenus;
+    }
+
+    public ReportManager getReportManager() {
+        return reportManager;
     }
 
     public StaffChatManager getStaffChatManager() {

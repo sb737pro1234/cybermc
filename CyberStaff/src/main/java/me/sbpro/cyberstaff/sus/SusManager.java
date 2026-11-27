@@ -127,13 +127,51 @@ public final class SusManager {
         return player.notes()
                 .stream()
                 .map(SusNote::reason)
+                .distinct()
                 .toList();
+    }
+
+    /** Cached SUS data for a player, or null if they have no notes. */
+    public SusPlayer getPlayer(UUID playerUuid) {
+        return cache.get(playerUuid);
+    }
+
+    /** The note this staff member added for this reason, if any (from the cache). */
+    public SusNote findOwnNote(UUID playerUuid, UUID staffUuid, String reason) {
+        SusPlayer player = cache.get(playerUuid);
+        if (player == null) {
+            return null;
+        }
+        String normalised = normalise(reason);
+        return player.notes().stream()
+                .filter(note -> note.staffUuid().equals(staffUuid)
+                        && normalise(note.reason()).equals(normalised))
+                .findFirst()
+                .orElse(null);
+    }
+
+    public CompletableFuture<Boolean> updateConfidence(
+            UUID playerUuid,
+            long susId,
+            int confidence
+    ) {
+        return repository.updateConfidence(susId, confidence)
+                .thenCompose(updated -> refreshPlayer(playerUuid).thenApply(ignored -> updated));
+    }
+
+    public CompletableFuture<Boolean> removeNoteById(
+            UUID playerUuid,
+            long susId
+    ) {
+        return repository.removeNote(susId)
+                .thenCompose(removed -> refreshPlayer(playerUuid).thenApply(ignored -> removed));
     }
 
     public CompletableFuture<AddResult> addNote(
             UUID playerUuid,
             String playerName,
             String reason,
+            int confidence,
             UUID staffUuid,
             String staffName
     ) {
@@ -144,10 +182,12 @@ public final class SusManager {
                     String normalised =
                             normalise(reason);
 
+                    // Each staff member can add each reason once per player.
                     boolean duplicate =
                             existing.stream()
                                     .anyMatch(note ->
-                                            normalise(
+                                            note.staffUuid().equals(staffUuid)
+                                                    && normalise(
                                                     note.reason()
                                             ).equals(normalised)
                                     );
@@ -162,6 +202,7 @@ public final class SusManager {
                                     playerUuid,
                                     playerName,
                                     reason,
+                                    confidence,
                                     staffUuid,
                                     staffName
                             )
@@ -177,9 +218,14 @@ public final class SusManager {
                 });
     }
 
+    /**
+     * Removes a note with this reason. Several staff can add the same
+     * reason, so the remover's own note is preferred, then anyone's.
+     */
     public CompletableFuture<RemoveResult> removeNote(
             UUID playerUuid,
-            String reason
+            String reason,
+            UUID removerUuid
     ) {
 
         return repository.findByPlayer(playerUuid)
@@ -188,15 +234,20 @@ public final class SusManager {
                     String normalised =
                             normalise(reason);
 
-                    SusNote match =
+                    List<SusNote> matches =
                             notes.stream()
                                     .filter(note ->
                                             normalise(
                                                     note.reason()
                                             ).equals(normalised)
                                     )
+                                    .toList();
+
+                    SusNote match =
+                            matches.stream()
+                                    .filter(note -> note.staffUuid().equals(removerUuid))
                                     .findFirst()
-                                    .orElse(null);
+                                    .orElse(matches.isEmpty() ? null : matches.get(0));
 
                     if (match == null) {
                         return CompletableFuture.completedFuture(

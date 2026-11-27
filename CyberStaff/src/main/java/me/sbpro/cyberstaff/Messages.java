@@ -141,20 +141,6 @@ public final class Messages {
             .decoration(TextDecoration.ITALIC, false);
     }
 
-    public static Component susNoteReason(String noteReason) {
-        return Component.text(noteReason, NamedTextColor.WHITE)
-            .decoration(TextDecoration.ITALIC, false);
-    }
-
-    public static final Component SUS_LORE_SPECTATE = Component.text("Left click to spectate player", CUSTOM)
-            .decoration(TextDecoration.ITALIC, false);
-
-    public static final Component SUS_LORE_ADD = Component.text("Right click to change/add another reason", CUSTOM)
-            .decoration(TextDecoration.ITALIC, false);
-
-    public static final Component SUS_LORE_DELETE = Component.text("Shift click to delete reason", CUSTOM)
-            .decoration(TextDecoration.ITALIC, false);
-
     public static final Component SUS_PREVIOUS_PAGE = Component.text("Previous Page", CUSTOM, TextDecoration.BOLD)
             .decoration(TextDecoration.ITALIC, false);
 
@@ -273,8 +259,8 @@ public final class Messages {
     public static final Component OFFENCE_CHANGE_USAGE = usage("/offence change <player> <new reason>");
     public static final Component OFFENCE_RESET_USAGE = usage("/offence reset <player>");
     public static final Component SUS_USAGE = usage("/sus [add|remove] ...");
-    public static final Component SUS_ADD_USAGE = usage("/sus add <player> <reason>");
-    public static final Component SUS_REMOVE_USAGE = usage("/sus remove <player> <reason>");
+    public static final Component SUS_ADD_USAGE = usage("/sus add [player] [reason] [1-5]");
+    public static final Component SUS_REMOVE_USAGE = usage("/sus remove [player] [reason]");
     public static final Component SUS_REASON_TOO_LONG = error("That suspicion reason is too long.");
 
     // ============================================================
@@ -481,6 +467,358 @@ public final class Messages {
                 .append(Component.text("That SUS reason does not exist for ", NamedTextColor.RED))
                 .append(Component.text(player, NamedTextColor.WHITE))
                 .append(Component.text(".", NamedTextColor.RED));
+    }
+
+    // ---------------------------------------------------- SUS confidence
+
+    private static final String[] CONFIDENCE_LABELS = {
+            "Not very sure", "Slightly sure", "Fairly sure", "Very sure", "Certain"
+    };
+
+    private static final NamedTextColor[] CONFIDENCE_COLOURS = {
+            NamedTextColor.RED, NamedTextColor.GOLD, NamedTextColor.YELLOW,
+            NamedTextColor.GREEN, NamedTextColor.DARK_GREEN
+    };
+
+    public static NamedTextColor confidenceColour(int confidence) {
+        return CONFIDENCE_COLOURS[SusNote.clampConfidence(confidence) - 1];
+    }
+
+    public static String confidenceLabel(int confidence) {
+        return CONFIDENCE_LABELS[SusNote.clampConfidence(confidence) - 1];
+    }
+
+    /** "4/5" in the confidence colour. */
+    public static Component susConfidence(int confidence) {
+        return Component.text(SusNote.clampConfidence(confidence) + "/5", confidenceColour(confidence));
+    }
+
+    /** Head lore line: "Hacking 4/5 - SBPro". */
+    public static Component susHeadNote(SusNote note) {
+        return Component.text(note.reason(), NamedTextColor.WHITE)
+                .append(Component.text(" ", NamedTextColor.WHITE))
+                .append(susConfidence(note.confidence()))
+                .append(Component.text(" - " + note.staffName(), NamedTextColor.GRAY))
+                .decoration(TextDecoration.ITALIC, false);
+    }
+
+    public static Component susAverageConfidence(double average) {
+        return Component.text("Average confidence: ", NamedTextColor.WHITE)
+                .append(Component.text(String.format(java.util.Locale.ROOT, "%.1f/5", average),
+                        confidenceColour((int) Math.round(average))))
+                .decoration(TextDecoration.ITALIC, false);
+    }
+
+    public static final Component SUS_LORE_MANAGE = Component.text("Click to manage this player", CUSTOM)
+            .decoration(TextDecoration.ITALIC, false);
+
+    public static Component susConfidenceTitle(String reason) {
+        return Component.text("HOW SURE? ", CUSTOM, TextDecoration.BOLD)
+                .append(Component.text("» ", NamedTextColor.DARK_GRAY))
+                .append(Component.text(reason, NamedTextColor.WHITE));
+    }
+
+    public static Component confidencePaneName(int confidence) {
+        return Component.text(confidence + "/5 - " + confidenceLabel(confidence), confidenceColour(confidence), TextDecoration.BOLD)
+                .decoration(TextDecoration.ITALIC, false);
+    }
+
+    public static final Component CONFIDENCE_LORE_PICK = Component.text("Click to pick this confidence.", NamedTextColor.WHITE)
+            .decoration(TextDecoration.ITALIC, false);
+
+    public static final Component CONFIDENCE_LORE_CURRENT = Component.text("Current confidence", NamedTextColor.GRAY)
+            .decoration(TextDecoration.ITALIC, false);
+
+    public static Component susAddedWithConfidence(SusNote note) {
+        return PREFIX
+                .append(Component.text("Added SUS to ", NamedTextColor.WHITE))
+                .append(Component.text(note.playerName(), CUSTOM))
+                .append(Component.text(": ", NamedTextColor.WHITE))
+                .append(Component.text(note.reason(), CUSTOM))
+                .append(Component.text(" (", NamedTextColor.WHITE))
+                .append(susConfidence(note.confidence()))
+                .append(Component.text(")", NamedTextColor.WHITE));
+    }
+
+    public static Component susConfidenceUpdated(String player, String reason, int confidence) {
+        return PREFIX
+                .append(Component.text("Changed your confidence for ", NamedTextColor.WHITE))
+                .append(Component.text(player, CUSTOM))
+                .append(Component.text(" (", NamedTextColor.WHITE))
+                .append(Component.text(reason, CUSTOM))
+                .append(Component.text(") to ", NamedTextColor.WHITE))
+                .append(susConfidence(confidence))
+                .append(Component.text(".", NamedTextColor.WHITE));
+    }
+
+    public static Component susAlreadyAddedByYou(String player, String reason) {
+        return PREFIX
+                .append(Component.text("You have already added ", NamedTextColor.RED))
+                .append(Component.text(reason, NamedTextColor.WHITE))
+                .append(Component.text(" for ", NamedTextColor.RED))
+                .append(Component.text(player, NamedTextColor.WHITE))
+                .append(Component.text(". Change your confidence instead.", NamedTextColor.RED));
+    }
+
+    public static final Component SUS_INVALID_CONFIDENCE = error("Confidence must be a number from 1 to 5.");
+    public static final Component SUS_NO_OWN_NOTES = error("You have not added any SUS reasons for this player.");
+    public static final Component SUS_NO_NOTES = error("This player has no SUS reasons.");
+
+    // ---------------------------------------------------- SUS player dialog
+
+    public static Component susDialogTitle(String player) {
+        return Component.text(player, CUSTOM, TextDecoration.BOLD);
+    }
+
+    public static Component susDialogBody(List<SusNote> notes) {
+        if (notes.isEmpty()) {
+            return Component.text("No SUS reasons yet.", NamedTextColor.GRAY);
+        }
+        var builder = Component.text()
+                .append(Component.text("SUS reasons:", CUSTOM, TextDecoration.BOLD));
+        for (SusNote note : notes) {
+            builder.append(Component.newline())
+                    .append(Component.text(note.reason(), NamedTextColor.WHITE))
+                    .append(Component.text(" ", NamedTextColor.WHITE))
+                    .append(susConfidence(note.confidence()))
+                    .append(Component.text(" - " + note.staffName(), NamedTextColor.GRAY));
+        }
+        return builder.build();
+    }
+
+    public static Component susDialogButton(String label) {
+        return Component.text(label, CUSTOM);
+    }
+
+    public static Component susDialogButtonOffline(String label) {
+        return Component.text(label + " (Offline)", NamedTextColor.GRAY);
+    }
+
+    public static Component susDialogTooltip(String text) {
+        return Component.text(text, NamedTextColor.WHITE);
+    }
+
+    public static final Component SUS_DIALOG_BACK = Component.text("Back", NamedTextColor.WHITE);
+
+    // ---------------------------------------------------- SUS reason / note menus
+
+    public static final Component SUS_ADD_NOTE_ITEM = Component.text("Add SUS Note", NamedTextColor.GREEN, TextDecoration.BOLD)
+            .decoration(TextDecoration.ITALIC, false);
+
+    public static final Component SUS_ADD_NOTE_LORE = Component.text("Pick a player, a reason, then how sure you are.", NamedTextColor.WHITE)
+            .decoration(TextDecoration.ITALIC, false);
+
+    public static Component susPickPlayerTitle(int page) {
+        return Component.text("PICK A PLAYER ", CUSTOM, TextDecoration.BOLD)
+                .append(Component.text("» ", NamedTextColor.DARK_GRAY))
+                .append(Component.text(page, NamedTextColor.WHITE));
+    }
+
+    public static final Component SUS_PICK_PLAYER_LORE = Component.text("Click to add a SUS reason.", NamedTextColor.WHITE)
+            .decoration(TextDecoration.ITALIC, false);
+
+    public static Component susPickerExistingNotes(int count) {
+        return Component.text("Already has " + count + " SUS reason" + (count == 1 ? "" : "s"), NamedTextColor.GRAY)
+                .decoration(TextDecoration.ITALIC, false);
+    }
+
+    public static final Component SUS_OTHER_ITEM =Component.text("Other", CUSTOM, TextDecoration.BOLD)
+            .decoration(TextDecoration.ITALIC, false);
+
+    public static final Component SUS_OTHER_LORE = Component.text("Click to type your own SUS reason.", NamedTextColor.WHITE)
+            .decoration(TextDecoration.ITALIC, false);
+
+    public static final Component SUS_CUSTOM_TITLE = Component.text("Custom SUS Reason", CUSTOM);
+
+    public static Component susReasonAddedByYou(int confidence) {
+        return Component.text("You added this: ", NamedTextColor.WHITE)
+                .append(susConfidence(confidence))
+                .decoration(TextDecoration.ITALIC, false);
+    }
+
+    public static final Component CLICK_TO_CHANGE_CONFIDENCE = Component.text("Click to change your confidence.", NamedTextColor.WHITE)
+            .decoration(TextDecoration.ITALIC, false);
+
+    public static Component susReasonOtherStaff(int count) {
+        return Component.text("Added by " + count + " other staff", NamedTextColor.GRAY)
+                .decoration(TextDecoration.ITALIC, false);
+    }
+
+    public static Component changeConfidenceTitle(String player) {
+        return Component.text("CHANGE CONFIDENCE ", CUSTOM, TextDecoration.BOLD)
+                .append(Component.text("» ", NamedTextColor.DARK_GRAY))
+                .append(Component.text(player, NamedTextColor.WHITE));
+    }
+
+    public static Component noteLoreConfidence(int confidence) {
+        return Component.text("Confidence: ", NamedTextColor.WHITE)
+                .append(susConfidence(confidence))
+                .decoration(TextDecoration.ITALIC, false);
+    }
+
+    public static Component noteLoreAddedBy(String staff) {
+        return Component.text("Added by: ", NamedTextColor.WHITE)
+                .append(Component.text(staff, CUSTOM))
+                .decoration(TextDecoration.ITALIC, false);
+    }
+
+    // ---------------------------------------------------- /report
+
+    /** Shown to regular players, so it is not the STAFF prefix. */
+    public static final Component REPORT_PREFIX = Component.text()
+            .append(Component.text("REPORT", CUSTOM, TextDecoration.BOLD))
+            .append(Component.text(" » ", NamedTextColor.DARK_GRAY))
+            .build();
+
+    public static final Component REPORT_USAGE = REPORT_PREFIX
+            .append(Component.text("Usage: /report <player>", NamedTextColor.RED));
+
+    public static final Component REPORT_SELF = REPORT_PREFIX
+            .append(Component.text("You can't report yourself.", NamedTextColor.RED));
+
+    public static Component reportTitle(String player) {
+        return Component.text("REPORT ", CUSTOM, TextDecoration.BOLD)
+                .append(Component.text("» ", NamedTextColor.DARK_GRAY))
+                .append(Component.text(player, NamedTextColor.WHITE));
+    }
+
+    public static Component reportReasonName(String reason) {
+        return Component.text(reason, CUSTOM, TextDecoration.BOLD)
+                .decoration(TextDecoration.ITALIC, false);
+    }
+
+    public static final Component REPORT_CLICK_TO_REPORT = Component.text("Click to report for this.", NamedTextColor.WHITE)
+            .decoration(TextDecoration.ITALIC, false);
+
+    public static final Component REPORT_ALL_REASONS = Component.text("All Reasons", CUSTOM, TextDecoration.BOLD)
+            .decoration(TextDecoration.ITALIC, false);
+
+    public static final Component REPORT_ALL_REASONS_LORE = Component.text("See every reason, or write your own.", NamedTextColor.WHITE)
+            .decoration(TextDecoration.ITALIC, false);
+
+    public static final Component REPORT_OTHER_LORE = Component.text("Click to write your own reason.", NamedTextColor.WHITE)
+            .decoration(TextDecoration.ITALIC, false);
+
+    public static final Component REPORT_CUSTOM_TITLE = Component.text("Report Reason", CUSTOM);
+
+    public static Component reportSent(String player, String reason) {
+        return REPORT_PREFIX
+                .append(Component.text("Thanks! You reported ", NamedTextColor.WHITE))
+                .append(Component.text(player, CUSTOM))
+                .append(Component.text(" for ", NamedTextColor.WHITE))
+                .append(Component.text(reason, CUSTOM))
+                .append(Component.text(". Staff will look into it.", NamedTextColor.WHITE));
+    }
+
+    public static Component reportCooldown(String player, String reason, java.time.Duration left) {
+        long minutes = left.toMinutes();
+        long seconds = left.toSecondsPart();
+        String time = minutes > 0 ? minutes + "m " + seconds + "s" : seconds + "s";
+        return REPORT_PREFIX
+                .append(Component.text("You already reported ", NamedTextColor.RED))
+                .append(Component.text(player, NamedTextColor.WHITE))
+                .append(Component.text(" for ", NamedTextColor.RED))
+                .append(Component.text(reason, NamedTextColor.WHITE))
+                .append(Component.text(" recently. Try again in " + time + ".", NamedTextColor.RED));
+    }
+
+    // Staff /reports list
+
+    public static Component reportsListTitle(int page) {
+        return Component.text("REPORTS ", CUSTOM, TextDecoration.BOLD)
+                .append(Component.text("» ", NamedTextColor.DARK_GRAY))
+                .append(Component.text(page, NamedTextColor.WHITE));
+    }
+
+    public static Component reportsTotal(int count) {
+        return Component.text("Reports: ", NamedTextColor.WHITE)
+                .append(Component.text(count, CUSTOM))
+                .decoration(TextDecoration.ITALIC, false);
+    }
+
+    /** "Hacking - by Steve (5m ago)" */
+    public static Component reportLoreLine(me.sbpro.cyberstaff.report.Report report) {
+        return Component.text(report.reason(), NamedTextColor.WHITE)
+                .append(Component.text(" - by ", NamedTextColor.GRAY))
+                .append(Component.text(report.reporterName(), CUSTOM))
+                .append(Component.text(" (" + timeAgo(report.createdAt()) + ")", NamedTextColor.GRAY))
+                .decoration(TextDecoration.ITALIC, false);
+    }
+
+    public static Component reportsMore(int count) {
+        return Component.text("...and " + count + " more", NamedTextColor.GRAY)
+                .decoration(TextDecoration.ITALIC, false);
+    }
+
+    // Reports section in /sus lore and the SUS dialog
+
+    public static final Component SUS_REPORTS_HEADER = Component.text("Reports:", CUSTOM, TextDecoration.BOLD)
+            .decoration(TextDecoration.ITALIC, false);
+
+    /** "Hacking: 3" */
+    public static Component susReportCount(String reason, int count) {
+        return Component.text(reason + ": ", NamedTextColor.WHITE)
+                .append(Component.text(count, CUSTOM))
+                .decoration(TextDecoration.ITALIC, false);
+    }
+
+    // Clearing reports
+
+    public static final Component CLEAR_REPORTS_TITLE = Component.text("Clear Reports", NamedTextColor.RED, TextDecoration.BOLD);
+    public static final Component CLEAR_REPORTS_YES = Component.text("Clear", NamedTextColor.RED);
+    public static final Component CLEAR_REPORTS_NO = Component.text("Cancel", NamedTextColor.WHITE);
+
+    public static Component clearReportsBody(String player, int count) {
+        return Component.text("Remove all ", NamedTextColor.WHITE)
+                .append(Component.text(count, CUSTOM))
+                .append(Component.text(" player report" + (count == 1 ? "" : "s") + " on ", NamedTextColor.WHITE))
+                .append(Component.text(player, CUSTOM))
+                .append(Component.text("? This cannot be undone. Staff SUS notes are kept.", NamedTextColor.WHITE));
+    }
+
+    public static Component reportsCleared(String player, int count) {
+        return PREFIX
+                .append(Component.text("Cleared ", NamedTextColor.WHITE))
+                .append(Component.text(count, CUSTOM))
+                .append(Component.text(" report" + (count == 1 ? "" : "s") + " on ", NamedTextColor.WHITE))
+                .append(Component.text(player, CUSTOM))
+                .append(Component.text(".", NamedTextColor.WHITE));
+    }
+
+    /** Reports section for the SUS dialog body (empty if none). */
+    public static Component susDialogReports(java.util.Map<String, Integer> counts) {
+        if (counts.isEmpty()) {
+            return Component.empty();
+        }
+        var builder = Component.text()
+                .append(Component.newline())
+                .append(Component.newline())
+                .append(Component.text("Reports:", CUSTOM, TextDecoration.BOLD));
+        counts.forEach((reason, count) -> builder
+                .append(Component.newline())
+                .append(Component.text(reason + ": ", NamedTextColor.WHITE))
+                .append(Component.text(count, CUSTOM)));
+        return builder.build();
+    }
+
+    private static String timeAgo(Instant when) {
+        long seconds = Math.max(0, java.time.Duration.between(when, Instant.now()).getSeconds());
+        if (seconds < 60) return seconds + "s ago";
+        if (seconds < 3600) return (seconds / 60) + "m ago";
+        if (seconds < 86400) return (seconds / 3600) + "h ago";
+        return (seconds / 86400) + "d ago";
+    }
+
+    // ---------------------------------------------------- /invsee
+
+    public static final Component INVSEE_USAGE = usage("/invsee <player>");
+    public static final Component INVSEE_SELF = error("You can't invsee yourself.");
+
+    public static Component invseeOpened(String player, boolean canEdit) {
+        return PREFIX
+                .append(Component.text("Viewing ", NamedTextColor.WHITE))
+                .append(Component.text(player, CUSTOM))
+                .append(Component.text("'s inventory" + (canEdit ? "." : " (view only)."), NamedTextColor.WHITE));
     }
 
     private static Component error(String text) {
