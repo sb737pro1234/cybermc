@@ -41,7 +41,7 @@ public final class CyberProfiles extends JavaPlugin {
         FriendActions friendActions = new FriendActions(friendManager, friendSettings);
         FriendsMenus friendsMenus = new FriendsMenus(this, friendActions);
         getCommand("friends").setExecutor(new FriendsCommand(friendActions, friendsMenus));
-        getServer().getPluginManager().registerEvents(new FriendsListener(friendManager, friendSettings), this);
+        getServer().getPluginManager().registerEvents(new FriendsListener(this, friendManager, friendSettings), this);
         getServer().getPluginManager().registerEvents(new FriendlyFireListener(friendManager, friendSettings), this);
         getServer().getPluginManager().registerEvents(new FriendsMenuListener(friendsMenus), this);
 

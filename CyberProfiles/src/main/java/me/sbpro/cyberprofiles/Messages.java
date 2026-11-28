@@ -127,9 +127,18 @@ public final class Messages {
                 .append(Component.text(after, NamedTextColor.RED));
     }
 
-    /** Sent to online friends when a player joins. */
+    // Friend notifications (sent to online friends with Friend Notifications on)
+
     public static Component friendJoined(String name) {
         return friendsMessage("Friend ", name, " joined.");
+    }
+
+    public static Component friendLeft(String name) {
+        return friendsMessage("Friend ", name, " left.");
+    }
+
+    public static Component friendDied(String name) {
+        return friendsMessage("Friend ", name, " died.");
     }
 
     public static Component friendsRequestSent(String name) {

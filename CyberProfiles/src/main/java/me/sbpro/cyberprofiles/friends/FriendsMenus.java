@@ -37,7 +37,7 @@ import java.util.function.Consumer;
  *                                                 [Remove Friend -> confirm dialog]
  *     [Add Friend]    -> heads of online players (click = send request)
  *     [Requests (N)]  -> heads -> request dialog  [Accept] [Deny]
- *     [Settings]      -> toggles dialog (requests, join messages, friendly fire)
+ *     [Settings]      -> toggles dialog (requests, notifications, friendly fire)
  *     [Close]
  */
 public final class FriendsMenus {
@@ -90,7 +90,7 @@ public final class FriendsMenus {
                         "Accept or deny friend requests.",
                         player -> openList(player, FriendsListHolder.Mode.REQUESTS, 0)),
                 button(Messages.friendsDialogButton("Settings"),
-                        "Friend requests, join messages and friendly fire.",
+                        "Friend requests, notifications and friendly fire.",
                         player -> player.showDialog(settingsDialog(player)))
         );
 

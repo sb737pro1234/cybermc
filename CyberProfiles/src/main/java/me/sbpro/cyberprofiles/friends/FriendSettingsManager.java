@@ -17,7 +17,7 @@ public class FriendSettingsManager {
 
     public enum FriendSetting {
         REQUESTS("requests", "Friend Requests", "Let players send you friend requests."),
-        JOIN_MESSAGES("join-messages", "Join Messages", "See a message when a friend joins."),
+        NOTIFICATIONS("notifications", "Friend Notifications", "See when your friends join, leave or die."),
         FRIENDLY_FIRE("friendly-fire", "Friendly Fire", "Allow hitting between you and your friends.");
 
         private final String key;
