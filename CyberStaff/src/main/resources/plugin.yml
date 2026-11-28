@@ -15,10 +15,12 @@ commands:
   offence:
     description: Manage offences and SUS notes.
     usage: /offence <new|check|list|change|remove|reset|sus>
+    permission: cyber.staff
 
   sus:
     description: View and manage SUS notes.
     usage: /sus [add|remove]
+    permission: cyber.staff
 
   cyberstaff:
     description: CyberStaff administration command.
@@ -28,22 +30,27 @@ commands:
   ban:
     description: Redirects to the offence system.
     usage: /ban
+    permission: cyber.staff
 
   mute:
     description: Staff mute command.
     usage: /mute
+    permission: cyber.staff
 
   warn:
     description: Staff warning command.
     usage: /warn
+    permission: cyber.staff
 
   punish:
     description: Staff punishment command.
     usage: /punish
+    permission: cyber.staff
 
   chatlock:
     description: Lock or unlock chat.
     usage: /chatlock
+    permission: cyber.staff
 
   staffchat:
     description: Toggle staff chat.
