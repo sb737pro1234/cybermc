@@ -1,0 +1,74 @@
+name: CyberServerUtils
+version: '1.0'
+main: me.sbpro.cyberserverutils.CyberServerUtils
+api-version: '26.2'
+author: SBPro
+description: Cyber server utilities - entity clearing, laggy chunk finder, /lag, /reboot and maintenance mode.
+commands:
+  serverutils:
+    description: Reloads the CyberServerUtils config.
+    usage: /serverutils reload
+    aliases:
+      - csu
+    permission: cyber.admin
+  clearlag:
+    description: Shows the time until the next entity clear, clears now, or shows the clear status.
+    usage: /clearlag [now|status]
+    aliases:
+      - lagg
+    permission: cyber.clearlag
+  laggychunks:
+    description: Opens a menu of the laggiest chunks in every player's view distance (click to teleport).
+    usage: /laggychunks
+    aliases:
+      - chunkfinder
+    permission: cyber.laggychunks
+  lag:
+    description: Shows TPS, MSPT, memory and loaded chunks/entities per world.
+    usage: /lag
+    aliases:
+      - performance
+    permission: cyber.lag
+  reboot:
+    description: Reboots the server after a 60 second countdown, or cancels the countdown.
+    usage: /reboot [cancel]
+    permission: cyber.restart
+  maintenance:
+    description: Turns maintenance on/off and manages who can join during it (replaces the vanilla whitelist).
+    usage: /maintenance <on|off|add|remove|list> [player]
+    permission: cyber.maintenance
+  lostitems:
+    description: Opens the items removed by entity clears, so they can be taken or given back.
+    usage: /lostitems [player]
+    permission: cyber.lostitems
+permissions:
+  cyber.clearlag:
+    description: Allows /clearlag (time until the next clear).
+    default: true
+  cyber.clearlag.admin:
+    description: Allows /clearlag now and /clearlag status.
+    default: op
+  cyber.clearlag.bypass:
+    description: Not affected by the drop lock and freeze before an entity clear.
+    default: false
+  cyber.laggychunks:
+    description: Allows /laggychunks.
+    default: op
+  cyber.lag:
+    description: Allows /lag.
+    default: op
+  cyber.maintenance:
+    description: Allows /maintenance.
+    default: op
+  cyber.maintenance.bypass:
+    description: Can always join during maintenance (give this to staff ranks).
+    default: op
+  cyber.restart:
+    description: Allows /reboot and /reboot cancel.
+    default: op
+  cyber.laggychunks.alerts:
+    description: Receives automatic laggy chunk alerts.
+    default: op
+  cyber.lostitems:
+    description: Allows /lostitems (take or refund items removed by entity clears).
+    default: op

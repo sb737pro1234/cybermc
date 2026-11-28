@@ -1,0 +1,96 @@
+modules:
+  entity-clearing: true
+  chunk-finder: true
+
+entity-clearing:
+  # Seconds between clears.
+  interval: 1800
+
+  # Picks the interval again at the start of every cycle. The highest matching threshold wins.
+  adaptive-interval:
+    enabled: false
+    metric: ENTITY_COUNT # ENTITY_COUNT | PLAYER_COUNT
+    tiers:
+      - threshold: 0
+        interval: 900
+      - threshold: 5000
+        interval: 750
+      - threshold: 7000
+        interval: 600
+
+  # Holds the clear back until the average MSPT has stayed at or above the threshold for this long.
+  performance-gate:
+    enabled: false
+    mspt-threshold: 45.0
+    sustained-seconds: 300
+
+  protect:
+    named: true
+    tamed: true
+    armored: false
+    all-mobs: false
+    mobs-in-boats: true
+    bred-mobs: true
+    player-heads: true
+    showcases: true # ModernShowcase
+    pets: true # Pet / MyPet metadata
+    npcs: true # Citizens
+    mythic-mobs: false
+    tags: [] # scoreboard tags
+
+  # Empty = every world.
+  worlds: []
+
+  whitelist:
+    - VILLAGER
+    - ZOMBIE_VILLAGER
+    - IRON_GOLEM
+    - ARMOR_STAND
+    - TEXT_DISPLAY
+    - ITEM_DISPLAY
+    - BLOCK_DISPLAY
+    - ITEM_FRAME
+    - GLOW_ITEM_FRAME
+    - PAINTING
+    - LEASH_HITCH
+    - AXOLOTL
+    - FURNACE_MINECART
+    - MINECART
+    - HOPPER_MINECART
+    - HAPPY_GHAST
+    - TURTLE
+    - OAK_BOAT
+    - ENDER_DRAGON
+    - END_CRYSTAL
+
+  item-whitelist:
+    - NETHERITE_INGOT
+
+  # Seconds before the clear. From countdown-from down to 1 the action bar stays up as a live countdown.
+  chat-warnings: [60, 15]
+  action-bar-warnings: [60, 30]
+  countdown-from: 15
+  # Plays on chat and action-bar-warnings (not every countdown second).
+  sound: true
+  # Seconds before the clear that players can't drop items, and that they're frozen (no moving, building,
+  # interacting, attacking or taking damage). 0 = off. Bypass: cyber.clearlag.bypass
+  drop-lock: 15
+  freeze: 3
+  console: false
+
+  # Cleared items staff can take or give back with /lostitems. Kept in memory only (gone on restart).
+  lost-items:
+    enabled: true
+    keep-minutes: 10
+    max-items: 1000
+
+chunk-finder:
+  # /laggychunks lists chunks with this many entities, inside any online player's view distance.
+  entity-threshold: 50
+
+  # Tells staff (cyber.laggychunks.alerts) about any loaded chunk with this many entities.
+  alerts:
+    enabled: true
+    threshold: 100
+    check-seconds: 60
+    cooldown-minutes: 15 # per chunk
