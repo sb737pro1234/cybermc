@@ -1,0 +1,149 @@
+# ======================================================================================================================
+#  CyberVoiceChatMusic configuration
+# ======================================================================================================================
+#
+#  QUICK SETUP
+#  -----------
+#  1. Install Simple Voice Chat (the "voicechat" plugin) and this plugin, then start the server once so this file is
+#     created. Stop the server before editing this file (the plugin writes the YouTube sign-in token here).
+#
+#  2. Permissions: every permission is op-only by default, so normal players can't use anything yet.
+#     Give your players what they should have, for example with LuckPerms:
+#       /lp group default permission set cyber.music true             (the /music command and menu)
+#       /lp group default permission set cyber.music.play true        (queue songs)
+#       /lp group default permission set cyber.music.spotify true     (Spotify links and Spotify search)
+#       /lp group default permission set cyber.music.control true     (pause/skip/stop/loop/shuffle/...)
+#       /lp group default permission set cyber.music.volume true      (volume and bass boost)
+#       /lp group default permission set cyber.music.playlist true    (browse and play playlists)
+#       /lp group default permission set cyber.music.event.join true  (see and join events)
+#     And for ranks/staff:
+#       /lp group <rank> permission set cyber.music.playlist.edit true    (create + edit their own playlists)
+#       /lp group <rank> permission set cyber.music.group.create true     (create voice chat groups)
+#       /lp group <rank> permission set cyber.music.group.speak true      (talk inside voice chat groups)
+#       /lp group <staff> permission set cyber.music.event.manage true    (start/end events, host them)
+#       /lp group <staff> permission set cyber.music.playlist.others true (edit/delete anyone's playlists)
+#       /lp group <staff> permission set cyber.music.kill true            (force-stop broken music)
+#     Players also need Simple Voice Chat's own permissions (voicechat.listen, voicechat.speak, voicechat.groups),
+#     which are given to everyone by default.
+#     This plugin never mutes normal proximity chat. To stop players talking EVERYWHERE (proximity too) while they
+#     can still hear, take away Simple Voice Chat's speak permission and give it back to staff/hosts:
+#       /lp group default permission set voicechat.speak false
+#       /lp group <staff> permission set voicechat.speak true
+#     cyber.music.admin = /music reload and /music reregister. cyber.music.* = everything.
+#
+#  3. YouTube (needed to actually play songs - Spotify songs are played from YouTube too):
+#     Hosted servers are usually blocked by YouTube. If songs are found but fail to play, set BOTH of these in the
+#     youtube section at the bottom, then restart:
+#       - remote-cipher.url: "https://cipher.kikkia.dev/"   (fixes "must find sig function" errors)
+#       - oauth.enabled: true                                 (fixes "sign in to confirm you're not a bot")
+#         On the next start the console shows a google.com/device link and a code. Open it and sign in with a
+#         SPARE Google account (a new free Gmail is fine, never your main one). The token is saved below
+#         automatically, so you only do this once.
+#
+#  4. Spotify (optional): Spotify links work without anything here. To search Spotify by name, add API keys in the
+#     spotify section (see the instructions there), then run /music reload.
+#
+#  5. Players join a voice chat group (Simple Voice Chat: press V > Groups) and run /music.
+#     Music plays to everyone in that group. Each player controls its loudness with the "Music" slider in
+#     Simple Voice Chat's settings.
+#
+#  6. Events (discos, shows): a host with cyber.music.event.manage runs /music event create <name> [password].
+#     Everyone with cyber.music.event.join gets a "[Click to join]" message (or uses /music event / the Events
+#     button). In an event only the hosts can talk and play/skip/stop music; everyone else listens.
+#     Add co-hosts with /music event host <player>. End it with /music event end.
+#     Events are saved in events.yml and come back after restarts until someone ends them.
+#     Looping playlist events (e.g. a Christmas radio): make a playlist, then
+#       /music event playlist <event> <playlist> [shuffle]   (or shift-left-click the event in /music event)
+#     It plays while anyone is in the event, pauses when it's empty, carries on as soon as someone joins, and starts
+#     again from the top when it finishes (songs added to the playlist are picked up). "none" stops looping.
+#     See the "groups" section below for the rules in normal groups.
+#
+#  /music reload re-reads everything except the youtube section (that one needs a restart).
+# ======================================================================================================================
+
+# false = keep the console clean: the music libraries' messages (YouTube visitor id updates, native library loading,
+#         format dumps, stack traces) are hidden and a failed song is one short line.
+# true  = show everything, for tracking down playback problems. The YouTube sign-in code always shows.
+debug: false
+
+# What plain searches use: youtube-music, youtube or soundcloud.
+# Players can still pick one per search with ytmsearch:, ytsearch: or scsearch:
+# Note: SoundCloud loading is currently broken in lavaplayer ("Did not detect any supported formats"), so SoundCloud
+# searches that fail are retried on YouTube Music automatically.
+default-search: youtube-music
+
+queue:
+  # Most songs a group can have waiting in its queue.
+  max-size: 250
+  # Highest volume players can set (100 = normal).
+  max-volume: 150
+
+groups:
+  # Simple Voice Chat groups. These rules never affect normal proximity voice chat.
+  # true = only players with cyber.music.group.create can create groups (everyone can still JOIN groups,
+  #        as long as they have Simple Voice Chat's own voicechat.groups permission).
+  require-create-permission: true
+  # true = only players with cyber.music.group.speak can talk inside groups; everyone else can still listen.
+  # Events (/music event) always work this way: only the event's hosts can talk there, whatever this says.
+  require-speak-permission: true
+
+playlists:
+  # Most playlists one player can own (cyber.music.playlist.others ignores this).
+  max-per-player: 10
+  # Most songs in one playlist.
+  max-songs: 200
+
+spotify:
+  # Optional for links, needed for searching Spotify by name.
+  #
+  # Without these, Spotify track/album/playlist/artist links still work: the plugin reads the song names from
+  # Spotify's public pages. Searching Spotify by name (/music spotify <name> and the green menu button) needs
+  # the official Web API. To get keys:
+  #   1. Go to https://developer.spotify.com/dashboard and log in (the account needs Spotify Premium since Feb 2026).
+  #   2. Create app: any name/description, Redirect URI "http://127.0.0.1:8888/callback" (required but unused),
+  #      tick "Web API", accept the terms, Save.
+  #   3. Open the app > Settings, copy the Client ID, click "View client secret" and copy it.
+  #   4. Paste both below (keep the quotes) and run /music reload. Never share the secret.
+  # You can also set the SPOTIFY_CLIENT_ID / SPOTIFY_CLIENT_SECRET environment variables instead.
+  client-id: ""
+  client-secret: ""
+
+  # Spotify doesn't let anyone stream its audio, so every Spotify song is found and played from another site.
+  # default = whatever default-search is, or soundcloud, youtube, youtube-music.
+  resolve-with: default
+
+  # With API keys, first look the song up on YouTube by its ISRC code (exact recording), then by name.
+  # Only used when resolve-with ends up as youtube or youtube-music.
+  match-isrc: true
+
+  # Most songs added from one album / playlist / artist link.
+  max-collection-tracks: 100
+
+  # Results shown when searching Spotify by name (Spotify allows at most 10 for newer apps).
+  search-results: 10
+
+youtube:
+  # InnerTube clients to use, tried in order. Leave empty to use the defaults:
+  # MUSIC, ANDROID_VR, WEB, WEBEMBEDDED, TVHTML5_SIMPLY, MWEB, IOS (+ TV first when oauth is enabled)
+  # Valid: MUSIC, WEB, MWEB, WEBEMBEDDED, ANDROID_MUSIC, ANDROID_VR, IOS, TV, TVHTML5_SIMPLY
+  clients: []
+
+  # Optional. If YouTube playback starts failing with cipher/signature errors, run a
+  # yt-cipher server (https://github.com/kikkia/yt-cipher) and put its address here.
+  remote-cipher:
+    url: ""
+    password: ""
+
+  # If songs are found but won't play ("requires login" / "Sign in to confirm you're not a bot"),
+  # YouTube is blocking your server's IP. Fix: set enabled to true and restart. The console will show
+  # a link (google.com/device) and a code - open it and sign in with a SPARE Google account
+  # (never your main one, it can get flagged). The refresh token is then saved here automatically,
+  # so you only do this once.
+  oauth:
+    enabled: false
+    refresh-token: ""
+
+  # Optional. Proof-of-origin token for the WEB / WEBEMBEDDED clients.
+  po-token:
+    po-token: ""
+    visitor-data: ""

@@ -1,0 +1,79 @@
+name: CyberVoiceChatMusic
+version: '1.0'
+main: me.sbpro.cybervoicechatmusic.CyberVoiceChatMusic
+api-version: '26.2'
+author: SBPro
+depend: [ voicechat ]
+description: Cyber music for Simple Voice Chat groups, with Spotify links, Spotify search, playlists and menus.
+commands:
+  music:
+    description: Opens the music menu or controls the music in your voice chat group.
+    usage: /music [play|search|spotify|playlist|skip|queue|...]
+    aliases:
+      - svcmusic
+    permission: cyber.music
+permissions:
+  cyber.music:
+    description: Allows /music and the music menu.
+    default: op
+  cyber.music.play:
+    description: Allows queueing songs (play, playnext, search results, playing playlists).
+    default: op
+  cyber.music.spotify:
+    description: Allows Spotify links and searching Spotify.
+    default: op
+  cyber.music.control:
+    description: Allows pause, resume, skip, stop, loop, shuffle, clear, remove and seek.
+    default: op
+  cyber.music.volume:
+    description: Allows changing the group's volume and bass boost.
+    default: op
+  cyber.music.kill:
+    description: Allows /music kill (force-stop broken music).
+    default: op
+  cyber.music.playlist:
+    description: Allows viewing and playing playlists.
+    default: op
+  cyber.music.playlist.edit:
+    description: Allows creating playlists and editing your own (add/remove songs, rename, delete).
+    default: op
+  cyber.music.playlist.others:
+    description: Allows editing and deleting anyone's playlists, and ignores the playlist limit.
+    default: op
+    children:
+      cyber.music.playlist.edit: true
+  cyber.music.group.create:
+    description: Allows creating voice chat groups (when groups.require-create-permission is true).
+    default: op
+  cyber.music.group.speak:
+    description: Allows talking inside voice chat groups (when groups.require-speak-permission is true). Proximity chat is unaffected.
+    default: op
+  cyber.music.event.join:
+    description: Allows seeing and joining events.
+    default: op
+  cyber.music.event.manage:
+    description: Allows starting/ending events and adding hosts; can always talk and control music in events.
+    default: op
+    children:
+      cyber.music.event.join: true
+  cyber.music.admin:
+    description: Allows /music reload and /music reregister.
+    default: op
+  cyber.music.*:
+    description: Every CyberVoiceChatMusic permission.
+    default: op
+    children:
+      cyber.music: true
+      cyber.music.play: true
+      cyber.music.spotify: true
+      cyber.music.control: true
+      cyber.music.volume: true
+      cyber.music.kill: true
+      cyber.music.playlist: true
+      cyber.music.playlist.edit: true
+      cyber.music.playlist.others: true
+      cyber.music.group.create: true
+      cyber.music.group.speak: true
+      cyber.music.event.join: true
+      cyber.music.event.manage: true
+      cyber.music.admin: true
