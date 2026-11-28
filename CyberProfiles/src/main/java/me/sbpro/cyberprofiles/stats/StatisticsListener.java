@@ -1,4 +1,4 @@
-package me.sbpro.cyberstatistics.stats;
+package me.sbpro.cyberprofiles.stats;
 
 import org.bukkit.Sound;
 import org.bukkit.entity.Player;

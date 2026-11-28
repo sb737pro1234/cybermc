@@ -1,0 +1,38 @@
+name: CyberProfiles
+version: '${version}'
+
+main: me.sbpro.cyberprofiles.CyberProfiles
+api-version: '26.2'
+load: POSTWORLD
+
+authors: [ SBPro ]
+
+commands:
+  statistics:
+    description: Opens the statistics menu.
+    usage: "/statistics [PLAYER]"
+    aliases:
+      - stats
+    permission: cyber.statistics
+  friends:
+    description: Add, accept, deny, remove, list and view friends.
+    usage: "/friends [add|accept|deny|remove|view] <PLAYER> | /friends [list|requests|settings]"
+    aliases:
+      - f
+    permission: cyber.friends
+
+  profile:
+    description: Opens a player profile.
+    usage: "/profile [PLAYER]"
+    permission: cyber.profile
+
+permissions:
+  cyber.profile:
+    description: Allows players to view profiles.
+    default: true
+  cyber.statistics:
+    description: Allows players to view statistics.
+    default: true
+  cyber.friends:
+    description: Allows players to use the friends system.
+    default: true

@@ -5,11 +5,11 @@
     <modelVersion>4.0.0</modelVersion>
 
     <groupId>me.sbpro</groupId>
-    <artifactId>CyberStatistics</artifactId>
+    <artifactId>CyberProfiles</artifactId>
     <version>1.0</version>
     <packaging>jar</packaging>
 
-    <name>CyberStatistics</name>
+    <name>CyberProfiles</name>
 
     <properties>
         <java.version>25</java.version>

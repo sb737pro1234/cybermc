@@ -1,4 +1,4 @@
-package me.sbpro.cyberstatistics.stats;
+package me.sbpro.cyberprofiles.stats;
 
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;

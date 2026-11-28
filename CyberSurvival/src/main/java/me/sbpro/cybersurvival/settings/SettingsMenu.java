@@ -114,15 +114,73 @@ public class SettingsMenu {
 
         ActionButton closeButton = createCloseButton();
 
+        List<ActionButton> buttons = new ArrayList<>(List.of(
+                generalButton,
+                visualsButton,
+                teleportButton,
+                miscButton
+        ));
+
+        // Friend settings live in CyberProfiles; only shown when it's running
+        if (FriendSettingsBridge.isAvailable()) {
+            buttons.add(ActionButton.create(
+                    SettingsMessages.SETTINGS_FRIENDS,
+                    SettingsMessages.SETTINGS_FRIENDS_DESCRIPTION,
+                    BUTTON_WIDTH,
+                    openDialogAction(
+                            player -> player.showDialog(
+                                    createFriendsDialog(plugin, player)
+                            )
+                    )
+            ));
+        }
+
         return createDialog(
                 base,
-                List.of(
-                        generalButton,
-                        visualsButton,
-                        teleportButton,
-                        miscButton
-                ),
+                buttons,
                 closeButton
+        );
+    }
+
+    /*
+     * ============================================================
+     * FRIENDS
+     * ============================================================
+     */
+
+    private static Dialog createFriendsDialog(
+            CyberSurvival plugin,
+            Player player
+    ) {
+
+        DialogBase base = createBase(
+                "Friends",
+                "Manage your friend settings."
+        );
+
+        List<ActionButton> buttons = new ArrayList<>();
+
+        for (FriendSettingsBridge.FriendToggle toggle : FriendSettingsBridge.toggles(player)) {
+            buttons.add(ActionButton.create(
+                    toggle.label(),
+                    toggle.description(),
+                    BUTTON_WIDTH,
+                    categoryToggleAction(
+                            plugin,
+                            toggle.toggle(),
+                            clickedPlayer ->
+                                    createFriendsDialog(
+                                            plugin,
+                                            clickedPlayer
+                                    )
+                    )
+            ));
+        }
+
+        return createDialog(
+                base,
+                buttons,
+                createBackButton(plugin, player)
         );
     }
 

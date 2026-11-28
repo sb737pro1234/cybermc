@@ -1,6 +1,6 @@
-package me.sbpro.cyberstatistics.stats;
+package me.sbpro.cyberprofiles.stats;
 
-import me.sbpro.cyberstatistics.Messages;
+import me.sbpro.cyberprofiles.Messages;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextDecoration;
 import net.kyori.adventure.text.minimessage.MiniMessage;
@@ -242,7 +242,7 @@ public class StatisticsMenu {
         return StatisticsFormatter.formatNumber(number);
     }
 
-    private static String getBalance(Player player) {
+    public static String getBalance(OfflinePlayer player) {
         try {
             var registration = Bukkit.getServicesManager().getRegistration(Economy.class);
             if (registration == null) return "Unknown";
@@ -255,7 +255,7 @@ public class StatisticsMenu {
         }
     }
 
-    private static Component getPrefixComponent(Player player) {
+    public static Component getPrefixComponent(OfflinePlayer player) {
 
         try {
 

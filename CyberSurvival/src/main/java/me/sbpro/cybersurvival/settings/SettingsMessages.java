@@ -21,6 +21,8 @@ final class SettingsMessages {
     public static final Component SETTINGS_NIGHT_VISION = Component.text("Night Vision: ", NamedTextColor.WHITE);
     public static final Component SETTINGS_OPEN_THE_CRAFTING_TABLE = Component.text("Open the crafting table", NamedTextColor.WHITE);
     public static final Component SETTINGS_OPEN_YOUR_ENDER_CHEST = Component.text("Open your Ender Chest", NamedTextColor.WHITE);
+    public static final Component SETTINGS_FRIENDS = Component.text("Friends", NamedTextColor.WHITE);
+    public static final Component SETTINGS_FRIENDS_DESCRIPTION = Component.text("Friend requests, join messages and friendly fire", NamedTextColor.WHITE);
     public static final Component SETTINGS_TELEPORT = Component.text("Teleport", NamedTextColor.WHITE);
     public static final Component SETTINGS_TELEPORT_REQUEST_SETTINGS = Component.text("Teleport request settings", NamedTextColor.WHITE);
     public static final Component SETTINGS_RETURN_TO_SETTINGS = Component.text("Return to Settings", NamedTextColor.WHITE);

@@ -1,7 +1,7 @@
-package me.sbpro.cyberstatistics.stats;
+package me.sbpro.cyberprofiles.stats;
 
-import me.sbpro.cyberstatistics.Messages;
-import me.sbpro.cyberstatistics.CyberStatistics;
+import me.sbpro.cyberprofiles.Messages;
+import me.sbpro.cyberprofiles.CyberProfiles;
 import org.bukkit.Bukkit;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
@@ -10,9 +10,9 @@ import org.bukkit.entity.Player;
 
 public class StatisticsCommand implements CommandExecutor {
 
-    private final CyberStatistics plugin;
+    private final CyberProfiles plugin;
 
-    public StatisticsCommand(CyberStatistics plugin) {
+    public StatisticsCommand(CyberProfiles plugin) {
         this.plugin = plugin;
     }
 
