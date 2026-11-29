@@ -37,12 +37,10 @@ public final class FriendsMenuListener implements Listener {
 
         int slot = event.getSlot();
 
-        boolean view = holder.mode() == FriendsListHolder.Mode.VIEW && holder.owner() != null;
-
         if (slot == FriendsListHolder.SLOT_BACK) {
             click(player);
-            if (view) {
-                // Back to the profile of whoever's friends these are.
+            if (holder.owner() != null) {
+                // Opened from a profile (or /friends view): back to that profile.
                 menus.profileMenu().open(player, Bukkit.getOfflinePlayer(holder.owner()));
             } else {
                 menus.openMainDialog(player);
@@ -68,7 +66,7 @@ public final class FriendsMenuListener implements Listener {
         click(player);
 
         switch (holder.mode()) {
-            case FRIENDS -> menus.openFriendDialog(player, Bukkit.getOfflinePlayer(target));
+            case FRIENDS -> menus.openFriendDialog(player, Bukkit.getOfflinePlayer(target), holder.owner());
             case REQUESTS -> menus.openRequestDialog(player, Bukkit.getOfflinePlayer(target));
             case ADD -> menus.addFromPicker(player, target, holder.page());
             case VIEW -> menus.profileMenu().open(player, Bukkit.getOfflinePlayer(target));
@@ -79,7 +77,7 @@ public final class FriendsMenuListener implements Listener {
         if (holder.mode() == FriendsListHolder.Mode.VIEW && holder.owner() != null) {
             menus.openView(player, Bukkit.getOfflinePlayer(holder.owner()), page);
         } else {
-            menus.openList(player, holder.mode(), page);
+            menus.openList(player, holder.mode(), page, holder.owner());
         }
     }
 

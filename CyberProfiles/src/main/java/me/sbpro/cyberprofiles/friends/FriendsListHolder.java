@@ -47,7 +47,7 @@ public final class FriendsListHolder implements InventoryHolder {
         return page;
     }
 
-    /** Whose friends are shown (VIEW only). */
+    /** VIEW: whose friends are shown. FRIENDS: set when opened from your own /profile. Back goes to this profile. */
     public @Nullable UUID owner() {
         return owner;
     }

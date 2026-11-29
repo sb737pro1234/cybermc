@@ -68,7 +68,8 @@ public final class ProfileMenu {
                 player.sendMessage(Messages.PROFILE_STATS_OFFLINE);
                 return;
             }
-            StatisticsMenu.open(player, now);
+            // Back in the stats menu returns here.
+            StatisticsMenu.open(player, now, clicked -> open(clicked, target));
         });
 
         // Friends

@@ -22,6 +22,7 @@ import org.bukkit.inventory.meta.SkullMeta;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Consumer;
 
 public class StatisticsMenu {
 
@@ -66,14 +67,19 @@ public class StatisticsMenu {
     }
 
     public static void open(Player viewer, Player target) {
-        openMain(viewer, target);
+        openMain(viewer, target, null);
+    }
+
+    /** Same menu, but the Close button becomes Back and runs {@code back} (e.g. return to /profile). */
+    public static void open(Player viewer, Player target, Consumer<Player> back) {
+        openMain(viewer, target, back);
     }
 
     // ------------------------------------------------------------------
     // Menus
     // ------------------------------------------------------------------
 
-    private static void openMain(Player viewer, Player target) {
+    private static void openMain(Player viewer, Player target, Consumer<Player> back) {
 
         StatisticsHolder holder = new StatisticsHolder();
         Inventory inventory = Bukkit.createInventory(
@@ -87,20 +93,29 @@ public class StatisticsMenu {
 
         for (Category category : Category.values()) {
             inventory.setItem(category.slot, createCategoryItem(category));
-            holder.onClick(category.slot, player -> openCategory(player, target, category));
+            holder.onClick(category.slot, player -> openCategory(player, target, category, back));
         }
 
-        inventory.setItem(MAIN_CLOSE_SLOT, createItem(
-                Material.BARRIER,
-                Messages.CLOSE_BUTTON,
-                List.of(Messages.CLOSE_BUTTON_HINT)
-        ));
-        holder.onClick(MAIN_CLOSE_SLOT, Player::closeInventory);
+        if (back != null) {
+            inventory.setItem(MAIN_CLOSE_SLOT, createItem(
+                    Material.ARROW,
+                    Messages.BACK_BUTTON,
+                    List.of(Messages.BACK_TO_PROFILE_HINT)
+            ));
+            holder.onClick(MAIN_CLOSE_SLOT, back);
+        } else {
+            inventory.setItem(MAIN_CLOSE_SLOT, createItem(
+                    Material.BARRIER,
+                    Messages.CLOSE_BUTTON,
+                    List.of(Messages.CLOSE_BUTTON_HINT)
+            ));
+            holder.onClick(MAIN_CLOSE_SLOT, Player::closeInventory);
+        }
 
         viewer.openInventory(inventory);
     }
 
-    private static void openCategory(Player viewer, Player target, Category category) {
+    private static void openCategory(Player viewer, Player target, Category category, Consumer<Player> back) {
 
         StatisticsHolder holder = new StatisticsHolder();
         Inventory inventory = Bukkit.createInventory(
@@ -127,7 +142,7 @@ public class StatisticsMenu {
                 Messages.BACK_BUTTON,
                 List.of(Messages.BACK_BUTTON_HINT)
         ));
-        holder.onClick(CATEGORY_BACK_SLOT, player -> openMain(player, target));
+        holder.onClick(CATEGORY_BACK_SLOT, player -> openMain(player, target, back));
 
         viewer.openInventory(inventory);
     }

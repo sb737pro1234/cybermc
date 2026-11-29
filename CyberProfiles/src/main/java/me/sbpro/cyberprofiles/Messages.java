@@ -31,6 +31,7 @@ public final class Messages {
 
     public static final Component BACK_BUTTON = Component.text("Back", CUSTOM);
     public static final Component BACK_BUTTON_HINT = Component.text("Return to Statistics", NamedTextColor.WHITE);
+    public static final Component BACK_TO_PROFILE_HINT = Component.text("Return to Profile", NamedTextColor.WHITE);
     public static final Component CLOSE_BUTTON = Component.text("Close", CUSTOM);
     public static final Component CLOSE_BUTTON_HINT = Component.text("Close statistics", NamedTextColor.WHITE);
 

@@ -143,18 +143,22 @@ public final class FriendsMenus {
     //                         FRIEND DIALOG
     // ================================================================
 
-    public void openFriendDialog(Player viewer, OfflinePlayer friend) {
+    /**
+     * @param returnProfile if set, the friends list (and its Back button) leads back to this
+     *                      player's /profile instead of the friends dialog
+     */
+    public void openFriendDialog(Player viewer, OfflinePlayer friend, UUID returnProfile) {
 
         if (!friendManager.areFriends(viewer.getUniqueId(), friend.getUniqueId())) {
             viewer.sendMessage(Messages.friendsNotFriends(FriendActions.nameOf(friend)));
-            openList(viewer, FriendsListHolder.Mode.FRIENDS, 0);
+            openList(viewer, FriendsListHolder.Mode.FRIENDS, 0, returnProfile);
             return;
         }
 
-        showDialog(viewer, friendDialog(friend));
+        showDialog(viewer, friendDialog(friend, returnProfile));
     }
 
-    private Dialog friendDialog(OfflinePlayer friend) {
+    private Dialog friendDialog(OfflinePlayer friend, UUID returnProfile) {
 
         String name = FriendActions.nameOf(friend);
         boolean online = friend.isOnline();
@@ -167,7 +171,7 @@ public final class FriendsMenus {
                         Player target = friend.getPlayer();
                         if (target == null) {
                             viewer.sendMessage(Messages.FRIENDS_PLAYER_NOT_ONLINE);
-                            viewer.showDialog(friendDialog(friend));
+                            viewer.showDialog(friendDialog(friend, returnProfile));
                             return;
                         }
                         viewer.closeDialog();
@@ -191,10 +195,10 @@ public final class FriendsMenus {
                 }));
 
         buttons.add(button(Messages.friendsDialogButtonDanger("Remove Friend"), "Stop being friends with " + name + ".",
-                viewer -> viewer.showDialog(removeConfirm(friend))));
+                viewer -> viewer.showDialog(removeConfirm(friend, returnProfile))));
 
         ActionButton back = ActionButton.create(Messages.FRIENDS_DIALOG_BACK, null, BUTTON_WIDTH,
-                click(viewer -> openList(viewer, FriendsListHolder.Mode.FRIENDS, 0)));
+                click(viewer -> openList(viewer, FriendsListHolder.Mode.FRIENDS, 0, returnProfile)));
 
         DialogBase base = base(Messages.friendsPlayerTitle(name), Messages.friendDialogBody(online));
 
@@ -204,18 +208,23 @@ public final class FriendsMenus {
     }
 
     /** Yes / No before removing a friend. */
-    private Dialog removeConfirm(OfflinePlayer friend) {
+    private Dialog removeConfirm(OfflinePlayer friend, UUID returnProfile) {
 
         String name = FriendActions.nameOf(friend);
 
         ActionButton yes = ActionButton.create(Messages.FRIENDS_CONFIRM_REMOVE, null, BUTTON_WIDTH,
                 click(viewer -> {
                     actions.remove(viewer, friend);
-                    openList(viewer, FriendsListHolder.Mode.FRIENDS, 0);
+                    if (returnProfile != null && friendManager.getFriends(viewer.getUniqueId()).isEmpty()) {
+                        // No friends left to list: straight back to the profile.
+                        profileMenu.open(viewer, Bukkit.getOfflinePlayer(returnProfile));
+                        return;
+                    }
+                    openList(viewer, FriendsListHolder.Mode.FRIENDS, 0, returnProfile);
                 }));
 
         ActionButton no = ActionButton.create(Messages.FRIENDS_CANCEL, null, BUTTON_WIDTH,
-                click(viewer -> viewer.showDialog(friendDialog(friend))));
+                click(viewer -> viewer.showDialog(friendDialog(friend, returnProfile))));
 
         DialogBase base = base(Messages.FRIENDS_REMOVE_TITLE, Messages.friendsRemoveBody(name));
 
@@ -271,6 +280,11 @@ public final class FriendsMenus {
     // ================================================================
 
     public void openList(Player viewer, FriendsListHolder.Mode mode, int requestedPage) {
+        openList(viewer, mode, requestedPage, null);
+    }
+
+    /** @param returnProfile if set, Back leads to this player's /profile instead of the friends dialog */
+    public void openList(Player viewer, FriendsListHolder.Mode mode, int requestedPage, UUID returnProfile) {
 
         List<UUID> players = playersFor(viewer, mode);
 
@@ -281,19 +295,22 @@ public final class FriendsMenus {
                 case REQUESTS -> Messages.FRIENDS_NO_REQUESTS;
                 case VIEW -> Messages.FRIENDS_LIST_EMPTY;
             });
-            showDialog(viewer, mainDialog(viewer));
+            // Opened from a profile: stay there; otherwise back to the friends dialog.
+            if (returnProfile == null) {
+                showDialog(viewer, mainDialog(viewer));
+            }
             return;
         }
 
-        openHeads(viewer, mode, requestedPage, players, null,
+        openHeads(viewer, mode, requestedPage, players, returnProfile,
                 page -> Messages.friendsListTitle(mode.name(), page));
     }
 
-    /** /friends view: someone else's friends (your own opens the normal list). */
+    /** Someone's friends from /friends view or /profile; Back leads to their profile. Your own opens your normal list. */
     public void openView(Player viewer, OfflinePlayer owner, int requestedPage) {
 
         if (owner.getUniqueId().equals(viewer.getUniqueId())) {
-            openList(viewer, FriendsListHolder.Mode.FRIENDS, requestedPage);
+            openList(viewer, FriendsListHolder.Mode.FRIENDS, requestedPage, owner.getUniqueId());
             return;
         }
 
