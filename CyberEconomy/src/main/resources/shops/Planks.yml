@@ -1,0 +1,51 @@
+# Planks shop items, the section is sections/Planks.yml
+# slot = 1 - 45 on the page, buy/sell = price per item (-1 = cannot be bought/sold)
+# Items without buy and sell are display only.
+
+pages:
+  page1:
+    items:
+      oak_planks:
+        material: OAK_PLANKS
+        buy: 1000
+        sell: 500
+
+      spruce_planks:
+        material: SPRUCE_PLANKS
+        buy: 1000
+        sell: 500
+
+      birch_planks:
+        material: BIRCH_PLANKS
+        buy: 1000
+        sell: 500
+
+      jungle_planks:
+        material: JUNGLE_PLANKS
+        buy: 1000
+        sell: 500
+
+      acacia_planks:
+        material: ACACIA_PLANKS
+        buy: 1000
+        sell: 500
+
+      dark_oak_planks:
+        material: DARK_OAK_PLANKS
+        buy: 1000
+        sell: 500
+
+      pale_oak_planks:
+        material: PALE_OAK_PLANKS
+        buy: 1000
+        sell: 500
+
+      cherry_planks:
+        material: CHERRY_PLANKS
+        buy: 1000
+        sell: 500
+
+      mangrove_planks:
+        material: MANGROVE_PLANKS
+        buy: 1000
+        sell: 500

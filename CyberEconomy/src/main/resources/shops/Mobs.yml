@@ -1,0 +1,51 @@
+# Mobs shop items, the section is sections/Mobs.yml
+# slot = 1 - 45 on the page, buy/sell = price per item (-1 = cannot be bought/sold)
+# Items without buy and sell are display only.
+
+pages:
+  page1:
+    items:
+      bone:
+        material: BONE
+        buy: 50
+        sell: 25
+
+      gunpowder:
+        material: GUNPOWDER
+        buy: 50
+        sell: 25
+
+      rotten_flesh:
+        material: ROTTEN_FLESH
+        buy: 50
+        sell: 25
+
+      bow:
+        material: BOW
+        buy: 100
+        sell: 30
+
+      arrow:
+        material: ARROW
+        buy: 20
+        sell: 15
+
+      leather:
+        material: LEATHER
+        buy: 50
+        sell: 25
+
+      string:
+        material: STRING
+        buy: 50
+        sell: 25
+
+      ender_pearl:
+        material: ENDER_PEARL
+        buy: 500
+        sell: 100
+
+      blaze_rod:
+        material: BLAZE_ROD
+        buy: 1000
+        sell: 200

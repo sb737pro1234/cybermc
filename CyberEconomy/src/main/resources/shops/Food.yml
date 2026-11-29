@@ -1,0 +1,51 @@
+# Food shop items, the section is sections/Food.yml
+# slot = 1 - 45 on the page, buy/sell = price per item (-1 = cannot be bought/sold)
+# Items without buy and sell are display only.
+
+pages:
+  page1:
+    items:
+      beef:
+        material: BEEF
+        buy: 50
+        sell: 25
+
+      cooked_beef:
+        material: COOKED_BEEF
+        buy: 50
+        sell: 25
+
+      chicken:
+        material: CHICKEN
+        buy: 50
+        sell: 25
+
+      cooked_chicken:
+        material: COOKED_CHICKEN
+        buy: 50
+        sell: 25
+
+      mutton:
+        material: MUTTON
+        buy: 50
+        sell: 25
+
+      cooked_mutton:
+        material: COOKED_MUTTON
+        buy: 50
+        sell: 25
+
+      porkchop:
+        material: PORKCHOP
+        buy: 50
+        sell: 25
+
+      cooked_porkchop:
+        material: COOKED_PORKCHOP
+        buy: 50
+        sell: 25
+
+      golden_carrot:
+        material: GOLDEN_CARROT
+        buy: 100
+        sell: 50

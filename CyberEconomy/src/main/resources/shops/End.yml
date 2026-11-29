@@ -1,0 +1,51 @@
+# End shop items, the section is sections/End.yml
+# slot = 1 - 45 on the page, buy/sell = price per item (-1 = cannot be bought/sold)
+# Items without buy and sell are display only.
+
+pages:
+  page1:
+    items:
+      end_stone:
+        material: END_STONE
+        buy: 1000
+        sell: 500
+
+      chorus_fruit:
+        material: CHORUS_FRUIT
+        buy: 100
+        sell: 50
+
+      chorus_flower:
+        material: CHORUS_FLOWER
+        buy: 125
+        sell: 75
+
+      purpur_block:
+        material: PURPUR_BLOCK
+        buy: 1000
+        sell: 500
+
+      purpur_pillar:
+        material: PURPUR_PILLAR
+        buy: 1000
+        sell: 500
+
+      end_rod:
+        material: END_ROD
+        buy: 100
+        sell: 50
+
+      shulker_box:
+        material: SHULKER_BOX
+        buy: 750000
+        sell: -1
+
+      obsidian:
+        material: OBSIDIAN
+        buy: 2000
+        sell: 200
+
+      crying_obsidian:
+        material: CRYING_OBSIDIAN
+        buy: 2000
+        sell: 200

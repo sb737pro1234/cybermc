@@ -1,0 +1,51 @@
+# Nether shop items, the section is sections/Nether.yml
+# slot = 1 - 45 on the page, buy/sell = price per item (-1 = cannot be bought/sold)
+# Items without buy and sell are display only.
+
+pages:
+  page1:
+    items:
+      netherrack:
+        material: NETHERRACK
+        buy: 100
+        sell: 50
+
+      soul_sand:
+        material: SOUL_SAND
+        buy: 100
+        sell: 50
+
+      soul_soil:
+        material: SOUL_SOIL
+        buy: 100
+        sell: 50
+
+      blackstone:
+        material: BLACKSTONE
+        buy: 100
+        sell: 50
+
+      magma_block:
+        material: MAGMA_BLOCK
+        buy: 100
+        sell: 50
+
+      obsidian:
+        material: OBSIDIAN
+        buy: 2000
+        sell: 200
+
+      crying_obsidian:
+        material: CRYING_OBSIDIAN
+        buy: 2000
+        sell: 200
+
+      nether_bricks:
+        material: NETHER_BRICKS
+        buy: 100
+        sell: 50
+
+      basalt:
+        material: BASALT
+        buy: 100
+        sell: 20

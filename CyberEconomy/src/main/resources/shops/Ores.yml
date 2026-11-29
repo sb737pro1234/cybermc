@@ -1,0 +1,157 @@
+# Ores shop items, the section is sections/Ores.yml
+# slot = 1 - 45 on the page, buy/sell = price per item (-1 = cannot be bought/sold)
+# Items without buy and sell are display only.
+
+pages:
+  page1:
+    gui-rows: 4
+    items:
+      coal:
+        material: COAL
+        slot: 1
+        buy: 25000
+        sell: 7500
+
+      copper_ingot:
+        material: COPPER_INGOT
+        slot: 2
+        buy: 25000
+        sell: 7500
+
+      iron_ingot:
+        material: IRON_INGOT
+        slot: 3
+        buy: 25000
+        sell: 7500
+
+      gold_ingot:
+        material: GOLD_INGOT
+        slot: 4
+        buy: 25000
+        sell: 7500
+
+      redstone:
+        material: REDSTONE
+        slot: 5
+        buy: 25000
+        sell: 7500
+
+      lapis_lazuli:
+        material: LAPIS_LAZULI
+        slot: 6
+        buy: 25000
+        sell: 7500
+
+      emerald:
+        material: EMERALD
+        slot: 7
+        buy: 25000
+        sell: 7500
+
+      diamond:
+        material: DIAMOND
+        slot: 8
+        buy: 40000
+        sell: 15000
+
+      netherite_ingot:
+        material: NETHERITE_INGOT
+        slot: 9
+        buy: 75000
+        sell: 30000
+
+      coal_block:
+        material: COAL_BLOCK
+        slot: 10
+        buy: 225000
+        sell: 60000
+
+      copper_block:
+        material: COPPER_BLOCK
+        slot: 11
+        buy: 225000
+        sell: 60000
+
+      iron_block:
+        material: IRON_BLOCK
+        slot: 12
+        buy: 225000
+        sell: 60000
+
+      gold_block:
+        material: GOLD_BLOCK
+        slot: 13
+        buy: 225000
+        sell: 60000
+
+      redstone_block:
+        material: REDSTONE_BLOCK
+        slot: 14
+        buy: 225000
+        sell: 60000
+
+      lapis_block:
+        material: LAPIS_BLOCK
+        slot: 15
+        buy: 225000
+        sell: 60000
+
+      emerald_block:
+        material: EMERALD_BLOCK
+        slot: 16
+        buy: 225000
+        sell: 60000
+
+      diamond_block:
+        material: DIAMOND_BLOCK
+        slot: 17
+        buy: 360000
+        sell: 130000
+
+      netherite_block:
+        material: NETHERITE_BLOCK
+        slot: 18
+        buy: 675000
+        sell: 270000
+
+      raw_copper:
+        material: RAW_COPPER
+        slot: 20
+        buy: 25000
+        sell: 7500
+
+      raw_iron:
+        material: RAW_IRON
+        slot: 21
+        buy: 25000
+        sell: 7500
+
+      raw_gold:
+        material: RAW_GOLD
+        slot: 22
+        buy: 25000
+        sell: 7500
+
+      raw_copper_block:
+        material: RAW_COPPER_BLOCK
+        slot: 24
+        buy: -1
+        sell: 60000
+
+      raw_iron_block:
+        material: RAW_IRON_BLOCK
+        slot: 25
+        buy: -1
+        sell: 60000
+
+      raw_gold_block:
+        material: RAW_GOLD_BLOCK
+        slot: 26
+        buy: -1
+        sell: 60000
+
+      ancient_debris:
+        material: ANCIENT_DEBRIS
+        slot: 27
+        buy: -1
+        sell: 20000

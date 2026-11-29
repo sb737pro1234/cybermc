@@ -1,0 +1,114 @@
+# ArmorTrims shop items, the section is sections/ArmorTrims.yml
+# slot = 1 - 45 on the page, buy/sell = price per item (-1 = cannot be bought/sold)
+# Items without buy and sell are display only.
+
+pages:
+  page1:
+    items:
+      coast_armor_trim_smithing_template:
+        material: COAST_ARMOR_TRIM_SMITHING_TEMPLATE
+        displayname: 'Coast Armor Trim'
+        buy: 100000
+        sell: 10000
+
+      dune_armor_trim_smithing_template:
+        material: DUNE_ARMOR_TRIM_SMITHING_TEMPLATE
+        displayname: 'Dune Armor Trim'
+        buy: 100000
+        sell: 10000
+
+      eye_armor_trim_smithing_template:
+        material: EYE_ARMOR_TRIM_SMITHING_TEMPLATE
+        displayname: 'Eye Armor Trim'
+        buy: 100000
+        sell: 10000
+
+      host_armor_trim_smithing_template:
+        material: HOST_ARMOR_TRIM_SMITHING_TEMPLATE
+        displayname: 'Host Armor Trim'
+        buy: 100000
+        sell: 10000
+
+      raiser_armor_trim_smithing_template:
+        material: RAISER_ARMOR_TRIM_SMITHING_TEMPLATE
+        displayname: 'Raiser Armor Trim'
+        buy: 100000
+        sell: 10000
+
+      rib_armor_trim_smithing_template:
+        material: RIB_ARMOR_TRIM_SMITHING_TEMPLATE
+        displayname: 'Rib Armor Trim'
+        buy: 100000
+        sell: 10000
+
+      sentry_armor_trim_smithing_template:
+        material: SENTRY_ARMOR_TRIM_SMITHING_TEMPLATE
+        displayname: 'Sentry Armor Trim'
+        buy: 100000
+        sell: 10000
+
+      shaper_armor_trim_smithing_template:
+        material: SHAPER_ARMOR_TRIM_SMITHING_TEMPLATE
+        displayname: 'Shaper Armor Trim'
+        buy: 100000
+        sell: 10000
+
+      silence_armor_trim_smithing_template:
+        material: SILENCE_ARMOR_TRIM_SMITHING_TEMPLATE
+        displayname: 'Silence Armor Trim'
+        buy: 100000
+        sell: 10000
+
+      snout_armor_trim_smithing_template:
+        material: SNOUT_ARMOR_TRIM_SMITHING_TEMPLATE
+        displayname: 'Snout Armor Trim'
+        buy: 100000
+        sell: 10000
+
+      spire_armor_trim_smithing_template:
+        material: SPIRE_ARMOR_TRIM_SMITHING_TEMPLATE
+        displayname: 'Spire Armor Trim'
+        buy: 100000
+        sell: 10000
+
+      tide_armor_trim_smithing_template:
+        material: TIDE_ARMOR_TRIM_SMITHING_TEMPLATE
+        displayname: 'Tide Armor Trim'
+        buy: 100000
+        sell: 10000
+
+      vex_armor_trim_smithing_template:
+        material: VEX_ARMOR_TRIM_SMITHING_TEMPLATE
+        displayname: 'Vex Armor Trim'
+        buy: 100000
+        sell: 10000
+
+      ward_armor_trim_smithing_template:
+        material: WARD_ARMOR_TRIM_SMITHING_TEMPLATE
+        displayname: 'Ward Armor Trim'
+        buy: 100000
+        sell: 10000
+
+      wayfinder_armor_trim_smithing_template:
+        material: WAYFINDER_ARMOR_TRIM_SMITHING_TEMPLATE
+        displayname: 'Wayfinder Armor Trim'
+        buy: 100000
+        sell: 10000
+
+      wild_armor_trim_smithing_template:
+        material: WILD_ARMOR_TRIM_SMITHING_TEMPLATE
+        displayname: 'Wild Armor Trim'
+        buy: 100000
+        sell: 10000
+
+      flow_armor_trim_smithing_template:
+        material: FLOW_ARMOR_TRIM_SMITHING_TEMPLATE
+        displayname: 'Flow Armor Trim'
+        buy: 100000
+        sell: 10000
+
+      bolt_armor_trim_smithing_template:
+        material: BOLT_ARMOR_TRIM_SMITHING_TEMPLATE
+        displayname: 'Bolt Armor Trim'
+        buy: 100000
+        sell: 10000

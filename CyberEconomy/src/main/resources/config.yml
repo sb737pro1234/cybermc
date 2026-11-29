@@ -1,0 +1,339 @@
+#  ____      _               _____
+# / ___|   _| |__   ___ _ __| ____|___ ___  _ __   ___  _ __ ___  _   _
+#| |  | | | | '_ \ / _ \ '__|  _| / __/ _ \| '_ \ / _ \| '_ ` _ \| | | |
+#| |__| |_| | |_) |  __/ |  | |__| (_| (_) | | | | (_) | | | | | | |_| |
+# \____\__, |_.__/ \___|_|  |_____\___\___/|_| |_|\___/|_| |_| |_|\__, |
+#      |___/                                                       |___/
+#
+# CyberEconomy shop config (/shop and /sell). The menu that opens when a shop item is clicked is in menus.yml.
+# Shop sections live in /sections/<name>.yml and their items in /shops/<name>.yml (same file name and sub folder).
+# Chat messages and menu titles are in the plugin itself (Messages.java), everything in here uses & colour codes
+# (&a, &l, &#3B82F6) and MiniMessage tags (<#3B82F6>, <bold>) both work.
+#
+# Reload with /cybereconomy reload
+
+
+#-----------------------------------------------Prices--------------------------------------------------
+
+# The locale used to format prices, as a BCP 47 language tag.
+# 'en-US' has a format of '#,##0.00', 'nl-NL' has a format of '#.##0,00'
+locale: en-US
+
+# Price format
+currency-format: '#,##0'
+
+# Use price amount abbreviations (shortcuts) for display prices
+abbreviations:
+  enabled: true
+  # This list is processed from top to bottom
+  # Each entry is a shorthand notation for a magnitude, increasing by a factor of 1000 per line
+  formats:
+  - 'k'
+  - 'm'
+  - 'b'
+  - 't'
+  - 'q'
+
+
+#---------------------------------------------Transactions----------------------------------------------
+
+# Whether every shop transaction should be written to transactions.log in the plugin folder
+transaction-log: true
+
+# Whether every shop transaction is also printed in the console
+log-player-transactions: true
+
+
+#-----------------------------------------------Economy-------------------------------------------------
+
+# The default economy used in the shop
+# VAULT = Vault money
+# CYBERCOINS = CyberCoins (whole numbers only: buy prices round up, sell prices round down)
+economy-provider: VAULT
+
+# A section can use another economy with 'economy: CYBERCOINS' (or VAULT) in its /sections/ file
+
+# How prices are shown for each economy, %price% is the formatted number
+# 'friendly' is used in messages such as "You do not have enough money."
+currency-formats:
+  vault:
+    format: '$%price%'
+    friendly: money
+  cybercoins:
+    format: '%price% Coins'
+    friendly: coins
+
+
+#------------------------------------------PlayerTransactions-------------------------------------------
+
+# How buy/sell results are shown: CHAT, ACTION_BAR or BOTH (the message is in Messages.java)
+transaction-messages: BOTH
+
+# Should we drop the remaining items on the ground when the player's inventory is full?
+drop-remaining-items-on-ground: false
+# When false, the player only gets (and pays for) the items that fit inside their inventory.
+# Warning: when true, players could lag the server by buying an insane amount of items that fall on the ground!
+
+# Players cannot buy/sell items, nor use /shop and /sell while in any of the below gamemodes
+# Possible values: ADVENTURE, CREATIVE, SPECTATOR and SURVIVAL
+banned-gamemodes:
+- 'SPECTATOR'
+
+# Should buy/sell messages use the item's name (true) or the material name (false)?
+use-item-name: true
+
+
+#---------------------------------------------Inventories------------------------------------------------
+
+# The delay between clicks in shop menus in milliseconds
+click-cooldown: 125
+
+main-menu:
+  # The size of the main shop inventory in rows (2 - 6)
+  # Note that the navigation bar also is 1 row (unless disabled)
+  gui-rows: 6
+  # The fill item for the main menu which will fill empty spots
+  fill-item:
+    material: GRAY_STAINED_GLASS_PANE
+    name: ' '
+    enable: true
+
+# Inventory settings for the /sell menu
+sellgui-screen:
+  gui-rows: 6
+
+
+#--------------------------------------------NavigationBar----------------------------------------------
+
+# The bottom row of the shop menus.
+# Item keys 1 - 9 are the position in the row (or set 'slot: 1-9').
+# Valid placeholders:
+# %player_name% = the player name
+# %player_displayname% = the player display name
+# %player_balance% = the player's balance (in the economy of the section)
+# %player_level% = the player's experience level
+# %page% / %pages% = the current page / total pages
+# Valid actions:
+# PAGE_BACK = Open the previous page when clicked
+# PAGE_NEXT = Open the next page when clicked
+# BACK = Open the previous menu when clicked
+# CLOSE = Close the menu
+# SELL = Sell the items in the /sell menu without closing it (sellgui-nav-bar only)
+# 'paginated' items only show when there is a page to go to, otherwise 'orElse' is shown.
+
+# The navigation bar that appears in the main menu
+main-menu-nav-bar:
+  enabled: true
+  items:
+    1:
+      material: player_head
+      skullowner: '%player_name%'
+      name: '&f%player_name%'
+      lore:
+      - '&f&#3B82F6Balance: &f%player_balance%'
+    9:
+      material: ARROW
+      name: '&cCancel'
+      action: BACK
+
+# The 'default' navigation bar for every shop section
+# Note that disabling it here also disables it for every section which does not have its own navigation bar
+shops-nav-bar:
+  enabled: true
+  items:
+    1:
+      material: ARROW
+      name: '&dPrevious Page'
+      action: PAGE_BACK
+      paginated:
+        enabled: true
+        orElse:
+          material: AIR
+          name: ' '
+    5:
+      material: OAK_DOOR
+      name: '&#3B82F6Back'
+      action: BACK
+    9:
+      material: ARROW
+      name: '&bNext Page'
+      action: PAGE_NEXT
+      paginated:
+        enabled: true
+        orElse:
+          material: AIR
+          name: ' '
+
+# The navigation bar that appears in the /sell menu
+sellgui-nav-bar:
+  enabled: true
+  items:
+    1:
+      material: GRAY_STAINED_GLASS_PANE
+      name: ' '
+    2:
+      material: GRAY_STAINED_GLASS_PANE
+      name: ' '
+    3:
+      material: GRAY_STAINED_GLASS_PANE
+      name: ' '
+    4:
+      material: GRAY_STAINED_GLASS_PANE
+      name: ' '
+    # %sell_total% / %sell_amount% = what the items in the menu sell for / how many of them sell (updates live)
+    # The SELL action sells straight away without closing the menu
+    5:
+      material: NETHER_STAR
+      name: '&a&lSellGUI'
+      lore:
+      - '&6Drop items in to sell'
+      - '&6upon closing, everything will be sold.'
+      - '&eItems that couldn''t be sold'
+      - '&ewill be given back to you.'
+      - ''
+      - '&7Selling: &f%sell_amount% items'
+      - '&7Total: &a%sell_total%'
+      - ''
+      - '&aClick to sell now'
+      action: SELL
+    6:
+      material: GRAY_STAINED_GLASS_PANE
+      name: ' '
+    7:
+      material: GRAY_STAINED_GLASS_PANE
+      name: ' '
+    8:
+      material: GRAY_STAINED_GLASS_PANE
+      name: ' '
+    9:
+      material: GRAY_STAINED_GLASS_PANE
+      name: ' '
+
+
+#---------------------------------------------ItemSettings----------------------------------------------
+
+# Allows items with a different name to be sold to the shop
+allow-renamed-items: true
+
+# Allows items with different lore to be sold to the shop
+allow-lore-items: true
+
+# When disabled, sold items are only matched by their item type and their other data
+# (name, lore, enchantments, potion types, etc...) is ignored
+match-item-meta: true
+
+# Which shop item is used when a sold item matches more than one shop item (for /sell)
+# SHOP_LOAD_ORDER = the order the shops are loaded in
+# DESCENDING_SELL_PRICE = highest sell price first
+# ASCENDING_SELL_PRICE = lowest sell price first
+sort-items-by: DESCENDING_SELL_PRICE
+
+# Shop item lore is split into 5 parts which can be put in any order:
+# buy-prices, sell-prices, decoration-lore, item-lore (the 'lore' of the shop item) and admin-lore
+lore-arrangement:
+- 'buy-prices'
+- 'sell-prices'
+- 'decoration-lore'
+- 'item-lore'
+- 'admin-lore'
+
+# The lore shown on shop items. \n starts a new line.
+# Price placeholders: %buyPrice%, %sellPrice%, %discountedPrice%, %multipliedPrice%
+display-lore-layout:
+  # One of the following is shown on shop items based on the buy price
+  buy-prices:
+    normal:
+    - '\n &a&lBuy Price\n &a» &f%buyPrice%'
+    disabled:
+    - '\n &a&lBuy Price\n &a■ &fCannot be bought'
+    undefined:
+    - ''
+    discounted:
+    - '\n &a&lBuy Price\n &a■ &f&m%buyPrice%&r &f%discountedPrice%'
+  # One of the following is shown on shop items based on the sell price
+  sell-prices:
+    normal:
+    - '\n &c&lSell Price\n &c» &f%sellPrice%'
+    disabled:
+    - '\n &c&lSell Price\n &c■ &fCannot be sold'
+    undefined:
+    - ''
+    multiplied:
+    - '\n &c&lSell Price\n &c■ &f&m%sellPrice%&r &f%multipliedPrice%'
+  # Extra lore shown on shop items
+  decoration-lore:
+    # Shown on every shop item with a buy and/or sell price
+    extra-lore:
+    - '\n &#3B82F6&lUsage:'
+    # Shown under extra-lore (any click opens the buy/sell menu from menus.yml)
+    click-lore:
+    - ' &#3B82F6» &fClick to buy or sell'
+    # Shown on items that open another section
+    view-lore:
+    - ' &#3B82F6» &fClick to view\n '
+  # Only shown to players with the 'cyber.shop.itemindexes' permission
+  admin-lore:
+    item-index: '&8Section: %shopsection%, Index: %itemLoc%'
+
+# Whether bought items keep the 'lore' set on the shop item
+bought-items-lore: true
+
+# Allow enchants greater than the max level that Mojang has specified
+allow-unsafe-enchants: true
+
+# Item data components ignored when an item gets sold to the shop
+# 'repair_cost' is added by default since items repaired in an anvil get it and could not be sold otherwise
+sold-items-ignored-NBTtags:
+- 'repair_cost'
+
+# The limit for the amount of pages inside a shop section
+max-shop-pages: 50
+
+#-----------------------------------------------Discounts-----------------------------------------------
+
+# Enable or disable discounts inside the shop
+enable-discounts: false
+
+# Every entry is a shop section (or 'all') holding permission names with their discount in %
+# Players with 'cyber.shop.discount.vip' get 20% off every item in the Blocks section.
+# If a player has more than one discount for a section, the highest one is used.
+# These permissions are false by default (even for OPs).
+discounts:
+  Blocks:
+    vip: 20
+    gold: 5
+  Farming:
+    vip: 15
+  Redstone:
+    diamond: 30
+  all:
+    coal: 2.5
+
+
+#--------------------------------------------SellMultipliers--------------------------------------------
+
+# Enable or disable sell multipliers
+enable-sell-multipliers: false
+
+# Every entry is a shop section (or 'all') holding permission names with their multiplier in %
+# Players with 'cyber.shop.sellmultiplier.vip' get 20% extra on every item.
+# If a player has more than one multiplier for a section, the highest one is used.
+# These permissions are false by default (even for OPs).
+sell-multipliers:
+  all:
+    vip: 20
+    gold: 2.5
+    coal: 1
+  Spawners:
+    gold: 12.5
+
+
+#-------------------------------------------DisableBackButton-------------------------------------------
+
+# Disables the ability to go back to the main shop menu
+disable-back:
+  # When enabled, the back button closes the menu after /shop <section>
+  direct-shop-command: false
+  # When enabled, the back button closes the menu after /shop <section> <player> from the console
+  # Useful for NPC shops, so the player cannot get to the main menu
+  direct-shop-command-console: false

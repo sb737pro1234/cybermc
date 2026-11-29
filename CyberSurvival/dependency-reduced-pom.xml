@@ -81,7 +81,7 @@
     </dependency>
     <dependency>
       <groupId>me.sbpro</groupId>
-      <artifactId>CyberEconomyPlus</artifactId>
+      <artifactId>CyberEconomy</artifactId>
       <version>1.0</version>
       <scope>provided</scope>
       <exclusions>

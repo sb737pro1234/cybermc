@@ -1,0 +1,69 @@
+# CyberEconomy shop menus
+# & colour codes (&a, &l, &#3B82F6) and MiniMessage tags (<#3B82F6>, <bold>) both work.
+# Reload with /cybereconomy reload
+
+
+#----------------------------------------------ItemMenu-------------------------------------------------
+
+# Opens when a shop item is clicked (any click). 3 rows:
+# column 1 sell inventory | 2 sell stack | 3 sell 1 | 5 the item + back | 7 buy 1 | 8 buy stack | 9 buy inventory
+# Sell buttons are left out when the item can't be sold (sell: -1), buy buttons when it can't be bought (buy: -1).
+item-menu:
+  # The shop item (slots are 0 - 26)
+  item-slot: 13
+
+  back-button:
+    slot: 22
+    material: BARRIER
+    name: '&cBack'
+
+  # Each button fills its whole column (1 - 9)
+  # %amount% = the amount of items, %price% = the total price
+  # Stacks are the item's own stack size (16 for ender pearls, 1 for swords), and prices are per item.
+  buttons:
+    sell-inventory:
+      column: 1
+      material: RED_STAINED_GLASS_PANE
+      name: '&c&lSell Inventory'
+      lore:
+      - '&7Sells all of this item in your inventory.'
+      - ''
+      - '&7Amount: &f%amount%'
+      - '&7Total: &a%price%'
+    sell-stack:
+      column: 2
+      material: RED_STAINED_GLASS_PANE
+      name: '&c&lSell Stack'
+      lore:
+      - '&7Amount: &f%amount%'
+      - '&7Total: &a%price%'
+    sell-one:
+      column: 3
+      material: RED_STAINED_GLASS_PANE
+      name: '&c&lSell 1'
+      lore:
+      - '&7Amount: &f%amount%'
+      - '&7Total: &a%price%'
+    buy-one:
+      column: 7
+      material: GREEN_STAINED_GLASS_PANE
+      name: '&a&lBuy 1'
+      lore:
+      - '&7Amount: &f%amount%'
+      - '&7Total: &c%price%'
+    buy-stack:
+      column: 8
+      material: GREEN_STAINED_GLASS_PANE
+      name: '&a&lBuy Stack'
+      lore:
+      - '&7Amount: &f%amount%'
+      - '&7Total: &c%price%'
+    buy-inventory:
+      column: 9
+      material: GREEN_STAINED_GLASS_PANE
+      name: '&a&lBuy Inventory'
+      lore:
+      - '&7Fills your inventory with this item.'
+      - ''
+      - '&7Amount: &f%amount%'
+      - '&7Total: &c%price%'

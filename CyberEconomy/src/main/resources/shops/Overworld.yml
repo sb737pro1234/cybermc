@@ -1,0 +1,51 @@
+# Overworld shop items, the section is sections/Overworld.yml
+# slot = 1 - 45 on the page, buy/sell = price per item (-1 = cannot be bought/sold)
+# Items without buy and sell are display only.
+
+pages:
+  page1:
+    items:
+      grass_block:
+        material: GRASS_BLOCK
+        buy: 250
+        sell: 200
+
+      dirt:
+        material: DIRT
+        buy: 250
+        sell: 200
+
+      sand:
+        material: SAND
+        buy: 250
+        sell: 200
+
+      stone:
+        material: STONE
+        buy: 250
+        sell: 200
+
+      cobblestone:
+        material: COBBLESTONE
+        buy: 250
+        sell: 200
+
+      deepslate:
+        material: DEEPSLATE
+        buy: 250
+        sell: 200
+
+      cobbled_deepslate:
+        material: COBBLED_DEEPSLATE
+        buy: 250
+        sell: 200
+
+      oak_log:
+        material: OAK_LOG
+        name: 'Logs'
+        section: Logs
+
+      oak_planks:
+        material: OAK_PLANKS
+        name: 'Planks'
+        section: Planks

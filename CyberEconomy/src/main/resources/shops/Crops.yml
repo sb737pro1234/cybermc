@@ -1,0 +1,61 @@
+# Crops shop items, the section is sections/Crops.yml
+# slot = 1 - 45 on the page, buy/sell = price per item (-1 = cannot be bought/sold)
+# Items without buy and sell are display only.
+
+pages:
+  page1:
+    items:
+      wheat:
+        material: WHEAT
+        buy: 150
+        sell: 100
+
+      wheat_seeds:
+        material: WHEAT_SEEDS
+        buy: 50
+        sell: 10
+
+      carrot:
+        material: CARROT
+        buy: 150
+        sell: 100
+
+      potato:
+        material: POTATO
+        buy: 150
+        sell: 100
+
+      beetroot:
+        material: BEETROOT
+        buy: 150
+        sell: 100
+
+      beetroot_seeds:
+        material: BEETROOT_SEEDS
+        buy: 50
+        sell: 10
+
+      melon:
+        material: MELON
+        buy: 150
+        sell: 100
+
+      barrier:
+        material: BARRIER
+        buy: -1
+        sell: -1
+
+      sugar_cane:
+        material: SUGAR_CANE
+        buy: 150
+        sell: 100
+
+      kelp:
+        material: KELP
+        buy: 150
+        sell: 100
+
+      dried_kelp:
+        material: DRIED_KELP
+        buy: 185
+        sell: 100

@@ -1,0 +1,71 @@
+# Redstone shop items, the section is sections/Redstone.yml
+# slot = 1 - 45 on the page, buy/sell = price per item (-1 = cannot be bought/sold)
+# Items without buy and sell are display only.
+
+pages:
+  page1:
+    items:
+      dispenser:
+        material: DISPENSER
+        buy: 2500
+        sell: 500
+
+      dropper:
+        material: DROPPER
+        buy: 2500
+        sell: 500
+
+      hopper:
+        material: HOPPER
+        buy: 2500
+        sell: 500
+
+      lever:
+        material: LEVER
+        buy: 2500
+        sell: 500
+
+      observer:
+        material: OBSERVER
+        buy: 2500
+        sell: 500
+
+      comparator:
+        material: COMPARATOR
+        buy: 2500
+        sell: 500
+
+      repeater:
+        material: REPEATER
+        buy: 2500
+        sell: 500
+
+      piston:
+        material: PISTON
+        buy: 2500
+        sell: 500
+
+      sticky_piston:
+        material: STICKY_PISTON
+        buy: 2500
+        sell: 500
+
+      slime_block:
+        material: SLIME_BLOCK
+        buy: 2500
+        sell: 250
+
+      honey_block:
+        material: HONEY_BLOCK
+        buy: 2500
+        sell: 250
+
+      crafter:
+        material: CRAFTER
+        buy: 2500
+        sell: 250
+
+      redstone_torch:
+        material: REDSTONE_TORCH
+        buy: 2500
+        sell: 250

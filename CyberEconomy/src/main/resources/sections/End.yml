@@ -1,0 +1,30 @@
+# End section, its items are in shops/End.yml
+
+enable: true
+
+# Slot in the main menu (1 - 45)
+slot: 15
+
+# Menu title, '' uses the section item's name
+title: '&e&lEnd'
+
+# hidden = not in the main menu (still opens with /shop End)
+hidden: false
+# sub-section = only opened by an item with 'section: End' in another shop
+sub-section: false
+# display-item = only decorates the main menu
+display-item: false
+
+# The section item in the main menu
+item:
+  material: END_STONE
+  name: '&e&lEnd'
+
+# Fills the empty slots of the section (AIR = nothing)
+fill-item:
+  material: GRAY_STAINED_GLASS_PANE
+  name: ' '
+
+# INHERIT = shops-nav-bar from config.yml, SELF = its own (add 'items'), DISABLED = none
+nav-bar:
+  mode: INHERIT

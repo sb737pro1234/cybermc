@@ -99,10 +99,10 @@
       <version>1.0</version>
       <scope>provided</scope>
     </dependency>
-    <!-- /settings trade requests toggle (install CyberEconomyPlus first: mvn install in its folder) -->
+    <!-- /settings trade requests toggle (install CyberEconomy first: mvn install in its folder) -->
     <dependency>
       <groupId>me.sbpro</groupId>
-      <artifactId>CyberEconomyPlus</artifactId>
+      <artifactId>CyberEconomy</artifactId>
       <version>1.0</version>
       <scope>provided</scope>
       <exclusions>

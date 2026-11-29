@@ -6,8 +6,8 @@ import io.papermc.paper.registry.data.dialog.DialogBase;
 import io.papermc.paper.registry.data.dialog.action.DialogAction;
 import io.papermc.paper.registry.data.dialog.body.DialogBody;
 import io.papermc.paper.registry.data.dialog.type.DialogType;
-import me.sbpro.cybereconomyplus.CyberEconomyPlus;
-import me.sbpro.cybereconomyplus.trade.TradeManager;
+import me.sbpro.cybereconomy.CyberEconomy;
+import me.sbpro.cybereconomy.trade.TradeManager;
 import me.sbpro.cybersurvival.CyberSurvival;
 import me.sbpro.cyberteleport.CyberTeleport;
 import me.sbpro.cyberteleport.settings.TeleportPreferencesManager;
@@ -255,8 +255,8 @@ public class SettingsMenu {
         List<ActionButton> buttons = new ArrayList<>();
         buttons.add(chatVisibilityButton);
 
-        // Trade requests live in CyberEconomyPlus; only shown when it's running
-        CyberEconomyPlus economyPlugin = getEconomyPlusPlugin();
+        // Trade requests live in CyberEconomy; only shown when it's running
+        CyberEconomy economyPlugin = getEconomyPlugin();
         if (economyPlugin != null) {
             TradeManager trades = economyPlugin.trades();
 
@@ -268,8 +268,8 @@ public class SettingsMenu {
                             plugin,
                             clickedPlayer -> clickedPlayer.sendMessage(
                                     trades.toggle(clickedPlayer)
-                                            ? me.sbpro.cybereconomyplus.Messages.TRADE_TOGGLED_ON
-                                            : me.sbpro.cybereconomyplus.Messages.TRADE_TOGGLED_OFF
+                                            ? me.sbpro.cybereconomy.Messages.TRADE_TOGGLED_ON
+                                            : me.sbpro.cybereconomy.Messages.TRADE_TOGGLED_OFF
                             ),
                             clickedPlayer ->
                                     createGeneralDialog(
@@ -314,12 +314,12 @@ public class SettingsMenu {
         );
     }
 
-    private static CyberEconomyPlus getEconomyPlusPlugin() {
+    private static CyberEconomy getEconomyPlugin() {
 
         Plugin plugin = Bukkit.getPluginManager()
-                .getPlugin("CyberEconomyPlus");
+                .getPlugin("CyberEconomy");
 
-        if (plugin instanceof CyberEconomyPlus economyPlugin
+        if (plugin instanceof CyberEconomy economyPlugin
                 && economyPlugin.isEnabled()
                 && economyPlugin.trades() != null) {
             return economyPlugin;

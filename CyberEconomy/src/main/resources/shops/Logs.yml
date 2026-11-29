@@ -1,0 +1,51 @@
+# Logs shop items, the section is sections/Logs.yml
+# slot = 1 - 45 on the page, buy/sell = price per item (-1 = cannot be bought/sold)
+# Items without buy and sell are display only.
+
+pages:
+  page1:
+    items:
+      oak_log:
+        material: OAK_LOG
+        buy: 4000
+        sell: 2000
+
+      spruce_log:
+        material: SPRUCE_LOG
+        buy: 4000
+        sell: 2000
+
+      birch_log:
+        material: BIRCH_LOG
+        buy: 4000
+        sell: 2000
+
+      jungle_log:
+        material: JUNGLE_LOG
+        buy: 4000
+        sell: 2000
+
+      acacia_log:
+        material: ACACIA_LOG
+        buy: 4000
+        sell: 2000
+
+      dark_oak_log:
+        material: DARK_OAK_LOG
+        buy: 4000
+        sell: 2000
+
+      pale_oak_log:
+        material: PALE_OAK_LOG
+        buy: 4000
+        sell: 2000
+
+      cherry_log:
+        material: CHERRY_LOG
+        buy: 4000
+        sell: 2000
+
+      mangrove_log:
+        material: MANGROVE_LOG
+        buy: 4000
+        sell: 2000

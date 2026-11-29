@@ -14,7 +14,7 @@ softdepend:
   - Essentials
   - LuckPerms
   - CyberTeleport
-  - CyberEconomyPlus
+  - CyberEconomy
   - CyberProfiles
   - CyberServerUtils
 

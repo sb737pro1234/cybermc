@@ -1,0 +1,29 @@
+# Redstone section, its items are in shops/Redstone.yml
+
+enable: true
+
+# Slot in the main menu (1 - 45)
+slot: 25
+
+# Menu title, '' uses the section item's name
+title: ''
+
+# hidden = not in the main menu (still opens with /shop Redstone)
+hidden: false
+# sub-section = only opened by an item with 'section: Redstone' in another shop
+sub-section: false
+# display-item = only decorates the main menu
+display-item: false
+
+# The section item in the main menu
+item:
+  material: REDSTONE
+  name: '&c&lRedstone'
+
+# Fills the empty slots of the section (AIR = nothing)
+fill-item:
+  material: AIR
+
+# INHERIT = shops-nav-bar from config.yml, SELF = its own (add 'items'), DISABLED = none
+nav-bar:
+  mode: INHERIT

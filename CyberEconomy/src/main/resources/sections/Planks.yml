@@ -1,0 +1,30 @@
+# Planks section, its items are in shops/Planks.yml
+
+enable: true
+
+# Slot in the main menu (1 - 45)
+slot: 32
+
+# Menu title, '' uses the section item's name
+title: '&2&lPlanks'
+
+# hidden = not in the main menu (still opens with /shop Planks)
+hidden: false
+# sub-section = only opened by an item with 'section: Planks' in another shop
+sub-section: false
+# display-item = only decorates the main menu
+display-item: false
+
+# The section item in the main menu
+item:
+  material: OAK_PLANKS
+  name: '&2&lPlanks'
+
+# Fills the empty slots of the section (AIR = nothing)
+fill-item:
+  material: GRAY_STAINED_GLASS_PANE
+  name: ' '
+
+# INHERIT = shops-nav-bar from config.yml, SELF = its own (add 'items'), DISABLED = none
+nav-bar:
+  mode: INHERIT

@@ -1,0 +1,27 @@
+# Halloween shop items, the section is sections/Halloween.yml
+# slot = 1 - 45 on the page, buy/sell = price per item (-1 = cannot be bought/sold)
+# Items without buy and sell are display only.
+
+pages:
+  page1:
+    items:
+      pumpkin:
+        material: PUMPKIN
+        displayname: '&6Pumpkin'
+        slot: 4
+        buy: 300
+        sell: 200
+
+      carved_pumpkin:
+        material: CARVED_PUMPKIN
+        displayname: '&6Carved Pumpkin'
+        slot: 5
+        buy: 300
+        sell: 200
+
+      pumpkin_pie:
+        material: PUMPKIN_PIE
+        displayname: '&6Pumpkin Pie'
+        slot: 6
+        buy: 30
+        sell: 20

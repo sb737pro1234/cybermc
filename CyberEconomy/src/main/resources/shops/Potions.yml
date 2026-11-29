@@ -1,0 +1,265 @@
+# Potions shop items, the section is sections/Potions.yml
+# slot = 1 - 45 on the page, buy/sell = price per item (-1 = cannot be bought/sold)
+# Items without buy and sell are display only.
+
+pages:
+  page1:
+    items:
+      strong_strength_splash_potion:
+        material: SPLASH_POTION
+        slot: 1
+        buy: 15000
+        sell: 5000
+        potiontypes:
+        - strong_strength
+
+      strong_swiftness_splash_potion:
+        material: SPLASH_POTION
+        slot: 2
+        buy: 15000
+        sell: 5000
+        potiontypes:
+        - strong_swiftness
+
+      strong_turtle_master_splash_potion:
+        material: SPLASH_POTION
+        slot: 3
+        buy: 30000
+        sell: 5000
+        potiontypes:
+        - strong_turtle_master
+
+      display_gray_stained_glass_pane:
+        material: GRAY_STAINED_GLASS_PANE
+        displayname: ' '
+        slot: 4
+
+      display_gray_stained_glass_pane_2:
+        material: GRAY_STAINED_GLASS_PANE
+        displayname: ' '
+        slot: 5
+
+      nether_wart:
+        material: NETHER_WART
+        slot: 6
+        buy: 1000
+        sell: 250
+
+      blaze_powder:
+        material: BLAZE_POWDER
+        slot: 7
+        buy: 500
+        sell: 100
+
+      water_potion:
+        material: POTION
+        displayname: 'Water Bottle'
+        slot: 8
+        buy: 250
+        sell: 200
+        potiontypes:
+        - water
+
+      glass_bottle:
+        material: GLASS_BOTTLE
+        slot: 9
+        buy: 250
+        sell: 200
+
+      long_strength_splash_potion:
+        material: SPLASH_POTION
+        slot: 10
+        buy: 15000
+        sell: 5000
+        potiontypes:
+        - long_strength
+
+      long_swiftness_splash_potion:
+        material: SPLASH_POTION
+        slot: 11
+        buy: 15000
+        sell: 5000
+        potiontypes:
+        - long_swiftness
+
+      long_turtle_master_splash_potion:
+        material: SPLASH_POTION
+        slot: 12
+        buy: 30000
+        sell: 5000
+        potiontypes:
+        - long_turtle_master
+
+      long_fire_resistance_splash_potion:
+        material: SPLASH_POTION
+        slot: 13
+        buy: 15000
+        sell: 5000
+        potiontypes:
+        - long_fire_resistance
+
+      long_invisibility_splash_potion:
+        material: SPLASH_POTION
+        slot: 14
+        buy: 15000
+        sell: 5000
+        potiontypes:
+        - long_invisibility
+
+      long_water_breathing_splash_potion:
+        material: SPLASH_POTION
+        slot: 15
+        buy: 15000
+        sell: 5000
+        potiontypes:
+        - long_water_breathing
+
+      healing_splash_potion:
+        material: SPLASH_POTION
+        slot: 16
+        buy: 15000
+        sell: 5000
+        potiontypes:
+        - healing
+
+      harming_splash_potion:
+        material: SPLASH_POTION
+        slot: 17
+        buy: 15000
+        sell: 5000
+        potiontypes:
+        - harming
+
+      long_night_vision_splash_potion:
+        material: SPLASH_POTION
+        slot: 18
+        buy: 15000
+        sell: 5000
+        potiontypes:
+        - long_night_vision
+
+      strong_strength_potion:
+        material: POTION
+        slot: 19
+        buy: 15000
+        sell: 5000
+        potiontypes:
+        - strong_strength
+
+      strong_swiftness_potion:
+        material: POTION
+        slot: 20
+        buy: 15000
+        sell: 5000
+        potiontypes:
+        - strong_swiftness
+
+      strong_turtle_master_potion:
+        material: POTION
+        slot: 21
+        buy: 30000
+        sell: 5000
+        potiontypes:
+        - strong_turtle_master
+
+      display_gray_stained_glass_pane_3:
+        material: GRAY_STAINED_GLASS_PANE
+        displayname: ' '
+        slot: 22
+
+      display_gray_stained_glass_pane_4:
+        material: GRAY_STAINED_GLASS_PANE
+        displayname: ' '
+        slot: 23
+
+      display_gray_stained_glass_pane_5:
+        material: GRAY_STAINED_GLASS_PANE
+        displayname: ' '
+        slot: 24
+
+      display_gray_stained_glass_pane_6:
+        material: GRAY_STAINED_GLASS_PANE
+        displayname: ' '
+        slot: 25
+
+      display_gray_stained_glass_pane_7:
+        material: GRAY_STAINED_GLASS_PANE
+        displayname: ' '
+        slot: 26
+
+      display_gray_stained_glass_pane_8:
+        material: GRAY_STAINED_GLASS_PANE
+        displayname: ' '
+        slot: 27
+
+      long_strength_potion:
+        material: POTION
+        slot: 28
+        buy: 15000
+        sell: 5000
+        potiontypes:
+        - long_strength
+
+      long_swiftness_potion:
+        material: POTION
+        slot: 29
+        buy: 15000
+        sell: 5000
+        potiontypes:
+        - long_swiftness
+
+      long_turtle_master_potion:
+        material: POTION
+        slot: 30
+        buy: 30000
+        sell: 5000
+        potiontypes:
+        - long_turtle_master
+
+      long_fire_resistance_potion:
+        material: POTION
+        slot: 31
+        buy: 15000
+        sell: 5000
+        potiontypes:
+        - long_fire_resistance
+
+      long_invisibility_potion:
+        material: POTION
+        slot: 32
+        buy: 15000
+        sell: 5000
+        potiontypes:
+        - long_invisibility
+
+      long_water_breathing_potion:
+        material: POTION
+        slot: 33
+        buy: 15000
+        sell: 5000
+        potiontypes:
+        - long_water_breathing
+
+      healing_potion:
+        material: POTION
+        slot: 34
+        buy: 15000
+        sell: 5000
+        potiontypes:
+        - healing
+
+      harming_potion:
+        material: POTION
+        slot: 35
+        buy: 15000
+        sell: 5000
+        potiontypes:
+        - harming
+
+      long_night_vision_potion:
+        material: POTION
+        slot: 36
+        buy: 15000
+        sell: 5000
+        potiontypes:
+        - long_night_vision

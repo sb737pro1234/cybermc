@@ -1,0 +1,51 @@
+# Dyes shop items, the section is sections/Dyes.yml
+# slot = 1 - 45 on the page, buy/sell = price per item (-1 = cannot be bought/sold)
+# Items without buy and sell are display only.
+
+pages:
+  page1:
+    items:
+      red_dye:
+        material: RED_DYE
+        buy: 20
+        sell: 10
+
+      orange_dye:
+        material: ORANGE_DYE
+        buy: 20
+        sell: 10
+
+      yellow_dye:
+        material: YELLOW_DYE
+        buy: 20
+        sell: 10
+
+      green_dye:
+        material: GREEN_DYE
+        buy: 20
+        sell: 10
+
+      cyan_dye:
+        material: CYAN_DYE
+        buy: 20
+        sell: 10
+
+      blue_dye:
+        material: BLUE_DYE
+        buy: 20
+        sell: 10
+
+      white_dye:
+        material: WHITE_DYE
+        buy: 20
+        sell: 10
+
+      brown_dye:
+        material: BROWN_DYE
+        buy: 20
+        sell: 10
+
+      black_dye:
+        material: BLACK_DYE
+        buy: 20
+        sell: 10

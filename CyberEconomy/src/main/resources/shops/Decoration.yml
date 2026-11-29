@@ -1,0 +1,186 @@
+# Decoration shop items, the section is sections/Decoration.yml
+# slot = 1 - 45 on the page, buy/sell = price per item (-1 = cannot be bought/sold)
+# Items without buy and sell are display only.
+
+pages:
+  page1:
+    items:
+      flower_pot:
+        material: FLOWER_POT
+        buy: 20
+        sell: 10
+
+      black_candle:
+        material: BLACK_CANDLE
+        buy: 20
+        sell: 10
+
+      blue_candle:
+        material: BLUE_CANDLE
+        buy: 20
+        sell: 10
+
+      brown_candle:
+        material: BROWN_CANDLE
+        buy: 20
+        sell: 10
+
+      candle:
+        material: CANDLE
+        buy: 20
+        sell: 10
+
+      cyan_candle:
+        material: CYAN_CANDLE
+        buy: 20
+        sell: 10
+
+      gray_candle:
+        material: GRAY_CANDLE
+        buy: 20
+        sell: 10
+
+      green_candle:
+        material: GREEN_CANDLE
+        buy: 20
+        sell: 10
+
+      light_blue_candle:
+        material: LIGHT_BLUE_CANDLE
+        buy: 20
+        sell: 10
+
+      light_gray_candle:
+        material: LIGHT_GRAY_CANDLE
+        buy: 20
+        sell: 10
+
+      lime_candle:
+        material: LIME_CANDLE
+        buy: 20
+        sell: 10
+
+      magenta_candle:
+        material: MAGENTA_CANDLE
+        buy: 20
+        sell: 10
+
+      orange_candle:
+        material: ORANGE_CANDLE
+        buy: 20
+        sell: 10
+
+      pink_candle:
+        material: PINK_CANDLE
+        buy: 20
+        sell: 10
+
+      purple_candle:
+        material: PURPLE_CANDLE
+        buy: 20
+        sell: 10
+
+      red_candle:
+        material: RED_CANDLE
+        buy: 20
+        sell: 10
+
+      white_candle:
+        material: WHITE_CANDLE
+        buy: 20
+        sell: 10
+
+      yellow_candle:
+        material: YELLOW_CANDLE
+        buy: 20
+        sell: 10
+
+      oak_leaves:
+        material: OAK_LEAVES
+        buy: 1000
+        sell: -1
+
+      spruce_leaves:
+        material: SPRUCE_LEAVES
+        buy: 1000
+        sell: -1
+
+      birch_leaves:
+        material: BIRCH_LEAVES
+        buy: 1000
+        sell: -1
+
+      jungle_leaves:
+        material: JUNGLE_LEAVES
+        buy: 1000
+        sell: -1
+
+      acacia_leaves:
+        material: ACACIA_LEAVES
+        buy: 1000
+        sell: -1
+
+      dark_oak_leaves:
+        material: DARK_OAK_LEAVES
+        buy: 1000
+        sell: -1
+
+      cherry_leaves:
+        material: CHERRY_LEAVES
+        buy: 1000
+        sell: -1
+
+      azalea_leaves:
+        material: AZALEA_LEAVES
+        buy: 1000
+        sell: -1
+
+      flowering_azalea_leaves:
+        material: FLOWERING_AZALEA_LEAVES
+        buy: 1000
+        sell: -1
+
+      spore_blossom:
+        material: SPORE_BLOSSOM
+        buy: 250
+        sell: 100
+
+      shroomlight:
+        material: SHROOMLIGHT
+        buy: 250
+        sell: 100
+
+      ochre_froglight:
+        material: OCHRE_FROGLIGHT
+        buy: 250
+        sell: 100
+
+      pearlescent_froglight:
+        material: PEARLESCENT_FROGLIGHT
+        buy: 250
+        sell: 100
+
+      verdant_froglight:
+        material: VERDANT_FROGLIGHT
+        buy: 250
+        sell: 100
+
+      glass:
+        material: GLASS
+        buy: 250
+        sell: 200
+
+      dried_kelp_block:
+        material: DRIED_KELP_BLOCK
+        buy: 1665
+        sell: 900
+
+      turtle_egg:
+        material: TURTLE_EGG
+        buy: 10000
+        sell: 250
+
+      white_wool:
+        material: WHITE_WOOL
+        buy: 20
+        sell: 15

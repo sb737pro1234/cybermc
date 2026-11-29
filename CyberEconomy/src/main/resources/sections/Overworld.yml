@@ -1,0 +1,30 @@
+# Overworld section, its items are in shops/Overworld.yml
+
+enable: true
+
+# Slot in the main menu (1 - 45)
+slot: 13
+
+# Menu title, '' uses the section item's name
+title: '&2&lOverworld'
+
+# hidden = not in the main menu (still opens with /shop Overworld)
+hidden: false
+# sub-section = only opened by an item with 'section: Overworld' in another shop
+sub-section: false
+# display-item = only decorates the main menu
+display-item: false
+
+# The section item in the main menu
+item:
+  material: GRASS_BLOCK
+  name: '&2&lOverworld'
+
+# Fills the empty slots of the section (AIR = nothing)
+fill-item:
+  material: GRAY_STAINED_GLASS_PANE
+  name: ' '
+
+# INHERIT = shops-nav-bar from config.yml, SELF = its own (add 'items'), DISABLED = none
+nav-bar:
+  mode: INHERIT

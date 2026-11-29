@@ -1,0 +1,60 @@
+# PvP shop items, the section is sections/PvP.yml
+# slot = 1 - 45 on the page, buy/sell = price per item (-1 = cannot be bought/sold)
+# Items without buy and sell are display only.
+
+pages:
+  page1:
+    items:
+      golden_apple:
+        material: GOLDEN_APPLE
+        slot: 1
+        buy: 12500
+        sell: 5000
+
+      bow:
+        material: BOW
+        slot: 2
+        buy: 100
+        sell: 30
+
+      crossbow:
+        material: CROSSBOW
+        slot: 3
+        buy: 100
+        sell: 30
+
+      arrow:
+        material: ARROW
+        slot: 4
+        buy: 20
+        sell: 15
+
+      totem_of_undying:
+        material: TOTEM_OF_UNDYING
+        slot: 5
+        buy: 1000000
+        sell: 50000
+
+      cobweb:
+        material: COBWEB
+        slot: 6
+        buy: 250
+        sell: 100
+
+      shield:
+        material: SHIELD
+        slot: 7
+        buy: 350
+        sell: 150
+
+      experience_bottle:
+        material: EXPERIENCE_BOTTLE
+        slot: 8
+        buy: 100
+        sell: 30
+
+      wind_charge:
+        material: WIND_CHARGE
+        slot: 9
+        buy: 20
+        sell: 15

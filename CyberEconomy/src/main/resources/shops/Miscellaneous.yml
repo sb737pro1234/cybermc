@@ -1,0 +1,51 @@
+# Miscellaneous shop items, the section is sections/Miscellaneous.yml
+# slot = 1 - 45 on the page, buy/sell = price per item (-1 = cannot be bought/sold)
+# Items without buy and sell are display only.
+
+pages:
+  page1:
+    items:
+      bucket:
+        material: BUCKET
+        buy: 1500
+        sell: 500
+
+      water_bucket:
+        material: WATER_BUCKET
+        buy: 1500
+        sell: 700
+
+      lava_bucket:
+        material: LAVA_BUCKET
+        buy: 1500
+        sell: 700
+
+      compass:
+        material: COMPASS
+        buy: 1500
+        sell: 700
+
+      spyglass:
+        material: SPYGLASS
+        buy: 1500
+        sell: 700
+
+      name_tag:
+        material: NAME_TAG
+        buy: 1500
+        sell: 700
+
+      saddle:
+        material: SADDLE
+        buy: 1500
+        sell: 700
+
+      lead:
+        material: LEAD
+        buy: 1500
+        sell: 700
+
+      glow_ink_sac:
+        material: GLOW_INK_SAC
+        buy: 1500
+        sell: 700

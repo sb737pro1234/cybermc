@@ -1,0 +1,351 @@
+# Enchantments shop items, the section is sections/Enchantments.yml
+# slot = 1 - 45 on the page, buy/sell = price per item (-1 = cannot be bought/sold)
+# Items without buy and sell are display only.
+
+pages:
+  page1:
+    gui-rows: 6
+    items:
+      display_super:
+        material: NETHER_STAR
+        displayname: '&bUltimate Enchantments'
+        slot: 1
+
+      unbreaking_3_book:
+        material: ENCHANTED_BOOK
+        displayname: '&5&lUnbreaking 3'
+        slot: 2
+        buy: 150000
+        sell: 25000
+        enchantments:
+        - unbreaking:3
+
+      mending_book:
+        material: ENCHANTED_BOOK
+        displayname: '&5&lMending'
+        slot: 3
+        buy: 150000
+        sell: 25000
+        enchantments:
+        - mending
+
+      protection_4_book:
+        material: ENCHANTED_BOOK
+        displayname: '&5&lProtection 4'
+        slot: 4
+        buy: 150000
+        sell: 25000
+        enchantments:
+        - protection:4
+
+      display_helmet:
+        material: NETHERITE_HELMET
+        displayname: '&bHelmet Enchantments'
+        slot: 10
+
+      respiration_3_book:
+        material: ENCHANTED_BOOK
+        displayname: '&5Respiration 3'
+        slot: 11
+        buy: 100000
+        sell: 35000
+        enchantments:
+        - respiration:3
+
+      aqua_affinity_book:
+        material: ENCHANTED_BOOK
+        displayname: '&5Aqua Affinity'
+        slot: 12
+        buy: 100000
+        sell: 35000
+        enchantments:
+        - aqua_affinity
+
+      display_chestplate:
+        material: NETHERITE_CHESTPLATE
+        displayname: '&bChestplate Enchantments'
+        slot: 19
+
+      fire_protection_4_book:
+        material: ENCHANTED_BOOK
+        displayname: '&5Fire Protection 4'
+        slot: 20
+        buy: 100000
+        sell: 35000
+        enchantments:
+        - fire_protection:4
+
+      blast_protection_4_book:
+        material: ENCHANTED_BOOK
+        displayname: '&5Blast Protection 4'
+        slot: 21
+        buy: 150000
+        sell: 25000
+        enchantments:
+        - blast_protection:4
+
+      projectile_protection_4_book:
+        material: ENCHANTED_BOOK
+        displayname: '&5Projectile Protection 4'
+        slot: 22
+        buy: 100000
+        sell: 35000
+        enchantments:
+        - projectile_protection:4
+
+      thorns_3_book:
+        material: ENCHANTED_BOOK
+        displayname: '&5Thorns 3'
+        slot: 23
+        buy: 100000
+        sell: 35000
+        enchantments:
+        - thorns:3
+
+      display_leggings:
+        material: NETHERITE_LEGGINGS
+        displayname: '&bLeggings Enchantments'
+        slot: 28
+
+      swift_sneak_3_book:
+        material: ENCHANTED_BOOK
+        displayname: '&5Swift Sneak 3'
+        slot: 29
+        buy: 150000
+        sell: 25000
+        enchantments:
+        - swift_sneak:3
+
+      display_boots:
+        material: NETHERITE_BOOTS
+        displayname: '&bBoots Enchantments'
+        slot: 37
+
+      feather_falling_4_book:
+        material: ENCHANTED_BOOK
+        displayname: '&5Feather Falling 4'
+        slot: 38
+        buy: 150000
+        sell: 25000
+        enchantments:
+        - feather_falling:4
+
+      depth_strider_3_book:
+        material: ENCHANTED_BOOK
+        displayname: '&5Depth Strider 3'
+        slot: 39
+        buy: 100000
+        sell: 35000
+        enchantments:
+        - depth_strider:3
+
+      soul_speed_3_book:
+        material: ENCHANTED_BOOK
+        displayname: '&5Soul Speed 3'
+        slot: 40
+        buy: 100000
+        sell: 35000
+        enchantments:
+        - soul_speed:3
+
+      frost_walker_3_book:
+        material: ENCHANTED_BOOK
+        displayname: '&5Frost Walker 3'
+        slot: 41
+        buy: 100000
+        sell: 35000
+        enchantments:
+        - frost_walker:3
+  page2:
+    gui-rows: 6
+    items:
+      display_sword:
+        material: NETHERITE_SWORD
+        displayname: '&bSword Enchantments'
+        slot: 1
+
+      sharpness_5_book:
+        material: ENCHANTED_BOOK
+        displayname: '&5Sharpness 5'
+        slot: 2
+        buy: 150000
+        sell: 25000
+        enchantments:
+        - sharpness:5
+
+      smite_5_book:
+        material: ENCHANTED_BOOK
+        displayname: '&5Smite 5'
+        slot: 3
+        buy: 100000
+        sell: 35000
+        enchantments:
+        - smite:5
+
+      bane_of_arthropods_5_book:
+        material: ENCHANTED_BOOK
+        displayname: '&5Bane of Arthropods 5'
+        slot: 4
+        buy: 100000
+        sell: 35000
+        enchantments:
+        - bane_of_arthropods:5
+
+      sweeping_edge_3_book:
+        material: ENCHANTED_BOOK
+        displayname: '&5Sweeping Edge 3'
+        slot: 5
+        buy: 100000
+        sell: 35000
+        enchantments:
+        - sweeping_edge:3
+
+      looting_3_book:
+        material: ENCHANTED_BOOK
+        displayname: '&5Looting 3'
+        slot: 6
+        buy: 150000
+        sell: 25000
+        enchantments:
+        - looting:3
+
+      fire_aspect_2_book:
+        material: ENCHANTED_BOOK
+        displayname: '&5Fire Aspect 2'
+        slot: 7
+        buy: 150000
+        sell: 25000
+        enchantments:
+        - fire_aspect:2
+
+      knockback_1_book:
+        material: ENCHANTED_BOOK
+        displayname: '&5Knockback 1'
+        slot: 8
+        buy: 150000
+        sell: 25000
+        enchantments:
+        - knockback:1
+
+      knockback_2_book:
+        material: ENCHANTED_BOOK
+        displayname: '&5Knockback 2'
+        slot: 9
+        buy: 150000
+        sell: 25000
+        enchantments:
+        - knockback:2
+
+      display_pickaxe:
+        material: NETHERITE_PICKAXE
+        displayname: '&bPickaxe Enchantments'
+        slot: 10
+
+      efficiency_5_book:
+        material: ENCHANTED_BOOK
+        displayname: '&5Efficiency 5'
+        slot: 11
+        buy: 150000
+        sell: 25000
+        enchantments:
+        - efficiency:5
+
+      fortune_3_book:
+        material: ENCHANTED_BOOK
+        displayname: '&5Fortune 5'
+        slot: 12
+        buy: 150000
+        sell: 25000
+        enchantments:
+        - fortune:3
+
+      silk_touch_1_book:
+        material: ENCHANTED_BOOK
+        displayname: '&5Silk Touch'
+        slot: 13
+        buy: 150000
+        sell: 25000
+        enchantments:
+        - silk_touch:1
+
+      display_other:
+        material: NETHERITE_SPEAR
+        displayname: '&bOther Enchantments'
+        slot: 19
+
+      lunge_3_book:
+        material: ENCHANTED_BOOK
+        displayname: '&5Lunge 3'
+        slot: 20
+        buy: 150000
+        sell: 25000
+        enchantments:
+        - lunge:3
+
+      quick_charge_3_book:
+        material: ENCHANTED_BOOK
+        displayname: '&5Quick Charge 3'
+        slot: 21
+        buy: 150000
+        sell: 25000
+        enchantments:
+        - quick_charge:3
+
+      piercing_4_book:
+        material: ENCHANTED_BOOK
+        displayname: '&5Piercing 4'
+        slot: 22
+        buy: 150000
+        sell: 25000
+        enchantments:
+        - piercing:4
+
+      breach_4_book:
+        material: ENCHANTED_BOOK
+        displayname: '&5Breach 4'
+        slot: 23
+        buy: 150000
+        sell: 25000
+        enchantments:
+        - breach:4
+
+      density_5_book:
+        material: ENCHANTED_BOOK
+        displayname: '&5Density 5'
+        slot: 24
+        buy: 150000
+        sell: 25000
+        enchantments:
+        - density:5
+
+      wind_burst_3_book:
+        material: ENCHANTED_BOOK
+        displayname: '&5Wind Burst 3'
+        slot: 25
+        buy: 150000
+        sell: 25000
+        enchantments:
+        - wind_burst:3
+
+      display_curses:
+        material: BARRIER
+        displayname: '&cCurses'
+        slot: 28
+
+      binding_curse_1_book:
+        material: ENCHANTED_BOOK
+        displayname: '&cCurse of Binding'
+        slot: 29
+        buy: 100000
+        sell: 35000
+        enchantments:
+        - binding_curse:1
+
+      vanishing_curse_1_book:
+        material: ENCHANTED_BOOK
+        displayname: '&cCurse of Vanishing'
+        slot: 30
+        buy: 100000
+        sell: 35000
+        enchantments:
+        - vanishing_curse:1
