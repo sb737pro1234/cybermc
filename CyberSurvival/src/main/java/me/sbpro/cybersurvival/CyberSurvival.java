@@ -219,7 +219,6 @@ public final class CyberSurvival extends JavaPlugin implements Listener {
         getCommand("ranks").setExecutor(ranksCommand);
         getCommand("ranks").setTabCompleter(ranksCommand);
 
-        getCommand("reboot").setExecutor(new RebootCommand(this));
          getServer().getPluginManager().registerEvents(new StartupJoinGate(this), this);
     }
 

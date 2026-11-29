@@ -16,6 +16,7 @@ softdepend:
   - CyberTeleport
   - CyberEconomyPlus
   - CyberProfiles
+  - CyberServerUtils
 
 commands:
 
@@ -25,10 +26,6 @@ commands:
     aliases:
       - survival
     permission: cyber.admin
-
-  reboot:
-    description: Reboots the server with a countdown
-    permission: cyber.restart
 
   hideplayer:
     description: Toggle hiding all other players from your view.
@@ -108,10 +105,6 @@ permissions:
 
   cyber.ranks.give:
     description: Allows giving Rank Notes with /ranks give.
-    default: op
-
-  cyber.restart:
-    description: Allows players to use /reboot
     default: op
 
   cyber.store:

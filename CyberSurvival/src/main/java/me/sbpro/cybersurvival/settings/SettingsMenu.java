@@ -17,16 +17,25 @@ import net.kyori.adventure.text.event.ClickCallback;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
+import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.plugin.Plugin;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
 import java.util.function.Function;
 
 public class SettingsMenu {
 
     private static final int BUTTON_WIDTH = 180;
+    private static final int MAIN_BUTTON_WIDTH = 250;
+
+    // Players who opened an inventory (ender chest, crafting table) from /settings
+    // and should be sent back to the main menu when they close it.
+    private static final Set<UUID> RETURN_TO_SETTINGS = ConcurrentHashMap.newKeySet();
 
     /*
      * ============================================================
@@ -46,6 +55,15 @@ public class SettingsMenu {
                 plugin,
                 () -> player.showDialog(createMainDialog(plugin))
         );
+    }
+
+    /** True (once) if this player opened their current inventory from /settings. */
+    static boolean consumeReturnToSettings(UUID uuid) {
+        return RETURN_TO_SETTINGS.remove(uuid);
+    }
+
+    static void clearReturnToSettings(UUID uuid) {
+        RETURN_TO_SETTINGS.remove(uuid);
     }
 
     private static Dialog createMainDialog(
@@ -71,7 +89,7 @@ public class SettingsMenu {
         ActionButton generalButton = ActionButton.create(
                 SettingsMessages.SETTINGS_GENERAL,
                 SettingsMessages.SETTINGS_GENERAL_SETTINGS,
-                BUTTON_WIDTH,
+                MAIN_BUTTON_WIDTH,
                 openDialogAction(
                         player -> player.showDialog(
                                 createGeneralDialog(plugin, player)
@@ -82,7 +100,7 @@ public class SettingsMenu {
         ActionButton visualsButton = ActionButton.create(
                 SettingsMessages.SETTINGS_VISUALS,
                 SettingsMessages.SETTINGS_VISUAL_AND_DISPLAY_SETTINGS,
-                BUTTON_WIDTH,
+                MAIN_BUTTON_WIDTH,
                 openDialogAction(
                         player -> player.showDialog(
                                 createVisualsDialog(plugin, player)
@@ -93,7 +111,7 @@ public class SettingsMenu {
         ActionButton teleportButton = ActionButton.create(
                 SettingsMessages.SETTINGS_TELEPORT,
                 SettingsMessages.SETTINGS_TELEPORT_REQUEST_SETTINGS,
-                BUTTON_WIDTH,
+                MAIN_BUTTON_WIDTH,
                 openDialogAction(
                         player -> player.showDialog(
                                 createTeleportDialog(plugin, player)
@@ -104,7 +122,7 @@ public class SettingsMenu {
         ActionButton miscButton = ActionButton.create(
                 SettingsMessages.SETTINGS_MISC,
                 SettingsMessages.SETTINGS_MISCELLANEOUS_OPTIONS,
-                BUTTON_WIDTH,
+                MAIN_BUTTON_WIDTH,
                 openDialogAction(
                         player -> player.showDialog(
                                 createMiscDialog(plugin, player)
@@ -126,7 +144,7 @@ public class SettingsMenu {
             buttons.add(ActionButton.create(
                     SettingsMessages.SETTINGS_FRIENDS,
                     SettingsMessages.SETTINGS_FRIENDS_DESCRIPTION,
-                    BUTTON_WIDTH,
+                    MAIN_BUTTON_WIDTH,
                     openDialogAction(
                             player -> player.showDialog(
                                     createFriendsDialog(plugin, player)
@@ -138,7 +156,8 @@ public class SettingsMenu {
         return createDialog(
                 base,
                 buttons,
-                closeButton
+                closeButton,
+                1
         );
     }
 
@@ -261,10 +280,37 @@ public class SettingsMenu {
             ));
         }
 
+        // Entity clear notifications live in CyberServerUtils; only shown when it's running
+        if (ClearLagSettingsBridge.isAvailable()) {
+            buttons.add(clearLagToggle(plugin, player, ClearLagSettingsBridge.CHAT_OFF,
+                    SettingsMessages.SETTINGS_CLEAR_MESSAGES, SettingsMessages.SETTINGS_CLEAR_MESSAGES_DESCRIPTION));
+            buttons.add(clearLagToggle(plugin, player, ClearLagSettingsBridge.ACTION_BAR_OFF,
+                    SettingsMessages.SETTINGS_CLEAR_ACTION_BAR, SettingsMessages.SETTINGS_CLEAR_ACTION_BAR_DESCRIPTION));
+        }
+
         return createDialog(
                 base,
                 buttons,
                 createBackButton(plugin, player)
+        );
+    }
+
+    private static ActionButton clearLagToggle(
+            CyberSurvival plugin,
+            Player player,
+            org.bukkit.NamespacedKey offKey,
+            Component label,
+            Component description
+    ) {
+        return ActionButton.create(
+                label.append(stateOf(ClearLagSettingsBridge.isEnabled(player, offKey))),
+                description,
+                BUTTON_WIDTH,
+                categoryToggleAction(
+                        plugin,
+                        clickedPlayer -> ClearLagSettingsBridge.toggle(clickedPlayer, offKey),
+                        clickedPlayer -> createGeneralDialog(plugin, clickedPlayer)
+                )
         );
     }
 
@@ -595,14 +641,14 @@ public class SettingsMenu {
                 SettingsMessages.SETTINGS_ENDER_CHEST,
                 SettingsMessages.SETTINGS_OPEN_YOUR_ENDER_CHEST,
                 BUTTON_WIDTH,
-                commandAction("enderchest")
+                returnToSettingsAction(plugin, "enderchest")
         );
 
         ActionButton craftingButton = ActionButton.create(
                 SettingsMessages.SETTINGS_CRAFTING_TABLE,
                 SettingsMessages.SETTINGS_OPEN_THE_CRAFTING_TABLE,
                 BUTTON_WIDTH,
-                commandAction("craft")
+                returnToSettingsAction(plugin, "craft")
         );
 
         return createDialog(
@@ -646,6 +692,15 @@ public class SettingsMenu {
             List<ActionButton> buttons,
             ActionButton exitButton
     ) {
+        return createDialog(base, buttons, exitButton, 2);
+    }
+
+    private static Dialog createDialog(
+            DialogBase base,
+            List<ActionButton> buttons,
+            ActionButton exitButton,
+            int columns
+    ) {
 
         return Dialog.create(factory -> {
 
@@ -657,7 +712,7 @@ public class SettingsMenu {
                     DialogType.multiAction(
                             buttons,
                             exitButton,
-                            2
+                            columns
                     )
             );
         });
@@ -746,7 +801,12 @@ public class SettingsMenu {
         );
     }
 
-    private static DialogAction commandAction(
+    /*
+     * Runs a command that opens an inventory, and sends the player back to
+     * the main settings menu once they close that inventory.
+     */
+    private static DialogAction returnToSettingsAction(
+            CyberSurvival plugin,
             String command
     ) {
 
@@ -757,7 +817,16 @@ public class SettingsMenu {
                         return;
                     }
 
+                    RETURN_TO_SETTINGS.add(player.getUniqueId());
                     player.performCommand(command);
+
+                    // Nothing opened (no permission, command missing, ...): don't
+                    // leave the flag behind for some later inventory
+                    plugin.getServer().getScheduler().runTask(plugin, () -> {
+                        if (player.getOpenInventory().getType() == InventoryType.CRAFTING) {
+                            RETURN_TO_SETTINGS.remove(player.getUniqueId());
+                        }
+                    });
                 },
                 ClickCallback.Options.builder()
                         .uses(ClickCallback.UNLIMITED_USES)
@@ -790,11 +859,12 @@ public class SettingsMenu {
     }
 
     private static ActionButton createCloseButton() {
+        // Only used by the single-column main menu
 
         return ActionButton.create(
                 SettingsMessages.SETTINGS_CLOSE,
                 SettingsMessages.SETTINGS_CLOSE_THE_SETTINGS_MENU,
-                BUTTON_WIDTH,
+                MAIN_BUTTON_WIDTH,
                 DialogAction.customClick(
                         (response, audience) -> {
 

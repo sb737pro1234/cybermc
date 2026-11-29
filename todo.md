@@ -2,15 +2,15 @@
 
 ## ToDo:
 ### Add Plugins:
-- CyberGames (KOTH, Chat Games, Warzone Safe Area)
-- CyberEvents
-- CyberTech (Tech Slots)
-- CyberUtils (Mod)
+- CyberEvents (KOTH, Chat Games, **Warzone Safe Area**)
+- CyberEconomy (Rename CyberEconomyPlus + Add a shop section from EconomyShopGUI)
 
 ### Change Plugins:
-- ClearLag and Laggy Chunk Finder from ClearLaggEnhanced to CyberSurvival
-- Remove quests that clash with kit
+- Fix /profile's sections not going back in the right place
 - CyberStaff AntiCheat + Flags in /sus
 
 ### Other:
 - Add Items to Shop: Ice, Dirt + Sand Variants
+
+### Future Ideas:
+- CyberTech (+ CyberUtils Mod)
