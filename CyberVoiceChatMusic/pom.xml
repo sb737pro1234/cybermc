@@ -127,7 +127,7 @@
             <artifactId>jsoup</artifactId>
             <version>1.24.1</version>
         </dependency>
-        <!-- Anvil text input (search / paste link), shaded like CyberEconomyPlus -->
+        <!-- Anvil text input (search / paste link), shaded like CyberEconomy -->
         <dependency>
             <groupId>net.wesjd</groupId>
             <artifactId>anvilgui</artifactId>

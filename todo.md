@@ -2,15 +2,20 @@
 
 ## ToDo:
 ### Add Plugins:
+- CyberEconomy (Add /orders. Add shulker selling)
+- CyberSpawners (Linked to CyberEconomy)
 - CyberEvents (KOTH, Chat Games, **Warzone Safe Area**)
-- CyberEconomy (Rename CyberEconomyPlus + Add a shop section from EconomyShopGUI)
 
 ### Change Plugins:
-- Fix /profile's sections not going back in the right place
-- CyberStaff AntiCheat + Flags in /sus
-
+-  AntiCheat + Flags in CyberStaff
+- Add a use for mastery in CyberMastery
+- Add a /enchant menu in CyberSurvival
+ 
 ### Other:
 - Add Items to Shop: Ice, Dirt + Sand Variants
+- Test Bedrock Support
+- Staff Permission
+- Staff Guide (/laggychunks + /lostitems etc)
 
 ### Future Ideas:
 - CyberTech (+ CyberUtils Mod)

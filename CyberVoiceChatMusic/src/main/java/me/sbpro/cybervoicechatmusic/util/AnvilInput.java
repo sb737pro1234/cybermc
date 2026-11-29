@@ -14,7 +14,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.Plugin;
 
-/** Asks for text in an anvil menu (same AnvilGUI setup as CyberEconomyPlus). */
+/** Asks for text in an anvil menu (same AnvilGUI setup as CyberEconomy). */
 public final class AnvilInput {
 
     private AnvilInput() {}
