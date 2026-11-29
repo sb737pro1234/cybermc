@@ -1,28 +1,7 @@
-modules:
-  entity-clearing: true
-  chunk-finder: true
-
 entity-clearing:
+  enabled: true
   # Seconds between clears.
-  interval: 1800
-
-  # Picks the interval again at the start of every cycle. The highest matching threshold wins.
-  adaptive-interval:
-    enabled: false
-    metric: ENTITY_COUNT # ENTITY_COUNT | PLAYER_COUNT
-    tiers:
-      - threshold: 0
-        interval: 900
-      - threshold: 5000
-        interval: 750
-      - threshold: 7000
-        interval: 600
-
-  # Holds the clear back until the average MSPT has stayed at or above the threshold for this long.
-  performance-gate:
-    enabled: false
-    mspt-threshold: 45.0
-    sustained-seconds: 300
+  interval: 900
 
   protect:
     named: true
@@ -63,14 +42,9 @@ entity-clearing:
     - ENDER_DRAGON
     - END_CRYSTAL
 
-  item-whitelist:
-    - NETHERITE_INGOT
+  item-whitelist: []
 
-  # Seconds before the clear. From countdown-from down to 1 the action bar stays up as a live countdown.
-  chat-warnings: [60, 15]
-  action-bar-warnings: [60, 30]
-  countdown-from: 15
-  # Plays on chat and action-bar-warnings (not every countdown second).
+  # Warning sound at 60, 30 and 15 seconds.
   sound: true
   # Seconds before the clear that players can't drop items, and that they're frozen (no moving, building,
   # interacting, attacking or taking damage). 0 = off. Bypass: cyber.clearlag.bypass
@@ -85,6 +59,7 @@ entity-clearing:
     max-items: 1000
 
 chunk-finder:
+  enabled: true
   # /laggychunks lists chunks with this many entities, inside any online player's view distance.
   entity-threshold: 50
 
@@ -93,4 +68,4 @@ chunk-finder:
     enabled: true
     threshold: 100
     check-seconds: 60
-    cooldown-minutes: 15 # per chunk
+    cooldown-minutes: 10 # per chunk

@@ -116,7 +116,7 @@ public final class CyberServerUtils extends JavaPlugin {
     }
 
     public boolean chunkFinderEnabled() {
-        return getConfig().getBoolean("modules.chunk-finder", true);
+        return getConfig().getBoolean("chunk-finder.enabled", true);
     }
 
     public ClearManager clearManager() {

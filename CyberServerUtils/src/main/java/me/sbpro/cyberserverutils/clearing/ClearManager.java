@@ -20,7 +20,7 @@ import org.bukkit.scheduler.BukkitTask;
 import me.sbpro.cyberserverutils.CyberServerUtils;
 import me.sbpro.cyberserverutils.Messages;
 
-/** Runs the clear countdown (adaptive interval + MSPT gate), warns players and removes unprotected entities. */
+/** Runs the clear countdown, warns players and removes unprotected entities. */
 public final class ClearManager {
 
     public static final String BYPASS_PERMISSION = "cyber.clearlag.bypass";
@@ -35,13 +35,6 @@ public final class ClearManager {
     private ClearSettings settings;
     private BukkitTask task;
     private int remaining;
-    private int activeInterval;
-    private int sampledMetric = -1;
-
-    // Performance gate
-    private long breachedSince = -1;
-    private double currentMspt = -1;
-    private boolean gateBlocking;
 
     public ClearManager(CyberServerUtils plugin) {
         this.plugin = plugin;
@@ -54,12 +47,10 @@ public final class ClearManager {
     public void start() {
         stop();
         settings = ClearSettings.load(plugin.getConfig(), plugin.getLogger());
-        breachedSince = -1;
-        updateGate();
         if (!settings.enabled()) {
             return;
         }
-        remaining = nextInterval();
+        remaining = settings.interval();
         task = Bukkit.getScheduler().runTaskTimer(plugin, this::tick, 20L, 20L);
     }
 
@@ -71,7 +62,6 @@ public final class ClearManager {
     }
 
     private void tick() {
-        updateGate();
         remaining = Math.max(0, remaining - 1);
 
         if (remaining > 0) {
@@ -79,19 +69,14 @@ public final class ClearManager {
             return;
         }
 
-        // Held at 0 until the server has been lagging for long enough
-        if (gateBlocking) {
-            return;
-        }
-
         broadcastComplete(clear().total());
-        remaining = nextInterval();
+        remaining = settings.interval();
         if (settings.freeze() > 0) {
             Bukkit.getOnlinePlayers().forEach(Player::clearTitle);
         }
     }
 
-    /** Within drop-lock seconds of the clear (not while held at 0 by the performance gate). */
+    /** Within drop-lock seconds of the clear. */
     public boolean dropLocked() {
         return running() && remaining > 0 && remaining <= settings.dropLock();
     }
@@ -102,13 +87,13 @@ public final class ClearManager {
     }
 
     /**
-     * Chat at chat-warnings, action bar at action-bar-warnings and every second from countdown-from down
+     * Chat at 60s and 15s, action bar at 60s and 30s, then every second from 15s down
      * (resent each second, so it stays up). Players can turn either off in /settings.
      */
     private void warn(int seconds) {
-        boolean chat = settings.chatWarnings().contains(seconds);
-        boolean listedBar = settings.actionBarWarnings().contains(seconds);
-        boolean bar = listedBar || seconds <= settings.countdownFrom();
+        boolean chat = ClearSettings.CHAT_WARNINGS.contains(seconds);
+        boolean listedBar = ClearSettings.ACTION_BAR_WARNINGS.contains(seconds);
+        boolean bar = listedBar || seconds <= ClearSettings.COUNTDOWN_FROM;
         boolean freezeTitle = seconds <= settings.freeze();
         if (!chat && !bar && !freezeTitle) {
             return;
@@ -154,40 +139,6 @@ public final class ClearManager {
 
     public boolean actionBarEnabled(Player player) {
         return !player.getPersistentDataContainer().has(actionBarOffKey);
-    }
-
-    /** Picks the next interval (adaptive tiers or the base interval). */
-    private int nextInterval() {
-        if (!settings.adaptive()) {
-            sampledMetric = -1;
-            activeInterval = settings.interval();
-            return activeInterval;
-        }
-        sampledMetric = switch (settings.metric()) {
-            case ENTITY_COUNT -> loadedEntities();
-            case PLAYER_COUNT -> Bukkit.getOnlinePlayers().size();
-        };
-        activeInterval = settings.intervalFor(sampledMetric);
-        return activeInterval;
-    }
-
-    private void updateGate() {
-        if (!settings.gate()) {
-            gateBlocking = false;
-            currentMspt = -1;
-            return;
-        }
-
-        currentMspt = Bukkit.getAverageTickTime();
-        long now = System.currentTimeMillis();
-        if (currentMspt >= settings.msptThreshold()) {
-            if (breachedSince < 0) {
-                breachedSince = now;
-            }
-        } else {
-            breachedSince = -1;
-        }
-        gateBlocking = sustainedSeconds() < settings.sustainedSeconds() || breachedSince < 0;
     }
 
     /** Removes every unprotected entity in the configured worlds. Cleared items go to /lostitems. */
@@ -313,16 +264,6 @@ public final class ClearManager {
         return settings.worlds().isEmpty() || settings.worlds().contains(world.getName());
     }
 
-    private int loadedEntities() {
-        int total = 0;
-        for (World world : Bukkit.getWorlds()) {
-            if (trackedWorld(world)) {
-                total += world.getEntityCount();
-            }
-        }
-        return total;
-    }
-
     // ---------------------------------------------------------------
     // Status (/clearlag, /clearlag status)
     // ---------------------------------------------------------------
@@ -334,26 +275,6 @@ public final class ClearManager {
     /** Seconds until the next clear, or -1 when entity clearing is disabled. */
     public int remaining() {
         return running() ? remaining : -1;
-    }
-
-    public int activeInterval() {
-        return activeInterval;
-    }
-
-    public int sampledMetric() {
-        return sampledMetric;
-    }
-
-    public double currentMspt() {
-        return currentMspt;
-    }
-
-    public boolean gateBlocking() {
-        return gateBlocking;
-    }
-
-    public int sustainedSeconds() {
-        return breachedSince < 0 ? 0 : (int) ((System.currentTimeMillis() - breachedSince) / 1000L);
     }
 
     public ClearSettings settings() {

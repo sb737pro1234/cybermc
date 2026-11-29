@@ -6,8 +6,7 @@ CyberServerUtils is a Paper 26.2 server utilities plugin for the Cyber network. 
   warnings (60s, 30s) and a live action bar countdown from 15s, then an action bar message after the clear. Players
   can turn the chat messages or the action bar off in CyberSurvival's `/settings` -> General. Players can't drop
   items in the last 15 seconds, and are frozen for the last 3 (title on screen; no moving, building, interacting,
-  attacking or taking damage; commands still work). The interval can adapt to the entity or player count, and
-  a performance gate can hold clears back until the server has been lagging (MSPT) for a set time.
+  attacking or taking damage; commands still work). The warning times are fixed in the code.
   Cleared items are kept for a few minutes so staff can take them or give them back (`/lostitems`).
 - **Chunk finder**: a menu of the laggiest chunks inside any online player's view distance, across every world,
   showing who is rendering each one (click to teleport). Staff are also alerted automatically when any loaded
@@ -23,7 +22,7 @@ Based on the Entity Clearing and Chunk Finder modules of ClearLaggEnhanced, rebu
 - `/lostitems [player]`: items removed by clears, newest first, optionally only one player's drops. Each item shows
   who dropped it (and if it was a death drop), where and when. Left click takes it, right click gives it straight
   back to whoever dropped it (if they're online and have room)
-- `/clearlag status`: next clear, active interval (and adaptive metric) and performance gate state
+- `/clearlag status`: next clear, interval, drop lock and freeze times
 - `/lag` (alias `/performance`): TPS, MSPT, memory, loaded chunks/entities/players per world (hover a world for
   its top entity types) and the time until the next clear
 - `/reboot [cancel]`: 60 second reboot countdown (live action bar, chat + bell at 60/30/15/10/5/3/2/1), then
@@ -52,11 +51,10 @@ needs that tp permission. Coordinates only work in your own world: a menu chunk 
 ## Configuration
 
 - `config.yml`:
-  - `modules`: turn entity clearing / the chunk finder on or off
-  - `entity-clearing`: `interval`, `adaptive-interval`, `performance-gate`, `protect` toggles, `worlds`
-    (empty = all), entity `whitelist`, `item-whitelist`, `chat-warnings` / `action-bar-warnings` (seconds before the clear), `countdown-from`, `sound`,
-    `console`, `lost-items` (`keep-minutes`, `max-items`; memory only, gone on restart)
-  - `chunk-finder`: `entity-threshold`; `alerts` (`threshold`, `check-seconds`,
+  - `entity-clearing`: `enabled`, `interval` (seconds), `protect` toggles, `worlds` (empty = all), entity
+    `whitelist`, `item-whitelist`, `sound`, `drop-lock`, `freeze`, `console`, `lost-items` (`enabled`,
+    `keep-minutes`, `max-items`; memory only, gone on restart)
+  - `chunk-finder`: `enabled`, `entity-threshold`; `alerts` (`threshold`, `check-seconds`,
     `cooldown-minutes` per chunk)
 - `Messages.java`: all messages, colours and the warning sound.
 

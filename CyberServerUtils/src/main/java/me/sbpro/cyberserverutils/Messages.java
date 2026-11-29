@@ -19,7 +19,6 @@ import org.bukkit.World;
 import org.bukkit.entity.EntityType;
 import org.bukkit.inventory.ItemStack;
 
-import me.sbpro.cyberserverutils.clearing.ClearSettings;
 import me.sbpro.cyberserverutils.clearing.EntityCounts;
 import me.sbpro.cyberserverutils.commands.laggychunks.ChunkResult;
 import me.sbpro.cyberserverutils.lostitems.LostItem;
@@ -129,8 +128,6 @@ public final class Messages {
 
     public static final Component CLEAR_DISABLED = CLEAR_PREFIX.append(Component.text("Automatic entity clearing is disabled.", NamedTextColor.RED));
 
-    public static final Component CLEAR_WAITING = CLEAR_PREFIX.append(white("The next clear is waiting for the server to lag."));
-
     public static Component nextClear(int seconds) {
         return CLEAR_PREFIX
                 .append(white("The next entity clear is in "))
@@ -156,30 +153,16 @@ public final class Messages {
                 .append(value);
     }
 
-    public static Component statusNext(int seconds, boolean waiting) {
-        return statusLine("Next clear", waiting
-                ? Component.text("Waiting for lag", NamedTextColor.YELLOW)
-                : value(formatTime(seconds)));
+    public static Component statusNext(int seconds) {
+        return statusLine("Next clear", value(formatTime(seconds)));
     }
 
-    public static Component statusInterval(int interval, ClearSettings settings, int sampledMetric) {
-        Component line = value(formatTime(interval));
-        if (settings.adaptive()) {
-            String metric = settings.metric() == ClearSettings.Metric.ENTITY_COUNT ? "entities" : "players";
-            line = line.append(Component.text(" (adaptive, " + sampledMetric + " " + metric + ")", NamedTextColor.GRAY));
-        }
-        return statusLine("Interval", line);
+    public static Component statusInterval(int interval) {
+        return statusLine("Interval", value(formatTime(interval)));
     }
 
-    public static Component statusGate(ClearSettings settings, double mspt, int sustained, boolean blocking) {
-        if (!settings.gate()) {
-            return statusLine("Performance gate", Component.text("Disabled", NamedTextColor.RED));
-        }
-        return statusLine("Performance gate", blocking
-                ? Component.text("Holding clears", NamedTextColor.YELLOW)
-                : Component.text("Open", NamedTextColor.GREEN))
-                .append(Component.text(String.format(" (%.1f / %.1f MSPT, %ds / %ds)",
-                        mspt, settings.msptThreshold(), sustained, settings.sustainedSeconds()), NamedTextColor.GRAY));
+    public static Component statusLock(int dropLock, int freeze) {
+        return statusLine("Drop lock / freeze", value(dropLock + "s").append(white(" / ")).append(value(freeze + "s")));
     }
 
     // ---------------------------------------------------------------

@@ -32,8 +32,6 @@ public final class ClearLagCommand implements CommandExecutor, TabCompleter {
             int remaining = clearManager.remaining();
             if (remaining < 0) {
                 sender.sendMessage(Messages.CLEAR_DISABLED);
-            } else if (remaining == 0 && clearManager.gateBlocking()) {
-                sender.sendMessage(Messages.CLEAR_WAITING);
             } else {
                 sender.sendMessage(Messages.nextClear(remaining));
             }
@@ -69,11 +67,9 @@ public final class ClearLagCommand implements CommandExecutor, TabCompleter {
 
         // /clearlag status
         sender.sendMessage(Messages.STATUS_HEADER);
-        sender.sendMessage(Messages.statusNext(clearManager.remaining(),
-                clearManager.remaining() == 0 && clearManager.gateBlocking()));
-        sender.sendMessage(Messages.statusInterval(clearManager.activeInterval(), clearManager.settings(), clearManager.sampledMetric()));
-        sender.sendMessage(Messages.statusGate(clearManager.settings(), clearManager.currentMspt(),
-                clearManager.sustainedSeconds(), clearManager.gateBlocking()));
+        sender.sendMessage(Messages.statusNext(clearManager.remaining()));
+        sender.sendMessage(Messages.statusInterval(clearManager.settings().interval()));
+        sender.sendMessage(Messages.statusLock(clearManager.settings().dropLock(), clearManager.settings().freeze()));
         return true;
     }
 

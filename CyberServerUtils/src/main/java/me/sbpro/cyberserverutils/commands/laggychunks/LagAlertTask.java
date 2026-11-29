@@ -49,7 +49,7 @@ public final class LagAlertTask {
             return;
         }
         threshold = Math.max(1, config.getInt("chunk-finder.alerts.threshold", 100));
-        cooldownMillis = Math.max(0, config.getInt("chunk-finder.alerts.cooldown-minutes", 15)) * 60_000L;
+        cooldownMillis = Math.max(0, config.getInt("chunk-finder.alerts.cooldown-minutes", 10)) * 60_000L;
         long period = Math.max(10, config.getInt("chunk-finder.alerts.check-seconds", 60)) * 20L;
         task = Bukkit.getScheduler().runTaskTimer(plugin, this::check, period, period);
     }
