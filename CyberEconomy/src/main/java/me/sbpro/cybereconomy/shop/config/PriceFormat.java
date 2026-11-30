@@ -10,6 +10,7 @@ import java.util.Locale;
 public final class PriceFormat {
 
     private final DecimalFormat currency;
+    private final DecimalFormat ungrouped;
     private final DecimalFormat abbreviated;
     private final boolean abbreviate;
     private final List<String> suffixes;
@@ -25,6 +26,8 @@ public final class PriceFormat {
             format = new DecimalFormat("#,##0", symbols);
         }
         this.currency = format;
+        this.ungrouped = (DecimalFormat) format.clone();
+        this.ungrouped.setGroupingUsed(false);
 
         this.abbreviated = new DecimalFormat("0.#", symbols);
         this.abbreviated.setRoundingMode(RoundingMode.DOWN);
@@ -33,8 +36,13 @@ public final class PriceFormat {
         this.suffixes = List.copyOf(suffixes);
     }
 
-    public synchronized String number(double value) {
-        if (!abbreviate || Math.abs(value) < 1000D) return currency.format(value);
+    public String number(double value) {
+        return number(value, true);
+    }
+
+    /** Like {@link #number(double)}, but "1200" instead of "1,200" when {@code grouping} is false. */
+    public synchronized String number(double value, boolean grouping) {
+        if (!abbreviate || Math.abs(value) < 1000D) return (grouping ? currency : ungrouped).format(value);
 
         double shortened = value;
         int index = -1;

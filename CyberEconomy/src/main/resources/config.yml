@@ -98,7 +98,7 @@ main-menu:
     name: ' '
     enable: true
 
-# Inventory settings for the /sell menu
+# Inventory settings for the /sell menu (the last slot is the sell button)
 sellgui-screen:
   gui-rows: 6
 
@@ -118,7 +118,6 @@ sellgui-screen:
 # PAGE_NEXT = Open the next page when clicked
 # BACK = Open the previous menu when clicked
 # CLOSE = Close the menu
-# SELL = Sell the items in the /sell menu without closing it (sellgui-nav-bar only)
 # 'paginated' items only show when there is a page to go to, otherwise 'orElse' is shown.
 
 # The navigation bar that appears in the main menu
@@ -163,51 +162,6 @@ shops-nav-bar:
         orElse:
           material: AIR
           name: ' '
-
-# The navigation bar that appears in the /sell menu
-sellgui-nav-bar:
-  enabled: true
-  items:
-    1:
-      material: GRAY_STAINED_GLASS_PANE
-      name: ' '
-    2:
-      material: GRAY_STAINED_GLASS_PANE
-      name: ' '
-    3:
-      material: GRAY_STAINED_GLASS_PANE
-      name: ' '
-    4:
-      material: GRAY_STAINED_GLASS_PANE
-      name: ' '
-    # %sell_total% / %sell_amount% = what the items in the menu sell for / how many of them sell (updates live)
-    # The SELL action sells straight away without closing the menu
-    5:
-      material: NETHER_STAR
-      name: '&a&lSellGUI'
-      lore:
-      - '&6Drop items in to sell'
-      - '&6upon closing, everything will be sold.'
-      - '&eItems that couldn''t be sold'
-      - '&ewill be given back to you.'
-      - ''
-      - '&7Selling: &f%sell_amount% items'
-      - '&7Total: &a%sell_total%'
-      - ''
-      - '&aClick to sell now'
-      action: SELL
-    6:
-      material: GRAY_STAINED_GLASS_PANE
-      name: ' '
-    7:
-      material: GRAY_STAINED_GLASS_PANE
-      name: ' '
-    8:
-      material: GRAY_STAINED_GLASS_PANE
-      name: ' '
-    9:
-      material: GRAY_STAINED_GLASS_PANE
-      name: ' '
 
 
 #---------------------------------------------ItemSettings----------------------------------------------

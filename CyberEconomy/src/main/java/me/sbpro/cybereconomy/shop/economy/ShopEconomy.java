@@ -35,11 +35,16 @@ public abstract class ShopEconomy {
     }
 
     /**
-     * For messages that add their own "$ ": Vault money is just the number ("1,234"),
+     * For messages that add their own "$ ": Vault money is just the number without commas ("1234"),
      * other currencies keep their format ("30 Coins").
      */
     public String plain(double amount) {
-        return id.equals("VAULT") ? priceFormat.number(amount) : format(amount);
+        return id.equals("VAULT") ? priceFormat.number(amount, false) : formatUngrouped(amount);
+    }
+
+    /** Like {@link #format(double)} without thousands separators ("$1200"). */
+    public String formatUngrouped(double amount) {
+        return format.replace("%price%", priceFormat.number(amount, false));
     }
 
     public abstract double balance(Player player);

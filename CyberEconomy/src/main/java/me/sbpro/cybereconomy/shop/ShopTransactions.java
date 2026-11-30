@@ -167,7 +167,7 @@ public final class ShopTransactions {
 
         String formatted = economy.format(price);
         String plain = economy.plain(price);
-        notify(player, Messages.shopSold(plain), Messages.shopSoldActionBar(plain), Messages.SOUND_SHOP_SELL);
+        notify(player, Messages.shopSold(plain), Messages.shopSoldActionBar(plain), Messages.SOUND_SHOP_BUY);
         shop.log(player.getName() + " sold " + removed + "x " + shop.plainName(item.template())
                 + " for " + formatted + " with the " + method + ".");
     }
@@ -207,12 +207,12 @@ public final class ShopTransactions {
         return new SellPreview(totals, amount);
     }
 
-    /** "$1,200" or "$1,200 + 30 Coins" (the default economy's 0 when nothing sells). */
+    /** "$1200" or "$1200 + 30 Coins" (no thousands separators, the default economy's 0 when nothing sells). */
     public String formatTotals(Map<ShopEconomy, Double> totals) {
-        if (totals.isEmpty()) return shop.defaultEconomy().format(0);
+        if (totals.isEmpty()) return shop.defaultEconomy().formatUngrouped(0);
 
         StringJoiner prices = new StringJoiner(" + ");
-        totals.forEach((economy, total) -> prices.add(economy.format(economy.round(total, false))));
+        totals.forEach((economy, total) -> prices.add(economy.formatUngrouped(economy.round(total, false))));
         return prices.toString();
     }
 
@@ -265,7 +265,7 @@ public final class ShopTransactions {
             plainPrices.add(economy.plain(total));
         }
         String plain = plainPrices.toString();
-        notify(player, Messages.shopSold(plain), Messages.shopSoldActionBar(plain), Messages.SOUND_SHOP_SELL);
+        notify(player, Messages.shopSold(plain), Messages.shopSoldActionBar(plain), Messages.SOUND_SHOP_BUY);
         shop.log(player.getName() + " sold " + soldNames + " for " + prices + " with the sell menu.");
         return unsold;
     }

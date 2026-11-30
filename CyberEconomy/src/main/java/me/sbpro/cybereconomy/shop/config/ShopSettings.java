@@ -47,7 +47,6 @@ public final class ShopSettings {
 
     public final NavBar mainMenuNav;
     public final NavBar shopsNav;
-    public final NavBar sellNav;
 
     public final boolean allowRenamed;
     public final boolean allowLore;
@@ -104,7 +103,6 @@ public final class ShopSettings {
 
         mainMenuNav = NavBar.parse(config.getConfigurationSection("main-menu-nav-bar"), true, logger);
         shopsNav = NavBar.parse(config.getConfigurationSection("shops-nav-bar"), true, logger);
-        sellNav = NavBar.parse(config.getConfigurationSection("sellgui-nav-bar"), true, logger);
 
         allowRenamed = config.getBoolean("allow-renamed-items", true);
         allowLore = config.getBoolean("allow-lore-items", true);

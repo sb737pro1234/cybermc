@@ -54,7 +54,7 @@ public final class ShopMenuListener implements Listener {
             return;
         }
         for (int rawSlot : event.getRawSlots()) {
-            if (sellMenu.isNavSlot(rawSlot)) {
+            if (sellMenu.isButtonSlot(rawSlot)) {
                 event.setCancelled(true);
                 return;
             }

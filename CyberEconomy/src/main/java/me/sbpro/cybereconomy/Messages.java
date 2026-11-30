@@ -17,6 +17,7 @@ import org.bukkit.inventory.ItemStack;
 
 import me.sbpro.cybereconomy.auction.AuctionCategory;
 import me.sbpro.cybereconomy.auction.AuctionSort;
+import me.sbpro.cybereconomy.util.MenuItems;
 import me.sbpro.cybereconomy.util.MoneyFormat;
 import me.sbpro.cybereconomy.util.TimeFormat;
 
@@ -61,7 +62,6 @@ public final class Messages {
 
     // Shop
     public static final Sound SOUND_SHOP_BUY = sound("entity.experience_orb.pickup", 1F);
-    public static final Sound SOUND_SHOP_SELL = sound("ui.cartography_table.take_result", 1F);
     /** Can't afford it, nothing to sell, inventory full, etc. */
     public static final Sound SOUND_SHOP_ERROR = sound("block.note_block.bass", 0.5F);
 
@@ -845,6 +845,11 @@ public final class Messages {
 
     public static final Component SELL_MENU_TITLE = Component.text("Sell", CUSTOM, TextDecoration.BOLD);
 
+    /** The /sell menu's sell button (last slot): the live total of what's in the menu. */
+    public static ItemStack sellButton(String price) {
+        return MenuItems.item(Material.LIME_STAINED_GLASS_PANE, Component.text(price, NamedTextColor.GREEN), List.of());
+    }
+
     /** The menu that opens when a shop item is clicked. */
     public static Component shopItemMenuTitle(Component item) {
         return Component.text()
@@ -924,7 +929,7 @@ public final class Messages {
     public static Component shopBought(int amount, Component item, String price) {
         return SHOP_PREFIX
                 .append(Component.text("You bought ", NamedTextColor.WHITE))
-                .append(Component.text(amount + "x ", NamedTextColor.WHITE))
+                .append(Component.text(amount + " ", NamedTextColor.WHITE))
                 .append(item.colorIfAbsent(CUSTOM))
                 .append(Component.text(" for ", NamedTextColor.WHITE))
                 .append(Component.text(price, CUSTOM))

@@ -26,16 +26,16 @@ config layout (`config.yml`, `/sections/` and `/shops/`) without its extra featu
   left out when the item can't be sold (`sell: -1`) and buy buttons when it can't be bought. Clicking without enough
   money or items gives a message and the error sound. Everything is instant except buy inventory, which uses the
   standard confirm menu. The menu stays open after each click. Command items only have buy 1 and buy 64. Results show
-  in chat and/or the action bar (`transaction-messages`), with buy (XP pickup), sell (cartography table) and error (bass) sounds.
+  in chat and/or the action bar (`transaction-messages`). Buying and selling both play the XP pickup sound, errors the bass.
 - **/sell:** drop items in, everything that matches a shop item is sold when the menu closes and the rest is given
-  back. The middle nav item shows the live total (`%sell_total%`, `%sell_amount%`) and sells straight away when
-  clicked (`action: SELL`). Renamed and lored items can be sold (config). Shulker contents aren't sold yet.
+  back. The last slot is a lime pane showing the live total in green; clicking it sells straight away without
+  closing. Selling shows `$ <price>`. Renamed and lored items can be sold (config). Shulker contents aren't sold yet.
 - **Economies:** Vault, or CyberCoins per section (`economy: CYBERCOINS`). Coin prices round up when buying and down
   when selling.
 - **Discounts / sell multipliers:** per section (or `all`) in config.yml, given with `cyber.shop.discount.<name>` /
   `cyber.shop.sellmultiplier.<name>` (false by default, even for OPs). Turned off in config.yml for now.
 - **Other:** prices abbreviated (5.4k), transactions logged to `transactions.log` and the console, spectators can't use
-  the shop, and the main menu, section and /sell navigation bars are all in config.yml.
+  the shop, and the main menu and section navigation bars are in config.yml.
 
 Left out on purpose: /sellall, /sellgui, /editshop, /shopgive, shop stands, seasons, item requirements, damaged and
 enchanted item selling, transaction limits, Bedrock forms, DiscordSRV, language files, join message and level money.
