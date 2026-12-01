@@ -41,7 +41,38 @@ public final class Messages {
 
     public static final Component TOGGLE_BOLD_HINT = Component.text("Toggle bold chat", NamedTextColor.WHITE);
 
+    public static final Component NO_PERMISSION_CUSTOM = PREFIX
+            .append(Component.text("You don't have permission to use custom chat colors.", NamedTextColor.RED));
+
+    public static final Component INVALID_HEX = PREFIX
+            .append(Component.text("That isn't a valid hex color. Use the format #RRGGBB, e.g. #FF8800.", NamedTextColor.RED));
+
+    public static final Component CUSTOM_HINT = Component.text("Pick any hex color", NamedTextColor.WHITE);
+
+    public static final Component CUSTOM_DIALOG_TITLE = Component.text("Custom Chat Color", NamedTextColor.WHITE);
+
+    public static final Component CUSTOM_INPUT_LABEL = Component.text("Hex color (#RRGGBB)", NamedTextColor.WHITE);
+
+    public static final Component CUSTOM_CONFIRM = Component.text("Confirm", NamedTextColor.GREEN);
+
+    public static final Component CUSTOM_CONFIRM_HINT = Component.text("Set this as your chat color", NamedTextColor.WHITE);
+
+    public static final Component CUSTOM_BACK = Component.text("Back", NamedTextColor.RED);
+
     private Messages() {
+    }
+
+    /** Dialog button label of the custom hex colour (shows the current hex in its colour when active). */
+    public static Component customButton(boolean unlocked, TextColor current) {
+        if (!unlocked) {
+            return Component.text("Custom", LOCKED);
+        }
+        if (current == null) {
+            return Component.text("Custom", CUSTOM);
+        }
+        return Component.text("Custom ", CUSTOM)
+                .append(Component.text(current.asHexString().toUpperCase(), current))
+                .append(Component.text(" ✓", SELECTED_TICK));
     }
 
     public static Component chatColorUpdated(String colorName, TextColor color) {

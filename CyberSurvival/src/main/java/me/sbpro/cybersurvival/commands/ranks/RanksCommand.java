@@ -98,6 +98,7 @@ public class RanksCommand implements CommandExecutor, TabCompleter {
                 "Can use fastplace with a range of 128 blocks.",
                 "Can list up to 36 items on the auction house."));
         ranks.setItem(34, rank(CYBER_COLOR, "Cyber",
+                "Can use custom chat colors.",
                 "Can set up to 7 homes.",
                 "Can use up to 6 enderchest rows.",
                 "Can list up to 45 items on the auction house."));

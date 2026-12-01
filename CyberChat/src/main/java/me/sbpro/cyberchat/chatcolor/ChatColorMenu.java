@@ -7,7 +7,9 @@ import io.papermc.paper.registry.data.dialog.action.DialogAction;
 import io.papermc.paper.registry.data.dialog.type.DialogType;
 import me.sbpro.cyberchat.Messages;
 import net.kyori.adventure.text.Component;
+import io.papermc.paper.registry.data.dialog.input.DialogInput;
 import net.kyori.adventure.text.event.ClickCallback;
+import net.kyori.adventure.text.format.TextColor;
 import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 
@@ -15,6 +17,11 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class ChatColorMenu {
+
+    public static final String CUSTOM_PERMISSION =
+            "cyber.chatcolor.custom";
+
+    private static final String HEX_INPUT = "hex";
 
     public static void open(
             Player player,
@@ -37,6 +44,22 @@ public class ChatColorMenu {
                         player.getUniqueId()
                 );
 
+        boolean canUseCustom =
+                player.hasPermission(
+                        CUSTOM_PERMISSION
+                );
+
+        /*
+         * Only counts as active while they
+         * still have the permission for it.
+         */
+        TextColor custom =
+                canUseCustom
+                        ? manager.getCustomColor(
+                                player.getUniqueId()
+                        )
+                        : null;
+
         /*
          * =========================
          * CHAT COLOURS
@@ -52,7 +75,8 @@ public class ChatColorMenu {
                     );
 
             boolean selected =
-                    current == color;
+                    custom == null
+                            && current == color;
 
             Component name = Messages.colorButton(
                     color.getDisplay(), color.getColor(), hasPermission, selected);
@@ -165,6 +189,71 @@ public class ChatColorMenu {
 
             buttons.add(button);
         }
+
+        /*
+         * =========================
+         * CUSTOM HEX
+         * =========================
+         */
+
+        buttons.add(
+                ActionButton.create(
+
+                        Messages.customButton(canUseCustom, custom),
+
+                        canUseCustom
+                                ? Messages.CUSTOM_HINT
+                                : Messages.NO_PERMISSION_HINT,
+
+                        250,
+
+                        DialogAction.customClick(
+
+                                (response, audience) -> {
+
+                                    if (!(audience
+                                            instanceof Player clickedPlayer)) {
+                                        return;
+                                    }
+
+                                    if (!clickedPlayer
+                                            .hasPermission(
+                                                    CUSTOM_PERMISSION
+                                            )) {
+
+                                        clickedPlayer.sendMessage(Messages.NO_PERMISSION_CUSTOM);
+
+                                        clickedPlayer.playSound(
+                                                clickedPlayer
+                                                        .getLocation(),
+                                                Sound.ENTITY_VILLAGER_NO,
+                                                1,
+                                                1
+                                        );
+
+                                        open(
+                                                clickedPlayer,
+                                                manager
+                                        );
+
+                                        return;
+                                    }
+
+                                    openCustom(
+                                            clickedPlayer,
+                                            manager
+                                    );
+                                },
+
+                                ClickCallback.Options.builder()
+                                        .uses(
+                                                ClickCallback
+                                                        .UNLIMITED_USES
+                                        )
+                                        .build()
+                        )
+                )
+        );
 
         /*
          * =========================
@@ -298,5 +387,198 @@ public class ChatColorMenu {
                         )
                 )
         );
+    }
+
+    /*
+     * =========================
+     * CUSTOM HEX DIALOG
+     * =========================
+     */
+
+    public static void openCustom(
+            Player player,
+            ChatColorManager manager
+    ) {
+
+        TextColor current =
+                manager.getCustomColor(
+                        player.getUniqueId()
+                );
+
+        ActionButton confirm =
+                ActionButton.create(
+
+                        Messages.CUSTOM_CONFIRM,
+
+                        Messages.CUSTOM_CONFIRM_HINT,
+
+                        100,
+
+                        DialogAction.customClick(
+
+                                (response, audience) -> {
+
+                                    if (!(audience
+                                            instanceof Player clickedPlayer)) {
+                                        return;
+                                    }
+
+                                    if (applyCustom(
+                                            clickedPlayer,
+                                            manager,
+                                            response.getText(HEX_INPUT)
+                                    )) {
+
+                                        open(
+                                                clickedPlayer,
+                                                manager
+                                        );
+
+                                    } else {
+
+                                        openCustom(
+                                                clickedPlayer,
+                                                manager
+                                        );
+                                    }
+                                },
+
+                                ClickCallback.Options.builder()
+                                        .uses(
+                                                ClickCallback
+                                                        .UNLIMITED_USES
+                                        )
+                                        .build()
+                        )
+                );
+
+        ActionButton back =
+                ActionButton.create(
+
+                        Messages.CUSTOM_BACK,
+
+                        null,
+
+                        100,
+
+                        DialogAction.customClick(
+
+                                (response, audience) -> {
+
+                                    if (audience
+                                            instanceof Player clickedPlayer) {
+
+                                        open(
+                                                clickedPlayer,
+                                                manager
+                                        );
+                                    }
+                                },
+
+                                ClickCallback.Options.builder()
+                                        .uses(
+                                                ClickCallback
+                                                        .UNLIMITED_USES
+                                        )
+                                        .build()
+                        )
+                );
+
+        player.showDialog(
+                Dialog.create(builder -> builder
+                        .empty()
+                        .base(
+                                DialogBase.builder(Messages.CUSTOM_DIALOG_TITLE)
+                                        .canCloseWithEscape(true)
+                                        .inputs(List.of(
+                                                DialogInput.text(
+                                                                HEX_INPUT,
+                                                                Messages.CUSTOM_INPUT_LABEL
+                                                        )
+                                                        .initial(
+                                                                current == null
+                                                                        ? "#"
+                                                                        : current.asHexString().toUpperCase()
+                                                        )
+                                                        .maxLength(7)
+                                                        .build()
+                                        ))
+                                        .build()
+                        )
+                        .type(
+                                DialogType.confirmation(
+                                        confirm,
+                                        back
+                                )
+                        )
+                )
+        );
+    }
+
+    /**
+     * Validates and saves a custom hex colour.
+     * Used by the dialog and by /chatcolor <hex>.
+     *
+     * @return true if the colour was set
+     */
+    public static boolean applyCustom(
+            Player player,
+            ChatColorManager manager,
+            String input
+    ) {
+
+        if (!player.hasPermission(
+                CUSTOM_PERMISSION
+        )) {
+
+            player.sendMessage(Messages.NO_PERMISSION_CUSTOM);
+
+            player.playSound(
+                    player.getLocation(),
+                    Sound.ENTITY_VILLAGER_NO,
+                    1,
+                    1
+            );
+
+            return false;
+        }
+
+        TextColor color =
+                ChatColorManager.parseHex(input);
+
+        if (color == null) {
+
+            player.sendMessage(Messages.INVALID_HEX);
+
+            player.playSound(
+                    player.getLocation(),
+                    Sound.ENTITY_VILLAGER_NO,
+                    1,
+                    1
+            );
+
+            return false;
+        }
+
+        manager.setCustomColor(
+                player.getUniqueId(),
+                color
+        );
+
+        player.sendMessage(
+                Messages.chatColorUpdated(
+                        color.asHexString().toUpperCase(),
+                        color
+                )
+        );
+
+        player.playSound(
+                player.getLocation(),
+                Sound.ENTITY_PLAYER_LEVELUP,
+                1,
+                1
+        );
+
+        return true;
     }
 }

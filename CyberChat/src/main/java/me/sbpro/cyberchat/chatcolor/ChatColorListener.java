@@ -1,6 +1,7 @@
 package me.sbpro.cyberchat.chatcolor;
 
 import io.papermc.paper.event.player.AsyncChatEvent;
+import net.kyori.adventure.text.format.TextColor;
 import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -30,6 +31,26 @@ public class ChatColorListener implements Listener {
                         player.getUniqueId()
                 );
 
+        TextColor textColor =
+                color.getColor();
+
+        /*
+         * A custom hex colour overrides the preset,
+         * as long as they still have the permission.
+         */
+        TextColor custom =
+                manager.getCustomColor(
+                        player.getUniqueId()
+                );
+
+        if (custom != null
+                && player.hasPermission(
+                        ChatColorMenu.CUSTOM_PERMISSION
+                )) {
+
+            textColor = custom;
+        }
+
         boolean bold =
                 manager.isBold(
                         player.getUniqueId()
@@ -38,7 +59,7 @@ public class ChatColorListener implements Listener {
         event.message(
                 event.message()
                         .color(
-                                color.getColor()
+                                textColor
                         )
                         .decoration(
                                 TextDecoration.BOLD,

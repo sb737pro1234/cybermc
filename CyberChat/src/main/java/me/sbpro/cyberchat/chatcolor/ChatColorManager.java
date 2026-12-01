@@ -1,6 +1,7 @@
 package me.sbpro.cyberchat.chatcolor;
 
 import me.sbpro.cyberchat.CyberChat;
+import net.kyori.adventure.text.format.TextColor;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;
 
@@ -83,7 +84,65 @@ public class ChatColorManager {
                 color.name()
         );
 
+        /*
+         * Picking a preset colour clears
+         * any custom hex colour.
+         */
+        config.set(
+                "players." + uuid + ".custom",
+                null
+        );
+
         save();
+    }
+
+    /**
+     * The player's custom hex colour,
+     * or null if they haven't set one.
+     */
+    public TextColor getCustomColor(UUID uuid) {
+
+        return parseHex(
+                config.getString(
+                        "players." + uuid + ".custom"
+                )
+        );
+    }
+
+    public void setCustomColor(
+            UUID uuid,
+            TextColor color
+    ) {
+
+        config.set(
+                "players." + uuid + ".custom",
+                color.asHexString().toUpperCase()
+        );
+
+        save();
+    }
+
+    /**
+     * Parses "#RRGGBB" or "RRGGBB".
+     * Returns null when it isn't a valid hex colour.
+     */
+    public static TextColor parseHex(String input) {
+
+        if (input == null) {
+            return null;
+        }
+
+        String hex = input.trim();
+
+        if (!hex.startsWith("#")) {
+            hex = "#" + hex;
+        }
+
+        if (!hex.matches("#[0-9a-fA-F]{6}")) {
+            return null;
+        }
+
+        return TextColor.fromHexString(hex);
     }
 
     public boolean isBold(UUID uuid) {

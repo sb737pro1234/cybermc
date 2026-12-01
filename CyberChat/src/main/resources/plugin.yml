@@ -6,7 +6,7 @@ api-version: '26.2'
 commands:
   chatcolor:
     description: Change your chat color
-    usage: /chatcolor
+    usage: /chatcolor [#hex]
     permission: cyber.chatcolor.command
 
 permissions:
@@ -15,6 +15,9 @@ permissions:
     default: true
 
   cyber.chatcolor.bold:
+    default: op
+
+  cyber.chatcolor.custom:
     default: op
 
   cyber.chatcolor.white:

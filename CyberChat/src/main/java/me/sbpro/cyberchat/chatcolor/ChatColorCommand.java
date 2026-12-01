@@ -40,6 +40,19 @@ public class ChatColorCommand implements CommandExecutor {
             return true;
         }
 
+        // /chatcolor <#hex>
+        if (args.length >= 1) {
+
+            ChatColorMenu.applyCustom(
+                    player,
+                    manager,
+                    args[0]
+            );
+
+            return true;
+        }
+
+        // /chatcolor
         ChatColorMenu.open(
                 player,
                 manager
