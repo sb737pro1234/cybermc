@@ -22,7 +22,7 @@ import java.util.function.Supplier;
  * Builds every dialog used by /staffguide.
  *
  *   Staff Guide ── Protocol
- *               ├─ Commands ── Offences / Sus List / Chat / Vanish / SProtect / Lag / Other
+ *               ├─ Commands ── Essentials / Punishments / SUS & Reports / Moderation / Chat / Vanish / SProtect / Lag & Other
  *               └─ Rules (runs /rules)
  *
  * Colour scheme: CUSTOM = accent colour (commands, step numbers, headers), white = main text.
@@ -104,13 +104,14 @@ public final class StaffGuideMenus {
 
     private static Dialog commands() {
         List<ActionButton> buttons = List.of(
-                button("Offences", "/offend and /offence.", open(StaffGuideMenus::offences)),
-                button("Sus List", "/sus notes.", open(StaffGuideMenus::sus)),
+                button("Essentials", "/staff, /staffmode and /inspect.", open(StaffGuideMenus::essentials)),
+                button("Punishments", "/offend and /offence.", open(StaffGuideMenus::punishments)),
+                button("SUS & Reports", "/sus, /reports and /report.", open(StaffGuideMenus::susAndReports)),
+                button("Moderation", "Freezing, invsee, inventory rollback and homes.", open(StaffGuideMenus::moderation)),
                 button("Chat", "Staff chat, clearing and locking chat.", open(StaffGuideMenus::chat)),
                 button("Vanish", "/vanish.", open(StaffGuideMenus::vanish)),
                 button("SProtect", "Block logs, lookups and restores.", open(StaffGuideMenus::sprotect)),
-                button("Lag", "Laggy chunks and items removed by entity clears.", open(StaffGuideMenus::lag)),
-                button("Other", "Staff mode, inspecting, freezing, inventory rollback, homes and signing.", open(StaffGuideMenus::other))
+                button("Lag & Other", "Laggy chunks, lost items and signing.", open(StaffGuideMenus::lagAndOther))
         );
 
         return dialog(
@@ -121,8 +122,28 @@ public final class StaffGuideMenus {
         );
     }
 
-    private static Dialog offences() {
-        return commandPage("Offences", List.of(
+    private static Dialog essentials() {
+        return commandPage("Essentials", List.of(
+                command("/staff [COMMAND]",
+                        "Every staff command in one place, with the same tab completion, e.g. "
+                                + "<c>/staff inspect [PLAYER]<r>, <c>/staff mode<r>, <c>/staff freeze [PLAYER]<r>. "
+                                + "<c>/staff<r> on its own lists them all, <c>/staff online<r> shows online staff. "
+                                + "Also <c>/mod<r> and <c>/moderate<r>."),
+                command("/staffmode",
+                        "Toggles staff mode, which you need for commands marked <c>(Staff Mode)<r>. "
+                                + "Your inventory, location and game mode are saved and your inventory is cleared. "
+                                + "You can fly and can't be hurt, but can't build, drop or pick up items. "
+                                + "Leaving staff mode (or the server) throws away your staff mode inventory and "
+                                + "gives everything back. Also <c>/sfmode<r>."),
+                command("/inspect [PLAYER]",
+                        "Opens a menu for that player: view their inventory or ender chest, spectate, "
+                                + "freeze/unfreeze, and see their SUS reasons and reports. Works on offline players "
+                                + "too (online-only buttons are greyed out). Also <c>/lookup<r> and <c>/view<r>.")
+        ));
+    }
+
+    private static Dialog punishments() {
+        return commandPage("Punishments", List.of(
                 command("/offend [PLAYER] [REASON]",
                         "Automatically gives the specified player the correct offence/time for the reason given. <c>(Staff Mode)<r>"),
                 command("/offend [PLAYER] #[TIER] [REASON]",
@@ -141,8 +162,8 @@ public final class StaffGuideMenus {
         ));
     }
 
-    private static Dialog sus() {
-        return commandPage("Sus List", List.of(
+    private static Dialog susAndReports() {
+        return commandPage("SUS & Reports", List.of(
                 command("/sus",
                         "Opens a list of people with sus notes (people that staff think may be breaking the rules). "
                                 + "Players reported with <c>/report<r> show here too, with a Reports section. "
@@ -159,6 +180,27 @@ public final class StaffGuideMenus {
                 command("/report [PLAYER]",
                         "The command players use to report someone: Hacking, XRay, Autoclicking, Macros, "
                                 + "or any other reason. The same reason can be reported once every 10 minutes.")
+        ));
+    }
+
+    private static Dialog moderation() {
+        return commandPage("Moderation", List.of(
+                command("/freeze [PLAYER]",
+                        "Freezes the specified player, or unfreezes them if they are already frozen. "
+                                + "Frozen players can't move, build, attack, use items or their inventory, "
+                                + "teleport or use commands, and can't be hurt. They can still chat. "
+                                + "Leaving does not unfreeze them. <c>(Staff Mode)<r>"),
+                command("/freezeall",
+                        "Freezes everyone online, including you (<c>/freeze @a<r> does the same). "
+                                + "Staff can still use commands while frozen. Run it again to unfreeze everyone. <c>(Staff Mode)<r>"),
+                command("/invsee [PLAYER]",
+                        "Opens an online player's armour, off hand, hotbar and inventory. "
+                                + "Also <c>/inventorysee<r>. <c>(Staff Mode)<r>"),
+                command("/inventoryrollback restore [PLAYER]",
+                        "Opens a menu where you can rollback and view logs of specified player's inventories. "
+                                + "Logs are taken on player join, player leave, death and world changes."),
+                command("/homes view [PLAYER]",
+                        "Opens a menu where you can teleport to specified player's homes.")
         ));
     }
 
@@ -217,8 +259,8 @@ public final class StaffGuideMenus {
         return commandPage("SProtect", body);
     }
 
-    private static Dialog lag() {
-        return commandPage("Lag", List.of(
+    private static Dialog lagAndOther() {
+        return commandPage("Lag & Other", List.of(
                 command("/laggychunks",
                         "Opens a menu of the chunks with the most entities inside any online player's view distance, "
                                 + "across every world, with who is rendering them. Hover for a breakdown of the "
@@ -228,43 +270,7 @@ public final class StaffGuideMenus {
                         "Opens the items removed by entity clears from the last 10 minutes, with who dropped them, "
                                 + "whether it was a death drop, where and when. Add a player to only see their items. "
                                 + "<c>Left click<r> takes the item, <c>right click<r> gives it back to the player "
-                                + "that dropped it. Lost items are gone after a restart.")
-        ));
-    }
-
-    private static Dialog other() {
-        return commandPage("Other", List.of(
-                command("/staff [COMMAND]",
-                        "Every staff command in one place, with the same tab completion, e.g. "
-                                + "<c>/staff inspect [PLAYER]<r>, <c>/staff mode<r>, <c>/staff freeze [PLAYER]<r>. "
-                                + "<c>/staff<r> on its own lists them all, <c>/staff online<r> shows online staff. "
-                                + "Also <c>/mod<r> and <c>/moderate<r>."),
-                command("/staffmode",
-                        "Toggles staff mode, which you need for commands marked <c>(Staff Mode)<r>. "
-                                + "Your inventory, location and game mode are saved and your inventory is cleared. "
-                                + "You can fly and can't be hurt, but can't build, drop or pick up items. "
-                                + "Leaving staff mode (or the server) throws away your staff mode inventory and "
-                                + "gives everything back. Also <c>/sfmode<r>."),
-                command("/inspect [PLAYER]",
-                        "Opens a menu for that player: view their inventory or ender chest, spectate, "
-                                + "freeze/unfreeze, and see their SUS reasons and reports. Works on offline players "
-                                + "too (online-only buttons are greyed out). Also <c>/lookup<r> and <c>/view<r>."),
-                command("/freeze [PLAYER]",
-                        "Freezes the specified player, or unfreezes them if they are already frozen. "
-                                + "Frozen players can't move, build, attack, use items or their inventory, "
-                                + "teleport or use commands, and can't be hurt. They can still chat. "
-                                + "Leaving does not unfreeze them. <c>(Staff Mode)<r>"),
-                command("/freezeall",
-                        "Freezes everyone online, including you (<c>/freeze @a<r> does the same). "
-                                + "Staff can still use commands while frozen. Run it again to unfreeze everyone. <c>(Staff Mode)<r>"),
-                command("/invsee [PLAYER]",
-                        "Opens an online player's armour, off hand, hotbar and inventory. "
-                                + "Also <c>/inventorysee<r>. <c>(Staff Mode)<r>"),
-                command("/inventoryrollback restore [PLAYER]",
-                        "Opens a menu where you can rollback and view logs of specified player's inventories. "
-                                + "Logs are taken on player join, player leave, death and world changes."),
-                command("/homes view [PLAYER]",
-                        "Opens a menu where you can teleport to specified player's homes."),
+                                + "that dropped it. Lost items are gone after a restart."),
                 command("/sign",
                         "Signs the item in your hand. (Adds lore)")
         ));
