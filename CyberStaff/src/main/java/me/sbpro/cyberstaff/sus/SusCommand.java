@@ -551,6 +551,11 @@ public final class SusCommand implements CommandExecutor, TabCompleter {
             String[] args
     ) {
 
+        // "/offence sus" with no space yet: nothing after "sus" to complete.
+        if (args.length == 0) {
+            return List.of();
+        }
+
         /*
          * /sus <TAB>
          */

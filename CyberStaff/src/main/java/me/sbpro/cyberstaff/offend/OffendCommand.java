@@ -34,6 +34,10 @@ public final class OffendCommand implements CommandExecutor, TabCompleter {
             return true;
         }
 
+        if (!plugin.getStaffModeManager().require(sender)) {
+            return true;
+        }
+
         if (args.length < 2) {
             sender.sendMessage(Messages.OFFEND_USAGE);
             return true;

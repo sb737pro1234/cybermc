@@ -812,6 +812,10 @@ public final class Messages {
     // ---------------------------------------------------- /invsee
 
     public static final Component INVSEE_USAGE = usage("/invsee <player>");
+    public static Component invseeTitle(String player) {
+        return Component.text(player + "'s Inventory", CUSTOM, TextDecoration.BOLD);
+    }
+
     public static final Component INVSEE_SELF = error("You can't invsee yourself.");
 
     public static Component invseeOpened(String player, boolean canEdit) {
@@ -957,6 +961,154 @@ public final class Messages {
                 .append(Component.text("] ", NamedTextColor.DARK_GRAY))
                 .append(displayName.colorIfAbsent(NamedTextColor.WHITE));
     }
+
+    // ============================================================
+    // Freeze
+    // ============================================================
+
+    public static final Component FREEZE_USAGE = usage("/freeze <player|@a>");
+
+    public static final Component FREEZE_TITLE = Component.text("You are frozen", CUSTOM);
+
+    public static Component freezeSubtitle(String staffName) {
+        return Component.text("You have been frozen by ", NamedTextColor.WHITE)
+                .append(Component.text(staffName, CUSTOM));
+    }
+
+    public static final Component FREEZE_BLOCKED = error("You can't do that while frozen.");
+
+    public static Component unfrozenBy(String staffName) {
+        return PREFIX
+                .append(Component.text("You have been unfrozen by ", NamedTextColor.WHITE))
+                .append(Component.text(staffName, CUSTOM))
+                .append(Component.text(".", NamedTextColor.WHITE));
+    }
+
+    public static Component freezeToggled(String name, boolean frozen) {
+        return PREFIX
+                .append(Component.text(name, CUSTOM))
+                .append(Component.text(frozen ? " is now frozen." : " is no longer frozen.", NamedTextColor.WHITE));
+    }
+
+    public static Component freezeAllToggled(int count, boolean frozen) {
+        return PREFIX
+                .append(Component.text(frozen ? "Froze " : "Unfroze ", NamedTextColor.WHITE))
+                .append(Component.text(count, CUSTOM))
+                .append(Component.text(" player" + (count == 1 ? "" : "s") + ".", NamedTextColor.WHITE));
+    }
+
+    public static Component freezeLoggedOut(String name) {
+        return PREFIX
+                .append(Component.text(name, CUSTOM))
+                .append(Component.text(" logged out while frozen. They will still be frozen when they rejoin.", NamedTextColor.WHITE));
+    }
+
+    // ============================================================
+    // Inspect
+    // ============================================================
+
+    public static Component inspectUsage(String label) {
+        return usage("/" + label + " <player>");
+    }
+
+    public static final Component INSPECT_UNKNOWN_PLAYER = error("That player has never joined.");
+
+    public static Component inspectTitle(String player) {
+        return Component.text(player, CUSTOM, TextDecoration.BOLD);
+    }
+
+    /** "Steve » Reports" */
+    public static Component inspectSubTitle(String player, String page) {
+        return Component.text(player, CUSTOM, TextDecoration.BOLD)
+                .append(Component.text(" » ", NamedTextColor.DARK_GRAY))
+                .append(Component.text(page, NamedTextColor.WHITE));
+    }
+
+    public static Component inspectBody(boolean online, boolean frozen, int susReasons, int reports) {
+        var builder = Component.text()
+                .append(Component.text("Status: ", NamedTextColor.WHITE))
+                .append(online
+                        ? Component.text("Online", NamedTextColor.GREEN)
+                        : Component.text("Offline", NamedTextColor.RED));
+        if (online) {
+            builder.append(Component.newline())
+                    .append(Component.text("Frozen: ", NamedTextColor.WHITE))
+                    .append(frozen
+                            ? Component.text("Yes", NamedTextColor.RED)
+                            : Component.text("No", NamedTextColor.GREEN));
+        }
+        return builder
+                .append(Component.newline())
+                .append(Component.text("SUS reasons: ", NamedTextColor.WHITE))
+                .append(Component.text(susReasons, CUSTOM))
+                .append(Component.newline())
+                .append(Component.text("Reports: ", NamedTextColor.WHITE))
+                .append(Component.text(reports, CUSTOM))
+                .build();
+    }
+
+    public static final Component INSPECT_NO_REPORTS = Component.text("No reports.", NamedTextColor.GRAY);
+
+    public static Component inspectReportsHeader(int count) {
+        return Component.text("Reports (" + count + "):", CUSTOM, TextDecoration.BOLD);
+    }
+
+    // ============================================================
+    // Staff mode
+    // ============================================================
+
+    public static final Component STAFF_MODE_BOSSBAR = Component.text("STAFF MODE", CUSTOM, TextDecoration.BOLD);
+
+    public static final Component STAFF_MODE_ENABLED = PREFIX
+            .append(Component.text("You are now in ", NamedTextColor.WHITE))
+            .append(Component.text("staff mode", CUSTOM))
+            .append(Component.text(". Your inventory and location will be given back when you leave.", NamedTextColor.WHITE));
+
+    public static final Component STAFF_MODE_DISABLED = PREFIX
+            .append(Component.text("You are no longer in ", NamedTextColor.WHITE))
+            .append(Component.text("staff mode", CUSTOM))
+            .append(Component.text(".", NamedTextColor.WHITE));
+
+    public static final Component STAFF_MODE_RECOVERED = PREFIX
+            .append(Component.text("The server stopped while you were in staff mode, so your inventory has been given back.",
+                    NamedTextColor.WHITE));
+
+    public static final Component STAFF_MODE_REQUIRED = PREFIX
+            .append(Component.text("You need to be in staff mode to do that. Use ", NamedTextColor.RED))
+            .append(Component.text("/staffmode", CUSTOM))
+            .append(Component.text(".", NamedTextColor.RED));
+
+    public static final Component STAFF_MODE_SAVE_FAILED = error("Could not save your inventory, so staff mode was not turned on.");
+
+    public static final Component STAFF_MODE_RESTORE_FAILED = error("Could not give your inventory back. Tell an admin (it's saved in CyberStaff/staffmode).");
+
+    // ============================================================
+    // /staff
+    // ============================================================
+
+    public static Component staffHelpHeader(String label) {
+        return PREFIX
+                .append(Component.text("Staff commands ", NamedTextColor.WHITE))
+                .append(Component.text("(/" + label + " <command>)", NamedTextColor.GRAY))
+                .append(Component.text(":", NamedTextColor.WHITE));
+    }
+
+    /** "/staff inspect <player> - Staff actions for a player." (click to put it in chat) */
+    public static Component staffHelpLine(String label, String name, String usage, String description) {
+        String command = "/" + label + " " + name;
+        return Component.text(command, CUSTOM)
+                .append(usage.isEmpty() ? Component.empty() : Component.text(" " + usage, NamedTextColor.GRAY))
+                .append(Component.text(" - " + description, NamedTextColor.WHITE))
+                .clickEvent(net.kyori.adventure.text.event.ClickEvent.suggestCommand(command + " "))
+                .hoverEvent(net.kyori.adventure.text.event.HoverEvent.showText(
+                        Component.text("Click to use " + command, NamedTextColor.WHITE)));
+    }
+
+    public static Component staffUnknownSubcommand(String label) {
+        return error("Unknown staff command. Use /" + label + " help.");
+    }
+
+    public static final Component STAFF_ONLINE_UNAVAILABLE = error("The online staff list isn't available (Cyber plugin missing).");
 
     private Messages() {
     }

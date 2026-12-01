@@ -12,6 +12,15 @@ import me.sbpro.cyberstaff.commands.CyberStaffCommand;
 import me.sbpro.cyberstaff.database.DatabaseManager;
 import me.sbpro.cyberstaff.database.OffenceRepository;
 import me.sbpro.cyberstaff.database.PlayerRepository;
+import me.sbpro.cyberstaff.freeze.FreezeCommand;
+import me.sbpro.cyberstaff.freeze.FreezeListener;
+import me.sbpro.cyberstaff.freeze.FreezeManager;
+import me.sbpro.cyberstaff.inspect.InspectCommand;
+import me.sbpro.cyberstaff.inspect.InspectMenus;
+import me.sbpro.cyberstaff.staff.StaffCommand;
+import me.sbpro.cyberstaff.staffmode.StaffModeCommand;
+import me.sbpro.cyberstaff.staffmode.StaffModeListener;
+import me.sbpro.cyberstaff.staffmode.StaffModeManager;
 import me.sbpro.cyberstaff.listeners.PlayerIdentityListener;
 import me.sbpro.cyberstaff.listeners.PunishmentChatListener;
 import me.sbpro.cyberstaff.listeners.PunishmentLoginListener;
@@ -60,12 +69,18 @@ public final class CyberStaff extends JavaPlugin {
     private ReportManager reportManager;
     private StaffChatManager staffChatManager;
     private VanishManager vanishManager;
+    private FreezeManager freezeManager;
+    private InvseeListener invseeListener;
+    private StaffModeManager staffModeManager;
 
     @Override
     public void onEnable() {
 
         saveDefaultConfig();
         saveResource("punishments.yml", false);
+
+        // Created first: other commands check it.
+        this.staffModeManager = new StaffModeManager(this);
 
         /*
          * ============================================================
@@ -407,8 +422,9 @@ public final class CyberStaff extends JavaPlugin {
          * ============================================================
          */
 
-        InvseeListener invseeListener = new InvseeListener();
-        InvseeCommand invseeCommand = new InvseeCommand(invseeListener);
+        this.invseeListener = new InvseeListener();
+        invseeListener.start(this);
+        InvseeCommand invseeCommand = new InvseeCommand(staffModeManager);
 
         getCommand("invsee").setExecutor(invseeCommand);
         getCommand("invsee").setTabCompleter(invseeCommand);
@@ -504,6 +520,61 @@ public final class CyberStaff extends JavaPlugin {
         getCommand("vanish").setTabCompleter(vanishCommand);
 
         getServer().getPluginManager().registerEvents(new VanishListener(vanishManager), this);
+
+        /*
+         * ============================================================
+         *                        FREEZE
+         * ============================================================
+         */
+
+        this.freezeManager = new FreezeManager(this);
+        freezeManager.start();
+
+        FreezeCommand freezeCommand = new FreezeCommand(freezeManager, staffModeManager);
+        getCommand("freeze").setExecutor(freezeCommand);
+        getCommand("freeze").setTabCompleter(freezeCommand);
+        getCommand("freezeall").setExecutor(freezeCommand);
+        getCommand("freezeall").setTabCompleter(freezeCommand);
+
+        getServer().getPluginManager().registerEvents(new FreezeListener(freezeManager), this);
+
+        /*
+         * ============================================================
+         *                        INSPECT
+         * ============================================================
+         */
+
+        InspectCommand inspectCommand = new InspectCommand(new InspectMenus(this, freezeManager));
+        getCommand("inspect").setExecutor(inspectCommand);
+        getCommand("inspect").setTabCompleter(inspectCommand);
+
+        /*
+         * ============================================================
+         *                       STAFF MODE
+         * ============================================================
+         */
+
+        StaffModeCommand staffModeCommand = new StaffModeCommand(staffModeManager);
+        getCommand("staffmode").setExecutor(staffModeCommand);
+        getCommand("staffmode").setTabCompleter(staffModeCommand);
+        getServer().getPluginManager().registerEvents(new StaffModeListener(this, staffModeManager), this);
+
+        /*
+         * ============================================================
+         *                  /STAFF (central command)
+         * ============================================================
+         */
+
+        StaffCommand staffCommand = new StaffCommand(this);
+        getCommand("staff").setExecutor(staffCommand);
+        getCommand("staff").setTabCompleter(staffCommand);
+
+        // After a /reload, give back inventories saved by staff who are still online.
+        getServer().getOnlinePlayers().forEach(staffModeManager::recover);
+    }
+
+    public StaffModeManager getStaffModeManager() {
+        return staffModeManager;
     }
 
     @Override
@@ -547,6 +618,19 @@ public final class CyberStaff extends JavaPlugin {
 
         if (vanishManager != null) {
             vanishManager.shutdown();
+        }
+
+        if (freezeManager != null) {
+            freezeManager.shutdown();
+        }
+
+        if (invseeListener != null) {
+            invseeListener.shutdown();
+        }
+
+        // Gives staff their real inventories and locations back before the server stops.
+        if (staffModeManager != null) {
+            staffModeManager.shutdown();
         }
     }
 

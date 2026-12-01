@@ -67,7 +67,7 @@ public final class Cyber extends JavaPlugin implements Listener {
 
         getCommand("youtube").setExecutor(new YouTubeCommand());
         getCommand("discord").setExecutor(new DiscordCommand());
-        getCommand("staff").setExecutor(new StaffCommand());
+        getCommand("onlinestaff").setExecutor(new StaffCommand());
         getCommand("ping").setExecutor(new PingCommand());
         getCommand("nightvision").setExecutor(new NightVisionCommand());
 

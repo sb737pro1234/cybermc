@@ -1,6 +1,7 @@
 package me.sbpro.cyberstaff.commands.invsee;
 
 import me.sbpro.cyberstaff.Messages;
+import me.sbpro.cyberstaff.staffmode.StaffModeManager;
 import org.bukkit.Bukkit;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
@@ -14,7 +15,7 @@ import java.util.Locale;
 /**
  * /invsee <player>
  *
- * Opens an online player's live inventory (main inventory, armour and off hand).
+ * Opens a 6-row menu of an online player's armour, off hand, hotbar and inventory (see InvseeHolder).
  * cyber.staff.invsee        -> view only
  * cyber.staff.invsee.modify -> can also move/take items
  */
@@ -23,10 +24,10 @@ public final class InvseeCommand implements CommandExecutor, TabCompleter {
     public static final String PERMISSION = "cyber.staff.invsee";
     public static final String PERMISSION_MODIFY = "cyber.staff.invsee.modify";
 
-    private final InvseeListener listener;
+    private final StaffModeManager staffMode;
 
-    public InvseeCommand(InvseeListener listener) {
-        this.listener = listener;
+    public InvseeCommand(StaffModeManager staffMode) {
+        this.staffMode = staffMode;
     }
 
     @Override
@@ -39,6 +40,10 @@ public final class InvseeCommand implements CommandExecutor, TabCompleter {
 
         if (!viewer.hasPermission(PERMISSION)) {
             viewer.sendMessage(Messages.NO_PERMISSION);
+            return true;
+        }
+
+        if (!staffMode.require(viewer)) {
             return true;
         }
 
@@ -61,8 +66,7 @@ public final class InvseeCommand implements CommandExecutor, TabCompleter {
 
         boolean canEdit = viewer.hasPermission(PERMISSION_MODIFY);
 
-        viewer.openInventory(target.getInventory());
-        listener.track(viewer, canEdit);
+        viewer.openInventory(new InvseeHolder(target, canEdit).getInventory());
         viewer.sendMessage(Messages.invseeOpened(target.getName(), canEdit));
         return true;
     }

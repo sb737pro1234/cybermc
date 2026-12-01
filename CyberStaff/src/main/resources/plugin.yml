@@ -81,6 +81,8 @@ commands:
     description: View (or edit) an online player's inventory.
     usage: /invsee <player>
     permission: cyber.staff.invsee
+    aliases:
+      - inventorysee
 
   vanish:
     description: Opens the vanish menu.
@@ -88,6 +90,39 @@ commands:
     permission: cyber.staff.vanish
     aliases:
       - v
+
+  freeze:
+    description: Freezes or unfreezes a player (@a for everyone).
+    usage: /freeze <player|@a>
+    permission: cyber.staff.freeze
+
+  freezeall:
+    description: Freezes everyone online, including you. Run again to unfreeze everyone.
+    usage: /freezeall
+    permission: cyber.staff.freeze.all
+
+  inspect:
+    description: Opens a menu of staff actions for a player.
+    usage: /inspect <player>
+    permission: cyber.staff.inspect
+    aliases:
+      - lookup
+      - view
+
+  staffmode:
+    description: Toggles staff mode (needed to punish, invsee, view others' ender chests and freeze).
+    usage: /staffmode
+    permission: cyber.staff.staffmode
+    aliases:
+      - sfmode
+
+  # No permission: subcommands check their own, and /staff alone shows online staff to non-staff.
+  staff:
+    description: Every CyberStaff command in one place (/staff help).
+    usage: /staff [command] [args]
+    aliases:
+      - mod
+      - moderate
 
   staffguide:
     permission: cyber.staff
@@ -165,3 +200,21 @@ permissions:
     default: op
     children:
       cyber.staff.vanish: true
+
+  # /freeze <player>. Frozen players can't do anything except chat (staff can still use commands).
+  cyber.staff.freeze:
+    default: op
+
+  # /staffmode (/sfmode, /mod, /moderate).
+  cyber.staff.staffmode:
+    default: op
+
+  # /inspect (/lookup, /view). Each button still checks its own command's permission.
+  cyber.staff.inspect:
+    default: op
+
+  # /freezeall and /freeze @a.
+  cyber.staff.freeze.all:
+    default: op
+    children:
+      cyber.staff.freeze: true

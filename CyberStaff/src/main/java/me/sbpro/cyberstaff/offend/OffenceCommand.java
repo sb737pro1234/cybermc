@@ -58,6 +58,13 @@ public final class OffenceCommand
             return true;
         }
 
+        // Anything that changes offences needs staff mode (check/list don't).
+        String sub = args[0].toLowerCase(Locale.ROOT);
+        if ((sub.equals("new") || sub.equals("change") || sub.equals("remove") || sub.equals("reset"))
+                && !plugin.getStaffModeManager().require(sender)) {
+            return true;
+        }
+
         return switch (
                 args[0].toLowerCase(Locale.ROOT)
                 ) {

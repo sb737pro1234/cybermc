@@ -45,11 +45,9 @@ commands:
       - apply
       - bugs
 
-  staff:
+  onlinestaff:
     description: Displays online staff.
     usage: "/<command>"
-    aliases:
-      - onlinestaff
 
   gamemode:
     aliases:
