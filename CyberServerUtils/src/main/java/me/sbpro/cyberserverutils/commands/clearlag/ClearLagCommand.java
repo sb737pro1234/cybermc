@@ -6,11 +6,11 @@ import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabCompleter;
+import org.bukkit.entity.Player;
 
 import me.sbpro.cyberserverutils.CyberServerUtils;
 import me.sbpro.cyberserverutils.Messages;
 import me.sbpro.cyberserverutils.clearing.ClearManager;
-import me.sbpro.cyberserverutils.clearing.EntityCounts;
 
 public final class ClearLagCommand implements CommandExecutor, TabCompleter {
 
@@ -53,15 +53,14 @@ public final class ClearLagCommand implements CommandExecutor, TabCompleter {
             return true;
         }
 
-        // /clearlag now
+        // /clearlag now (jumps the countdown to 10 seconds; the result is sent when it clears)
         if (args[0].equalsIgnoreCase("now")) {
-            long start = System.currentTimeMillis();
-            EntityCounts cleared = clearManager.clear();
-            sender.sendMessage(Messages.clearedManually(cleared.total(), System.currentTimeMillis() - start));
-            if (cleared.total() > 0) {
-                sender.sendMessage(Messages.breakdown(cleared));
+            if (!clearManager.clearSoon(sender)) {
+                sender.sendMessage(Messages.clearAlreadySoon(clearManager.remaining()));
+            } else if (!(sender instanceof Player)) {
+                // Players see the countdown themselves
+                sender.sendMessage(Messages.clearStarted(ClearManager.CLEAR_NOW_SECONDS));
             }
-            clearManager.broadcastComplete(cleared.total());
             return true;
         }
 

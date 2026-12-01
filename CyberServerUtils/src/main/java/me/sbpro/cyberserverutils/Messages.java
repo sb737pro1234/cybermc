@@ -135,6 +135,20 @@ public final class Messages {
                 .append(white("."));
     }
 
+    public static Component clearStarted(int seconds) {
+        return CLEAR_PREFIX
+                .append(white("Entity clear started. Entities will be cleared in "))
+                .append(value(seconds))
+                .append(white(" seconds."));
+    }
+
+    public static Component clearAlreadySoon(int seconds) {
+        return CLEAR_PREFIX
+                .append(Component.text("An entity clear is already happening in ", NamedTextColor.RED))
+                .append(value(seconds))
+                .append(Component.text(seconds == 1 ? " second." : " seconds.", NamedTextColor.RED));
+    }
+
     public static Component clearedManually(int count, long millis) {
         return CLEAR_PREFIX
                 .append(white("Cleared "))

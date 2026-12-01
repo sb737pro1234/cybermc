@@ -17,8 +17,9 @@ Based on the Entity Clearing and Chunk Finder modules of ClearLaggEnhanced, rebu
 
 ## Commands
 
-- `/clearlag` (alias `/lagg`): time until the next entity clear
-- `/clearlag now`: clears entities straight away (doesn't reset the timer) and shows the top entity types cleared
+- `/clearlag` (alias `/lagclear`): time until the next entity clear
+- `/clearlag now`: jumps the countdown straight to 10 seconds (normal warnings, drop lock and freeze), then
+  clears, resets the timer and shows you the top entity types cleared
 - `/lostitems [player]`: items removed by clears, newest first, optionally only one player's drops. Each item shows
   who dropped it (and if it was a death drop), where and when. Left click takes it, right click gives it straight
   back to whoever dropped it (if they're online and have room)
@@ -26,7 +27,8 @@ Based on the Entity Clearing and Chunk Finder modules of ClearLaggEnhanced, rebu
 - `/lag` (alias `/performance`): TPS, MSPT, memory, loaded chunks/entities/players per world (hover a world for
   its top entity types) and the time until the next clear
 - `/reboot [cancel]`: 60 second reboot countdown (live action bar, chat + bell at 60/30/15/10/5/3/2/1), then
-  `Bukkit.restart()` (needs `restart-script` in spigot.yml). Moved from CyberSurvival
+  `Bukkit.restart()` (needs `restart-script` in spigot.yml). Everyone is frozen for the last 5 seconds, like before
+  an entity clear. Moved from CyberSurvival
 - `/maintenance <on|off|add|remove|list> [player]`: Cyber's own whitelist. While on, only staff
   (`cyber.maintenance.bypass`) or players in `maintenance.yml` can join; turning it on kicks everyone else. The
   state is saved in `maintenance.yml`, so it stays on across restarts. Players who never joined can be added (the
@@ -42,7 +44,7 @@ Based on the Entity Clearing and Chunk Finder modules of ClearLaggEnhanced, rebu
 Permissions: `cyber.clearlag` (default: everyone), `cyber.clearlag.admin` (`now`/`status`, default: op),
 `cyber.laggychunks` (default: op), `cyber.laggychunks.alerts` (receive lag alerts, default: op),
 `cyber.lostitems` (default: op), `cyber.lag` (default: op), `cyber.restart` (`/reboot`, default: op),
-`cyber.clearlag.bypass` (skip the drop lock and freeze, default: nobody), `cyber.maintenance` and
+`cyber.clearlag.bypass` (skip the drop lock, default: nobody; the freeze has no bypass), `cyber.maintenance` and
 `cyber.maintenance.bypass` (default: op), `cyber.admin` (`/serverutils reload`).
 
 Clicking a chunk in `/laggychunks` or a lag alert runs the server's normal `/tp` (yours, e.g. Essentials), so it

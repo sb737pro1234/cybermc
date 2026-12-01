@@ -6,6 +6,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.World;
+import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Boat;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Item;
@@ -23,7 +24,11 @@ import me.sbpro.cyberserverutils.Messages;
 /** Runs the clear countdown, warns players and removes unprotected entities. */
 public final class ClearManager {
 
+    // Only skips the drop lock; the freeze applies to everyone
     public static final String BYPASS_PERMISSION = "cyber.clearlag.bypass";
+
+    // /clearlag now jumps the countdown to this
+    public static final int CLEAR_NOW_SECONDS = 10;
 
     private final CyberServerUtils plugin;
     private final NamespacedKey bredKey;
@@ -35,6 +40,8 @@ public final class ClearManager {
     private ClearSettings settings;
     private BukkitTask task;
     private int remaining;
+    // Who ran /clearlag now (gets the result when the countdown ends)
+    private CommandSender manualRequester;
 
     public ClearManager(CyberServerUtils plugin) {
         this.plugin = plugin;
@@ -55,6 +62,7 @@ public final class ClearManager {
     }
 
     public void stop() {
+        manualRequester = null;
         if (task != null) {
             task.cancel();
             task = null;
@@ -65,14 +73,48 @@ public final class ClearManager {
         remaining = Math.max(0, remaining - 1);
 
         if (remaining > 0) {
-            warn(remaining);
+            warn(remaining, false);
             return;
         }
 
-        broadcastComplete(clear().total());
+        long start = System.currentTimeMillis();
+        EntityCounts cleared = clear();
+        broadcastComplete(cleared.total());
+        tellRequester(cleared, System.currentTimeMillis() - start);
         remaining = settings.interval();
         if (settings.freeze() > 0) {
             Bukkit.getOnlinePlayers().forEach(Player::clearTitle);
+        }
+    }
+
+    /**
+     * /clearlag now: jumps the countdown straight to 10 seconds, then it carries on like a normal clear
+     * (same warnings, drop lock and freeze). False if the clear is already 10 seconds or less away.
+     */
+    public boolean clearSoon(CommandSender requester) {
+        if (!running() || remaining <= CLEAR_NOW_SECONDS) {
+            return false;
+        }
+        remaining = CLEAR_NOW_SECONDS;
+        manualRequester = requester;
+        // Restart the timer so the next second is a full second away
+        task.cancel();
+        // Chat too, since the normal 15s chat warning was skipped
+        warn(remaining, true);
+        task = Bukkit.getScheduler().runTaskTimer(plugin, this::tick, 20L, 20L);
+        return true;
+    }
+
+    /** Sends the cleared count + breakdown to whoever ran /clearlag now. */
+    private void tellRequester(EntityCounts cleared, long millis) {
+        CommandSender requester = manualRequester;
+        manualRequester = null;
+        if (requester == null || requester instanceof Player player && !player.isOnline()) {
+            return;
+        }
+        requester.sendMessage(Messages.clearedManually(cleared.total(), millis));
+        if (cleared.total() > 0) {
+            requester.sendMessage(Messages.breakdown(cleared));
         }
     }
 
@@ -90,8 +132,8 @@ public final class ClearManager {
      * Chat at 60s and 15s, action bar at 60s and 30s, then every second from 15s down
      * (resent each second, so it stays up). Players can turn either off in /settings.
      */
-    private void warn(int seconds) {
-        boolean chat = ClearSettings.CHAT_WARNINGS.contains(seconds);
+    private void warn(int seconds, boolean forceChat) {
+        boolean chat = forceChat || ClearSettings.CHAT_WARNINGS.contains(seconds);
         boolean listedBar = ClearSettings.ACTION_BAR_WARNINGS.contains(seconds);
         boolean bar = listedBar || seconds <= ClearSettings.COUNTDOWN_FROM;
         boolean freezeTitle = seconds <= settings.freeze();
@@ -102,7 +144,7 @@ public final class ClearManager {
         boolean sound = settings.sound() && (chat || listedBar);
         Component message = Messages.clearWarning(seconds);
         for (Player player : Bukkit.getOnlinePlayers()) {
-            if (freezeTitle && !player.hasPermission(BYPASS_PERMISSION)) {
+            if (freezeTitle) {
                 player.showTitle(Messages.freezeTitle(seconds));
             }
             boolean sentChat = chat && chatEnabled(player);

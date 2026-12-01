@@ -12,10 +12,10 @@ commands:
       - csu
     permission: cyber.admin
   clearlag:
-    description: Shows the time until the next entity clear, clears now, or shows the clear status.
+    description: Shows the time until the next entity clear, starts a 10 second clear countdown, or shows the clear status.
     usage: /clearlag [now|status]
     aliases:
-      - lagg
+      - lagclear
     permission: cyber.clearlag
   laggychunks:
     description: Opens a menu of the laggiest chunks in every player's view distance (click to teleport).
@@ -49,7 +49,7 @@ permissions:
     description: Allows /clearlag now and /clearlag status.
     default: op
   cyber.clearlag.bypass:
-    description: Not affected by the drop lock and freeze before an entity clear.
+    description: Can still drop items right before an entity clear (the freeze applies to everyone).
     default: false
   cyber.laggychunks:
     description: Allows /laggychunks.
@@ -66,9 +66,6 @@ permissions:
   cyber.restart:
     description: Allows /reboot and /reboot cancel.
     default: op
-  cyber.reboot.bypass:
-    description: Not frozen in the last 5 seconds of a /reboot.
-    default: false
   cyber.laggychunks.alerts:
     description: Receives automatic laggy chunk alerts.
     default: op

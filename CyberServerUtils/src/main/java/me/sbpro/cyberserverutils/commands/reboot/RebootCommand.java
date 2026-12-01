@@ -27,7 +27,6 @@ public final class RebootCommand implements CommandExecutor, TabCompleter {
     private static final List<Integer> ANNOUNCE_AT = List.of(60, 30, 15, 10, 5, 3, 2, 1);
     // Last seconds where players are frozen, like before an entity clear
     private static final int FREEZE_SECONDS = 5;
-    public static final String BYPASS_PERMISSION = "cyber.reboot.bypass";
 
     private final CyberServerUtils plugin;
     // Present on the player = reboot chat messages (and bell) off. CyberSurvival's /settings uses the same key;
@@ -97,7 +96,7 @@ public final class RebootCommand implements CommandExecutor, TabCompleter {
         }
         for (Player player : Bukkit.getOnlinePlayers()) {
             player.sendActionBar(Messages.rebootWarning(remaining));
-            if (frozen && !player.hasPermission(BYPASS_PERMISSION)) {
+            if (frozen) {
                 player.showTitle(Messages.rebootFreezeTitle(remaining));
             }
             if (announce && chatEnabled(player)) {
@@ -125,9 +124,9 @@ public final class RebootCommand implements CommandExecutor, TabCompleter {
         }
     }
 
-    /** True for players without the bypass in the last seconds before the reboot. */
+    /** True for everyone in the last seconds before the reboot (no bypass). */
     public boolean frozen(Player player) {
-        return frozen && !player.hasPermission(BYPASS_PERMISSION);
+        return frozen;
     }
 
     @Override
