@@ -18,6 +18,7 @@ import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryType;
+import org.bukkit.metadata.FixedMetadataValue;
 import org.bukkit.plugin.Plugin;
 
 import java.util.ArrayList;
@@ -36,6 +37,9 @@ public class SettingsMenu {
     // Players who opened an inventory (ender chest, crafting table) from /settings
     // and should be sent back to the main menu when they close it.
     private static final Set<UUID> RETURN_TO_SETTINGS = ConcurrentHashMap.newKeySet();
+
+    // Same key as CyberChat's ChatColorMenu.FROM_SETTINGS_METADATA (copied: CyberChat is optional)
+    private static final String CHAT_COLOR_FROM_SETTINGS = "cyber_chatcolor_from_settings";
 
     /*
      * ============================================================
@@ -499,15 +503,33 @@ public class SettingsMenu {
                 )
         );
 
+        List<ActionButton> buttons = new ArrayList<>(List.of(
+                nightVisionButton,
+                scoreboardButton,
+                glowButton,
+                bossBarButton,
+                joinTitleButton
+        ));
+
+        // Chat colour lives in CyberChat; only shown when it's running
+        Plugin chatPlugin = Bukkit.getPluginManager().getPlugin("CyberChat");
+        if (chatPlugin != null && chatPlugin.isEnabled()) {
+            buttons.add(ActionButton.create(
+                    SettingsMessages.SETTINGS_CHAT_COLOR,
+                    SettingsMessages.SETTINGS_CHAT_COLOR_DESCRIPTION,
+                    BUTTON_WIDTH,
+                    openDialogAction(clickedPlayer -> {
+                        // CyberChat sees this and gives its menu a Back button to /settings
+                        clickedPlayer.setMetadata(CHAT_COLOR_FROM_SETTINGS, new FixedMetadataValue(plugin, true));
+                        clickedPlayer.performCommand("chatcolor");
+                        clickedPlayer.removeMetadata(CHAT_COLOR_FROM_SETTINGS, plugin);
+                    })
+            ));
+        }
+
         return createDialog(
                 base,
-                List.of(
-                        nightVisionButton,
-                        scoreboardButton,
-                        glowButton,
-                        bossBarButton,
-                        joinTitleButton
-                ),
+                buttons,
                 createBackButton(plugin, player)
         );
     }

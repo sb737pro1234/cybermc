@@ -5,6 +5,7 @@ import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
+import org.bukkit.plugin.Plugin;
 
 public class ChatColorCommand implements CommandExecutor {
 
@@ -52,7 +53,14 @@ public class ChatColorCommand implements CommandExecutor {
             return true;
         }
 
-        // /chatcolor
+        // /chatcolor (CyberSurvival's /settings marks the player first, so the menu gets a Back button)
+        Plugin survival = player.getServer().getPluginManager().getPlugin("CyberSurvival");
+        boolean fromSettings = survival != null && player.hasMetadata(ChatColorMenu.FROM_SETTINGS_METADATA);
+        if (fromSettings) {
+            player.removeMetadata(ChatColorMenu.FROM_SETTINGS_METADATA, survival);
+        }
+        ChatColorMenu.setFromSettings(player, fromSettings);
+
         ChatColorMenu.open(
                 player,
                 manager

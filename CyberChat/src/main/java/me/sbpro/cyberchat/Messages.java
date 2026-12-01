@@ -12,7 +12,6 @@ public final class Messages {
     /** Colour of the tick shown next to the selected option. */
     private static final TextColor SELECTED_TICK = TextColor.color(0x55FF55);
     private static final TextColor LOCKED = TextColor.color(0x777777);
-    private static final TextColor BOLD_OPTION = TextColor.color(0x55FF55);
 
     public static final Component PREFIX = Component.text()
             .append(Component.text("CHATCOLOR", CUSTOM, TextDecoration.BOLD))
@@ -59,6 +58,11 @@ public final class Messages {
 
     public static final Component CUSTOM_BACK = Component.text("Back", NamedTextColor.RED);
 
+    // Only shown when the menu was opened from /settings
+    public static final Component SETTINGS_BACK = Component.text("Back", NamedTextColor.WHITE);
+
+    public static final Component SETTINGS_BACK_HINT = Component.text("Return to Settings", NamedTextColor.WHITE);
+
     private Messages() {
     }
 
@@ -68,9 +72,9 @@ public final class Messages {
             return Component.text("Custom", LOCKED);
         }
         if (current == null) {
-            return Component.text("Custom", CUSTOM);
+            return Component.text("Custom", NamedTextColor.WHITE);
         }
-        return Component.text("Custom ", CUSTOM)
+        return Component.text("Custom ", NamedTextColor.WHITE)
                 .append(Component.text(current.asHexString().toUpperCase(), current))
                 .append(Component.text(" ✓", SELECTED_TICK));
     }
@@ -106,7 +110,7 @@ public final class Messages {
         if (!unlocked) {
             return Component.text("Bold", LOCKED);
         }
-        Component name = Component.text("Bold", BOLD_OPTION);
+        Component name = Component.text("Bold", NamedTextColor.WHITE);
         return enabled ? name.append(Component.text(" ✓", SELECTED_TICK)) : name;
     }
 }

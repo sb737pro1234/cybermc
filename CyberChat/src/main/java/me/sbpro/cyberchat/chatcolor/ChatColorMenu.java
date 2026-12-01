@@ -15,6 +15,9 @@ import org.bukkit.entity.Player;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class ChatColorMenu {
 
@@ -22,6 +25,24 @@ public class ChatColorMenu {
             "cyber.chatcolor.custom";
 
     private static final String HEX_INPUT = "hex";
+
+    /** Set on the player by CyberSurvival's /settings right before it runs /chatcolor. */
+    public static final String FROM_SETTINGS_METADATA = "cyber_chatcolor_from_settings";
+
+    // Players whose menu was opened from /settings (gets a Back button)
+    private static final Set<UUID> FROM_SETTINGS = ConcurrentHashMap.newKeySet();
+
+    static void setFromSettings(Player player, boolean fromSettings) {
+        if (fromSettings) {
+            FROM_SETTINGS.add(player.getUniqueId());
+        } else {
+            FROM_SETTINGS.remove(player.getUniqueId());
+        }
+    }
+
+    static void forget(UUID uuid) {
+        FROM_SETTINGS.remove(uuid);
+    }
 
     public static void open(
             Player player,
@@ -37,7 +58,9 @@ public class ChatColorMenu {
             ChatColorManager manager
     ) {
 
+        // Bold + Custom go on the top row, the colours below them
         List<ActionButton> buttons = new ArrayList<>();
+        List<ActionButton> colorButtons = new ArrayList<>();
 
         PlayerChatColor current =
                 manager.getColor(
@@ -187,7 +210,7 @@ public class ChatColorMenu {
                             )
                     );
 
-            buttons.add(button);
+            colorButtons.add(button);
         }
 
         /*
@@ -196,7 +219,7 @@ public class ChatColorMenu {
          * =========================
          */
 
-        buttons.add(
+        ActionButton customButton =
                 ActionButton.create(
 
                         Messages.customButton(canUseCustom, custom),
@@ -252,8 +275,7 @@ public class ChatColorMenu {
                                         )
                                         .build()
                         )
-                )
-        );
+                );
 
         /*
          * =========================
@@ -365,6 +387,34 @@ public class ChatColorMenu {
                 );
 
         buttons.add(boldButton);
+        buttons.add(customButton);
+        buttons.addAll(colorButtons);
+
+        /*
+         * =========================
+         * BACK TO /settings
+         * =========================
+         */
+
+        ActionButton backButton =
+                FROM_SETTINGS.contains(player.getUniqueId())
+                        ? ActionButton.create(
+                                Messages.SETTINGS_BACK,
+                                Messages.SETTINGS_BACK_HINT,
+                                250,
+                                DialogAction.customClick(
+                                        (response, audience) -> {
+                                            if (audience instanceof Player clickedPlayer) {
+                                                FROM_SETTINGS.remove(clickedPlayer.getUniqueId());
+                                                clickedPlayer.performCommand("settings");
+                                            }
+                                        },
+                                        ClickCallback.Options.builder()
+                                                .uses(ClickCallback.UNLIMITED_USES)
+                                                .build()
+                                )
+                        )
+                        : null;
 
         /*
          * =========================
@@ -382,7 +432,7 @@ public class ChatColorMenu {
                 .type(
                         DialogType.multiAction(
                                 buttons,
-                                null,
+                                backButton,
                                 2
                         )
                 )

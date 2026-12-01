@@ -7,6 +7,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
+import org.bukkit.event.player.PlayerQuitEvent;
 
 public class ChatColorListener implements Listener {
 
@@ -66,5 +67,10 @@ public class ChatColorListener implements Listener {
                                 bold
                         )
         );
+    }
+
+    @EventHandler
+    public void onQuit(PlayerQuitEvent event) {
+        ChatColorMenu.forget(event.getPlayer().getUniqueId());
     }
 }

@@ -17,6 +17,7 @@ softdepend:
   - CyberEconomy
   - CyberProfiles
   - CyberServerUtils
+  - CyberChat
 
 commands:
 

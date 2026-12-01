@@ -16,7 +16,9 @@ final class SettingsMessages {
     public static final Component SETTINGS_CLOSE_THE_SETTINGS_MENU = Component.text("Close the settings menu", NamedTextColor.WHITE);
     public static final Component SETTINGS_CRAFTING_TABLE = Component.text("Crafting Table", NamedTextColor.WHITE);
     public static final Component SETTINGS_ENDER_CHEST = Component.text("Ender Chest", NamedTextColor.WHITE);
-    public static final Component SETTINGS_GLOW = Component.text("Glow: ", NamedTextColor.WHITE);
+    public static final Component SETTINGS_CHAT_COLOR = Component.text("Chat Color", NamedTextColor.WHITE);
+    public static final Component SETTINGS_CHAT_COLOR_DESCRIPTION = Component.text("Change your chat color", NamedTextColor.WHITE);
+    public static final Component SETTINGS_GLOW =Component.text("Glow: ", NamedTextColor.WHITE);
     public static final Component SETTINGS_MISC = Component.text("Misc", TextColor.color(0x55FF55));
     public static final Component SETTINGS_MISCELLANEOUS_OPTIONS = Component.text("Miscellaneous options", NamedTextColor.WHITE);
     public static final Component SETTINGS_NIGHT_VISION = Component.text("Night Vision: ", NamedTextColor.WHITE);
