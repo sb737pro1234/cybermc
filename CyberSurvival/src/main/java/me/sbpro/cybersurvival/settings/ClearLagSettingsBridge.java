@@ -7,13 +7,14 @@ import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
 
 /**
- * Entity clear notification toggles. CyberServerUtils reads them from the player's data
+ * Entity clear and reboot notification toggles. CyberServerUtils reads them from the player's data
  * (key present = turned off), so this needs no dependency on it; the buttons only show while it's running.
  */
 final class ClearLagSettingsBridge {
 
     static final NamespacedKey CHAT_OFF = NamespacedKey.fromString("cyberserverutils:clear_chat_off");
     static final NamespacedKey ACTION_BAR_OFF = NamespacedKey.fromString("cyberserverutils:clear_actionbar_off");
+    static final NamespacedKey REBOOT_CHAT_OFF = NamespacedKey.fromString("cyberserverutils:reboot_chat_off");
 
     private ClearLagSettingsBridge() {
     }

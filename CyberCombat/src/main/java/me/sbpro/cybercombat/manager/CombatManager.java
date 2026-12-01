@@ -23,12 +23,18 @@ public class CombatManager {
     private final Set<UUID> combatLoggedOut = new HashSet<>();
 
     private BukkitTask timerTask;
+    // Set once the server starts restarting/stopping; nobody can be tagged after that.
+    private boolean restarting;
 
     public CombatManager(JavaPlugin plugin) {
         this.plugin = plugin;
     }
 
     public void tag(Player player, Player opponent) {
+
+        if (restarting) {
+            return;
+        }
 
         boolean wasInCombat = isInCombat(player);
 
@@ -59,6 +65,24 @@ public class CombatManager {
         if (wasInCombat) {
             sendLeftCombatMessage(player);
         }
+    }
+
+    /**
+     * Takes everyone out of combat without a message (used when the server restarts/stops).
+     */
+    public void clearAll() {
+        restarting = true;
+        for (UUID uuid : combatTimers.keySet()) {
+            Player player = Bukkit.getPlayer(uuid);
+            if (player != null) {
+                player.sendActionBar(Component.empty());
+            }
+        }
+        combatTimers.clear();
+    }
+
+    public boolean isRestarting() {
+        return restarting;
     }
 
     /**

@@ -33,6 +33,7 @@ import me.sbpro.cyberserverutils.Messages;
  * No dropping items in the last drop-lock seconds before a clear, and a full freeze in the last freeze seconds:
  * no moving (looking around is fine), building, interacting, attacking, inventory use or picking up,
  * and frozen players can't be damaged. Commands still work. Bypass: cyber.clearlag.bypass
+ * The same freeze is used in the last 5 seconds of /reboot (bypass: cyber.reboot.bypass).
  */
 public final class ClearLockListener implements Listener {
 
@@ -45,15 +46,20 @@ public final class ClearLockListener implements Listener {
         this.plugin = plugin;
     }
 
-    private boolean frozen(Player player) {
+    private boolean clearFrozen(Player player) {
         return plugin.clearManager().frozen() && !player.hasPermission(ClearManager.BYPASS_PERMISSION);
+    }
+
+    /** Frozen before an entity clear, or in the last seconds of /reboot. */
+    private boolean frozen(Player player) {
+        return clearFrozen(player) || plugin.reboot().frozen(player);
     }
 
     /** Cancels the event if the player is frozen, telling them why (at most every 2s). */
     private void blockIfFrozen(Player player, Cancellable event) {
         if (frozen(player)) {
             event.setCancelled(true);
-            notify(player, Messages.FROZEN);
+            notify(player, plugin.reboot().frozen(player) ? Messages.REBOOT_FROZEN : Messages.FROZEN);
         }
     }
 

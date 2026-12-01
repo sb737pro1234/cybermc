@@ -30,6 +30,7 @@ public final class CyberServerUtils extends JavaPlugin {
     private LostItemStore lostItems;
     private LagAlertTask lagAlerts;
     private MaintenanceManager maintenance;
+    private RebootCommand rebootCommand;
 
     @Override
     public void onEnable() {
@@ -68,7 +69,7 @@ public final class CyberServerUtils extends JavaPlugin {
 
         getCommand("lag").setExecutor(new LagCommand(this));
 
-        RebootCommand rebootCommand = new RebootCommand(this);
+        rebootCommand = new RebootCommand(this);
         getCommand("reboot").setExecutor(rebootCommand);
         getCommand("reboot").setTabCompleter(rebootCommand);
 
@@ -129,5 +130,9 @@ public final class CyberServerUtils extends JavaPlugin {
 
     public MaintenanceManager maintenance() {
         return maintenance;
+    }
+
+    public RebootCommand reboot() {
+        return rebootCommand;
     }
 }

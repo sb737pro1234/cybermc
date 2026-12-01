@@ -43,6 +43,9 @@ final class SettingsMessages {
     public static final Component SETTINGS_CLEAR_ACTION_BAR = Component.text("Entity Clear Action Bar: ", NamedTextColor.WHITE);
     public static final Component SETTINGS_CLEAR_ACTION_BAR_DESCRIPTION =
             Component.text("Action bar countdown before entities are cleared", NamedTextColor.WHITE);
+    public static final Component SETTINGS_REBOOT_MESSAGES = Component.text("Reboot Messages: ", NamedTextColor.WHITE);
+    public static final Component SETTINGS_REBOOT_MESSAGES_DESCRIPTION =
+            Component.text("Chat warnings before the server reboots", NamedTextColor.WHITE);
     public static final Component SETTINGS_TOGGLE_YOUR_NIGHT_VISION = Component.text("Toggle your night vision", NamedTextColor.WHITE);
     public static final Component SETTINGS_TOGGLE_YOUR_PLAYER_GLOW = Component.text("Toggle your player glow", NamedTextColor.WHITE);
     public static final Component SETTINGS_TOGGLE_YOUR_SCOREBOARD = Component.text("Toggle your scoreboard", NamedTextColor.WHITE);

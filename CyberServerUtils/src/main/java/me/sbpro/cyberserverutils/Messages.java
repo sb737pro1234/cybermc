@@ -295,6 +295,19 @@ public final class Messages {
                 .build();
     }
 
+    public static final Component REBOOT_FROZEN = PREFIX.append(Component.text(
+            "You can't do that while the server is rebooting.", NamedTextColor.RED));
+
+    /** Shown (and resent) every second of the last seconds before a reboot. */
+    public static Title rebootFreezeTitle(int seconds) {
+        return Title.title(
+                Component.text("Server Rebooting", NamedTextColor.DARK_RED, TextDecoration.BOLD),
+                white("Do not move - ").append(Component.text(String.valueOf(seconds), NamedTextColor.RED))
+                        .append(white(seconds == 1 ? " second" : " seconds")),
+                Title.Times.times(Duration.ZERO, Duration.ofMillis(1500), Duration.ofMillis(250))
+        );
+    }
+
     public static final Component REBOOT_ALREADY_RUNNING = PREFIX.append(Component.text("A reboot is already in progress.", NamedTextColor.RED));
     public static final Component REBOOT_NOT_RUNNING = PREFIX.append(Component.text("There is no reboot to cancel.", NamedTextColor.RED));
     public static final Component REBOOT_CANCELLED = PREFIX.append(white("The server reboot has been cancelled."));

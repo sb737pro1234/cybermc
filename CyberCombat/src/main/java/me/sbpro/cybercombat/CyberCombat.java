@@ -5,6 +5,7 @@ import me.sbpro.cybercombat.listeners.CombatDeathListener;
 import me.sbpro.cybercombat.listeners.CombatJoinListener;
 import me.sbpro.cybercombat.listeners.CombatListener;
 import me.sbpro.cybercombat.listeners.CombatQuitListener;
+import me.sbpro.cybercombat.listeners.CombatRestartListener;
 import me.sbpro.cybercombat.manager.CombatManager;
 import org.bukkit.plugin.java.JavaPlugin;
 
@@ -41,6 +42,11 @@ public final class CyberCombat extends JavaPlugin {
                 this
         );
 
+        getServer().getPluginManager().registerEvents(
+                new CombatRestartListener(combatManager),
+                this
+        );
+
         combatManager.startTimer();
 
         getLogger().info("CyberCombat has been enabled!");
@@ -50,6 +56,8 @@ public final class CyberCombat extends JavaPlugin {
     public void onDisable() {
         if (combatManager != null) {
             combatManager.stopTimer();
+            // Server stopping/restarting: nobody should be killed for combat logging
+            combatManager.clearAll();
         }
 
         getLogger().info("CyberCombat has been disabled!");

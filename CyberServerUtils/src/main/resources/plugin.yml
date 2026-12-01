@@ -66,6 +66,9 @@ permissions:
   cyber.restart:
     description: Allows /reboot and /reboot cancel.
     default: op
+  cyber.reboot.bypass:
+    description: Not frozen in the last 5 seconds of a /reboot.
+    default: false
   cyber.laggychunks.alerts:
     description: Receives automatic laggy chunk alerts.
     default: op

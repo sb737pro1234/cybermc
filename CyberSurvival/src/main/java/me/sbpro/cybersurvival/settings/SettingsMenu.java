@@ -280,12 +280,14 @@ public class SettingsMenu {
             ));
         }
 
-        // Entity clear notifications live in CyberServerUtils; only shown when it's running
+        // Entity clear + reboot notifications live in CyberServerUtils; only shown when it's running
         if (ClearLagSettingsBridge.isAvailable()) {
             buttons.add(clearLagToggle(plugin, player, ClearLagSettingsBridge.CHAT_OFF,
                     SettingsMessages.SETTINGS_CLEAR_MESSAGES, SettingsMessages.SETTINGS_CLEAR_MESSAGES_DESCRIPTION));
             buttons.add(clearLagToggle(plugin, player, ClearLagSettingsBridge.ACTION_BAR_OFF,
                     SettingsMessages.SETTINGS_CLEAR_ACTION_BAR, SettingsMessages.SETTINGS_CLEAR_ACTION_BAR_DESCRIPTION));
+            buttons.add(clearLagToggle(plugin, player, ClearLagSettingsBridge.REBOOT_CHAT_OFF,
+                    SettingsMessages.SETTINGS_REBOOT_MESSAGES, SettingsMessages.SETTINGS_REBOOT_MESSAGES_DESCRIPTION));
         }
 
         return createDialog(

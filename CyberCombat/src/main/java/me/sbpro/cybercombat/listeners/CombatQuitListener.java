@@ -29,6 +29,14 @@ public class CombatQuitListener implements Listener {
         }
 
         /*
+         * Leaving because the server is stopping/restarting isn't combat logging.
+         */
+        if (Bukkit.isStopping() || combatManager.isRestarting()) {
+            combatManager.remove(player);
+            return;
+        }
+
+        /*
          * Players with the override permission can leave safely.
          * Their combat timer is reset.
          */
