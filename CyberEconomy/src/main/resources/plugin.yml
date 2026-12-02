@@ -44,6 +44,10 @@ commands:
     aliases:
       - withdrawmoney
     permission: cyber.withdraw
+  banknote:
+    description: Gives a money note without taking money (for crate rewards etc.).
+    usage: /banknote give <amount> [player]
+    permission: cyber.banknote.give
   pay:
     description: Pay money to another player.
     usage: /pay <player> <amount>
@@ -97,6 +101,9 @@ permissions:
   cyber.withdraw:
     description: Allows withdrawing money into money notes.
     default: true
+  cyber.banknote.give:
+    description: Allows /banknote give (money notes out of nothing).
+    default: op
   cyber.pay:
     description: Allows paying money to other players.
     default: true

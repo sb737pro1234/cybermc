@@ -11,10 +11,10 @@
 - Add a use for mastery in CyberMastery
  
 ### Other:
-- Add Items to Shop: Ice, Dirt + Sand Variants
+- Update to 26.3
+- Add server menu to cyberserverutils
 - Test Bedrock Support
 - Staff Permissions
-- Staff Guide (/laggychunks + /lostitems etc)
 
 ### Future Ideas:
 - CyberTech (+ CyberUtils Mod)

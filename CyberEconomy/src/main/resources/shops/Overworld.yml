@@ -7,45 +7,192 @@ pages:
     items:
       grass_block:
         material: GRASS_BLOCK
-        buy: 250
-        sell: 200
+        buy: 200
+        sell: 50
+        slot: 1
 
       dirt:
         material: DIRT
-        buy: 250
-        sell: 200
-
-      sand:
-        material: SAND
-        buy: 250
-        sell: 200
+        buy: 200
+        sell: 50
+        slot: 2
 
       stone:
         material: STONE
-        buy: 250
-        sell: 200
+        buy: 200
+        sell: 50
+        slot: 3
 
       cobblestone:
         material: COBBLESTONE
-        buy: 250
-        sell: 200
+        buy: 200
+        sell: 50
+        slot: 4
 
       deepslate:
         material: DEEPSLATE
-        buy: 250
-        sell: 200
+        buy: 200
+        sell: 50
+        slot: 5
 
       cobbled_deepslate:
         material: COBBLED_DEEPSLATE
-        buy: 250
-        sell: 200
+        buy: 200
+        sell: 50
+        slot: 6
 
-      oak_log:
-        material: OAK_LOG
-        name: 'Logs'
-        section: Logs
+      gravel:
+        material: GRAVEL
+        buy: 200
+        sell: 50
+        slot: 7
 
-      oak_planks:
-        material: OAK_PLANKS
-        name: 'Planks'
-        section: Planks
+      sand:
+        material: SAND
+        buy: 200
+        sell: 50
+        slot: 8
+
+      sandstone:
+        material: SANDSTONE
+        buy: 200
+        sell: 50
+        slot: 9
+
+      podzol:
+        material: PODZOL
+        buy: 200
+        sell: 50
+        slot: 10
+
+      mycelium:
+        material: MYCELIUM
+        buy: 200
+        sell: 50
+        slot: 11
+
+      coarse_dirt:
+        material: COARSE_DIRT
+        buy: 200
+        sell: 50
+        slot: 12
+
+      rooted_dirt:
+        material: ROOTED_DIRT
+        buy: 200
+        sell: 50
+        slot: 13
+
+      clay:
+        material: CLAY
+        buy: 200
+        sell: 50
+        slot: 14
+
+      mud:
+        material: MUD
+        buy: 200
+        sell: 50
+        slot: 15
+
+      moss_block:
+        material: MOSS_BLOCK
+        buy: 200
+        sell: 50
+        slot: 16
+
+      red_sand:
+        material: RED_SAND
+        buy: 200
+        sell: 50
+        slot: 17
+
+      red_sandstone:
+        material: RED_SANDSTONE
+        buy: 200
+        sell: 50
+        slot: 18
+
+      tuff:
+        material: TUFF
+        buy: 200
+        sell: 50
+        slot: 19
+
+      diorite:
+        material: DIORITE
+        buy: 200
+        sell: 50
+        slot: 20
+
+      andesite:
+        material: ANDESITE
+        buy: 200
+        sell: 50
+        slot: 21
+
+      granite:
+        material: GRANITE
+        buy: 200
+        sell: 50
+        slot: 22
+
+      calcite:
+        material: CALCITE
+        buy: 200
+        sell: 50
+        slot: 23
+
+      snow_block:
+        material: SNOW_BLOCK
+        buy: 200
+        sell: 50
+        slot: 24
+
+      ice:
+        material: ICE
+        buy: 200
+        sell: 50
+        slot: 25
+
+      packed_ice:
+        material: PACKED_ICE
+        buy: 200
+        sell: 50
+        slot: 26
+
+      blue_ice:
+        material: BLUE_ICE
+        buy: 200
+        sell: 50
+        slot: 27
+
+      mossy_cobblestone:
+        material: MOSSY_COBBLESTONE
+        buy: 200
+        sell: 50
+        slot: 28
+
+      red_mushroom_block:
+        material: RED_MUSHROOM_BLOCK
+        buy: 200
+        sell: 50
+        slot: 29
+
+      brown_mushroom_block:
+        material: BROWN_MUSHROOM_BLOCK
+        buy: 200
+        sell: 50
+        slot: 30
+
+      mushroom_stem:
+        material: MUSHROOM_STEM
+        buy: 200
+        sell: 50
+        slot: 31
+
+      packed_mud:
+        material: PACKED_MUD
+        buy: 200
+        sell: 50
+        slot: 32

@@ -725,13 +725,38 @@ public final class Messages {
         return Component.text("Money Note", CUSTOM, TextDecoration.BOLD);
     }
 
+    /** withdrawnBy is null for notes made with /banknote give (no "Withdrawn by" line). */
     public static List<Component> moneyNoteLore(double amount, String withdrawnBy) {
+        if (withdrawnBy == null) {
+            return List.of(
+                    loreValue("Amount", money(amount)),
+                    Component.empty(),
+                    loreAction("Right-click to redeem.")
+            );
+        }
         return List.of(
                 loreValue("Amount", money(amount)),
                 loreValue("Withdrawn by", Component.text(withdrawnBy, CUSTOM)),
                 Component.empty(),
                 loreAction("Right-click to redeem.")
         );
+    }
+
+    // /banknote give
+    public static final Component BANKNOTE_USAGE = WITHDRAW_PREFIX
+            .append(Component.text("Usage: ", NamedTextColor.RED))
+            .append(Component.text("/banknote give <amount> [player]", CUSTOM));
+
+    public static final Component BANKNOTE_PLAYER_NOT_FOUND = WITHDRAW_PREFIX
+            .append(Component.text("That player could not be found.", NamedTextColor.RED));
+
+    public static Component banknoteGiven(double amount, String player) {
+        return WITHDRAW_PREFIX
+                .append(Component.text("Gave ", NamedTextColor.WHITE))
+                .append(Component.text(player, CUSTOM))
+                .append(Component.text(" a money note worth ", NamedTextColor.WHITE))
+                .append(money(amount))
+                .append(Component.text(".", NamedTextColor.WHITE));
     }
 
     public static final Component WITHDRAW_USAGE = WITHDRAW_PREFIX

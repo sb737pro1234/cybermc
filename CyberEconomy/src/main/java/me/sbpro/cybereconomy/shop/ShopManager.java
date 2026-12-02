@@ -515,6 +515,10 @@ public final class ShopManager {
             player.playSound(Messages.SOUND_SHOP_ERROR);
             return;
         }
+        if (section.hasCommands()) {
+            runSectionCommands(player, section);
+            return;
+        }
         if (section.isEmpty()) {
             player.sendMessage(Messages.SHOP_SECTION_EMPTY);
             player.playSound(Messages.SOUND_SHOP_ERROR);
@@ -523,6 +527,29 @@ public final class ShopManager {
 
         int clamped = Math.max(0, Math.min(page, section.pages().size() - 1));
         new SectionMenu(this, player, section, clamped, back).open();
+    }
+
+    /**
+     * Runs a command section's commands. They run as the player, or as the console with a "console: " prefix.
+     * %player% is the player's name.
+     */
+    private void runSectionCommands(Player player, ShopSection section) {
+        player.closeInventory();
+        for (String raw : section.commands()) {
+            String command = raw.replace("%player_name%", player.getName()).replace("%player%", player.getName()).trim();
+
+            boolean console = command.regionMatches(true, 0, "console:", 0, 8);
+            if (console || command.regionMatches(true, 0, "player:", 0, 7)) {
+                command = command.substring(command.indexOf(':') + 1).trim();
+            }
+            if (command.startsWith("/")) command = command.substring(1);
+
+            if (console) {
+                Bukkit.dispatchCommand(Bukkit.getConsoleSender(), command);
+            } else {
+                player.performCommand(command);
+            }
+        }
     }
 
     /** The sell/buy menu for a shop item. {@code back} runs on the back button (null closes the menu). */

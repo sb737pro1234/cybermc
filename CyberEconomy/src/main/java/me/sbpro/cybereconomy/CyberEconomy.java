@@ -24,6 +24,7 @@ import me.sbpro.cybereconomy.trade.TradeListener;
 import me.sbpro.cybereconomy.trade.TradeManager;
 import me.sbpro.cybereconomy.util.ConfirmMenu;
 import me.sbpro.cybereconomy.util.ConfirmMenuListener;
+import me.sbpro.cybereconomy.withdraw.BankNoteCommand;
 import me.sbpro.cybereconomy.withdraw.MoneyNoteListener;
 import me.sbpro.cybereconomy.withdraw.MoneyNoteManager;
 import me.sbpro.cybereconomy.withdraw.WithdrawCommand;
@@ -70,6 +71,10 @@ public final class CyberEconomy extends JavaPlugin {
         WithdrawCommand withdrawCommand = new WithdrawCommand(this);
         getCommand("withdraw").setExecutor(withdrawCommand);
         getCommand("withdraw").setTabCompleter(withdrawCommand);
+
+        BankNoteCommand bankNoteCommand = new BankNoteCommand(this);
+        getCommand("banknote").setExecutor(bankNoteCommand);
+        getCommand("banknote").setTabCompleter(bankNoteCommand);
 
         PayCommand payCommand = new PayCommand(this);
         getCommand("pay").setExecutor(payCommand);

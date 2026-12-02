@@ -24,6 +24,7 @@ public final class ShopSection {
     private final boolean hideIfNoPerms;
     private final ConfigurationSection fillItem;
     private final List<String> itemLayout;
+    private final List<String> commands;
     private final NavBar navBar;
     private final ShopEconomy economy;
     private final List<ShopPage> pages = new ArrayList<>();
@@ -39,6 +40,7 @@ public final class ShopSection {
         this.hideIfNoPerms = config.getBoolean("hide-if-no-perms");
         this.fillItem = config.getConfigurationSection("fill-item");
         this.itemLayout = config.getStringList("item-layout");
+        this.commands = config.getStringList("commands");
         this.navBar = navBar;
         this.economy = economy;
     }
@@ -92,6 +94,18 @@ public final class ShopSection {
     /** The 'item-layout' rows (1 = slot for an item), or empty */
     public List<String> itemLayout() {
         return itemLayout;
+    }
+
+    /**
+     * Commands run when the section is opened, instead of opening it (e.g. a link to /coinshop).
+     * Run by the player, or by the console with a "console: " prefix.
+     */
+    public List<String> commands() {
+        return commands;
+    }
+
+    public boolean hasCommands() {
+        return !commands.isEmpty();
     }
 
     public NavBar navBar() {

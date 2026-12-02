@@ -1,0 +1,30 @@
+# CoinShop section: a link to the CyberCoins shop, it has no items (no shops/CoinShop.yml needed)
+
+enable: true
+
+# Slot in the main menu (1 - 45)
+slot: 5
+
+# Menu title, '' uses the section item's name
+title: ''
+
+# hidden = not in the main menu (still opens with /shop CoinShop)
+hidden: false
+# sub-section = only opened by an item with 'section: CoinShop' in another shop
+sub-section: false
+# display-item = only decorates the main menu
+display-item: false
+
+# Commands run when this section is clicked, instead of opening it.
+# They run as the player, or as the console with 'console: ' in front. %player% = the player's name.
+commands:
+- 'coinshop'
+
+# The section item in the main menu
+item:
+  material: SUNFLOWER
+  name: '&6&lCoin Shop'
+  lore:
+  - '&7Spend your CyberCoins.'
+  - ''
+  - '&#3B82F6» &fClick to open'

@@ -30,7 +30,7 @@ final class ShopLoader {
 
     /** The default shop files inside the jar, copied when /sections/ doesn't exist yet. */
     private static final String[] DEFAULT_FILES = {
-            "ArmorTrims.yml", "Crops.yml", "Decoration.yml", "Dyes.yml", "Enchantments.yml", "End.yml", "Food.yml",
+            "ArmorTrims.yml", "CoinShop.yml", "Crops.yml", "Decoration.yml", "Dyes.yml", "Enchantments.yml", "End.yml", "Food.yml",
             "Halloween.yml", "Logs.yml", "Miscellaneous.yml", "Mobs.yml", "Nether.yml", "Ores.yml", "Overworld.yml",
             "Planks.yml", "Potions.yml", "PvP.yml", "Redstone.yml"
     };
@@ -57,7 +57,8 @@ final class ShopLoader {
         if (!Files.exists(sectionsFolder)) {
             for (String file : DEFAULT_FILES) {
                 plugin.saveResource("sections/" + file, false);
-                plugin.saveResource("shops/" + file, false);
+                // Command sections (like CoinShop) have no shop file
+                if (plugin.getResource("shops/" + file) != null) plugin.saveResource("shops/" + file, false);
             }
             logger.info("Created the default shop sections in /sections/ and /shops/");
         }
@@ -88,7 +89,7 @@ final class ShopLoader {
             Path shopFile = shopsFolder.resolve(relative);
             if (Files.exists(shopFile)) {
                 loadPages(section, YamlConfiguration.loadConfiguration(shopFile.toFile()), "shops/" + relative);
-            } else if (!section.displayItem()) {
+            } else if (!section.displayItem() && !section.hasCommands()) {
                 logger.warning("No shops/" + relative + " found for section '" + id + "', it has no items.");
             }
 

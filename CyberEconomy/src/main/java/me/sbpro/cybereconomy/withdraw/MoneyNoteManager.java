@@ -43,18 +43,31 @@ public final class MoneyNoteManager {
         this.withdrawnByNameKey = new NamespacedKey(plugin, "money_note_withdrawn_by_name");
     }
 
+    /** A note from /withdraw, showing who withdrew it. */
     public ItemStack create(Player player, double amount) {
+        return create(amount, player);
+    }
+
+    /** A note from /banknote give (crate rewards etc.): no "Withdrawn by". */
+    public ItemStack createGiven(double amount) {
+        return create(amount, null);
+    }
+
+    private ItemStack create(double amount, Player withdrawnBy) {
         ItemStack item = new ItemStack(Messages.MONEY_NOTE_MATERIAL);
 
         item.editMeta(meta -> {
             meta.displayName(MenuItems.noItalic(Messages.moneyNoteName()));
-            meta.lore(Messages.moneyNoteLore(amount, player.getName()).stream().map(MenuItems::noItalic).toList());
+            String withdrawnByName = withdrawnBy == null ? null : withdrawnBy.getName();
+            meta.lore(Messages.moneyNoteLore(amount, withdrawnByName).stream().map(MenuItems::noItalic).toList());
 
             PersistentDataContainer pdc = meta.getPersistentDataContainer();
             pdc.set(noteIdKey, PersistentDataType.STRING, UUID.randomUUID().toString());
             pdc.set(amountKey, PersistentDataType.DOUBLE, amount);
-            pdc.set(withdrawnByUuidKey, PersistentDataType.STRING, player.getUniqueId().toString());
-            pdc.set(withdrawnByNameKey, PersistentDataType.STRING, player.getName());
+            if (withdrawnBy != null) {
+                pdc.set(withdrawnByUuidKey, PersistentDataType.STRING, withdrawnBy.getUniqueId().toString());
+                pdc.set(withdrawnByNameKey, PersistentDataType.STRING, withdrawnBy.getName());
+            }
         });
 
         return item;
@@ -70,7 +83,7 @@ public final class MoneyNoteManager {
         String withdrawnByUuid = pdc.get(withdrawnByUuidKey, PersistentDataType.STRING);
         String withdrawnByName = pdc.get(withdrawnByNameKey, PersistentDataType.STRING);
 
-        if (noteId == null || amount == null || withdrawnByUuid == null || withdrawnByName == null
+        if (noteId == null || amount == null
                 || amount <= 0 || amount.isNaN() || amount.isInfinite()) {
             return Optional.empty();
         }
@@ -79,7 +92,7 @@ public final class MoneyNoteManager {
             return Optional.of(new MoneyNoteData(
                     UUID.fromString(noteId),
                     amount,
-                    UUID.fromString(withdrawnByUuid),
+                    withdrawnByUuid == null ? null : UUID.fromString(withdrawnByUuid),
                     withdrawnByName
             ));
         } catch (IllegalArgumentException exception) {

@@ -16,6 +16,8 @@ config layout (`config.yml`, `/sections/` and `/shops/`) without its extra featu
   hide-if-no-perms, fill-item, item-layout, nav-bar, economy) and `shops/<name>.yml` (same name and sub
   folder) holds its pages and items. The default shops are the server's old EconomyShopGUI shops (18 sections), converted
   to this layout. Items with `section: <name>` open a sub section, items without buy and sell are display only.
+  A section with `commands:` has no items: clicking it runs the commands instead (as the player, or `console: ...`),
+  like the CoinShop section that runs `/coinshop`.
 - **Items:** material, name (shop only), displayname (the real item name), lore, buy, sell, slot, stack-size,
   enchantments, potiontypes, skullowner, armorcolor, enchantment-glint, instrument, firework options,
   ominous-strength, recipes and `commands` (command items run console commands instead of giving an item,
@@ -91,6 +93,8 @@ only work once. Money notes can't be used in crafting.
 - `/trade <player>`, `/trade accept <player>`, `/trade deny <player>`
 - `/ah` (aliases `/auction`, `/auctionhouse`), `/ah <item>`, `/ah sell <price>`
 - `/withdraw <amount>` (alias `/withdrawmoney`)
+- `/banknote give <amount> [player]` (`cyber.banknote.give`, OP): gives a money note without taking money and without
+  a "Withdrawn by" line, for crate rewards. Works from the console; full inventories get it dropped at their feet.
 - `/pay <player> <amount>`: pays an online player after a confirm menu (amounts like `500`, `2.5k`)
 
 Confirm menus (pay, listing, buying) are the standard Cyber ones: cancel (red pane) | item | confirm (green pane).
