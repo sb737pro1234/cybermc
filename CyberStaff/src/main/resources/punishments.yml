@@ -218,10 +218,6 @@ reasons:
     name: "Lag"
     tier: "GAME_1"
 
-  player_casinos:
-    name: "Player Casinos"
-    tier: "GAME_1"
-
   inappropriate_builds:
     name: "Inappropriate Builds"
     tier: "GAME_1"
@@ -270,6 +266,14 @@ reasons:
     name: "ESP"
     tier: "GAME_3"
 
+  hacking_movement:
+    name: "Movement Hacks"
+    tier: "GAME_3"
+
+  hacking_combat:
+    name: "Combat Hacks"
+    tier: "GAME_3"
+
   hacking_xray:
     name: "XRay"
     tier: "GAME_3"
@@ -286,8 +290,10 @@ reasons:
     name: "IRL Scamming"
     tier: "GAME_3"
 
+  # Duping has its own reason (GAME_4) below. The id stays the same so
+  # offences already given for "Major Glitches/Duping" still match.
   major_glitches_duping:
-    name: "Major Glitches/Duping"
+    name: "Major Glitches"
     tier: "GAME_3"
 
   leaking_personal_information:
@@ -314,4 +320,8 @@ reasons:
 
   botting:
     name: "Botting"
+    tier: "GAME_4"
+
+  duping:
+    name: "Duping"
     tier: "GAME_4"

@@ -540,7 +540,7 @@ public final class Messages {
     public static final List<Component> GAME_RULES_LORE = rulesLore(GAME_RULES_COLOR, List.of(
             "No hacks, ESP, XRay or disallowed mods",
             "No glitch abuse or duping",
-            "No lag machines or player casinos",
+            "No lag machines or causing lag",
             "No inappropriate builds, skins or names",
             "No autoclicking, macros or account sharing",
             "Max 3 alts - no alt boosting",
