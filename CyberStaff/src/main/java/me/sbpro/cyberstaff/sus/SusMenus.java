@@ -8,6 +8,8 @@ import io.papermc.paper.registry.data.dialog.body.DialogBody;
 import io.papermc.paper.registry.data.dialog.type.DialogType;
 import me.sbpro.cyberstaff.CyberStaff;
 import me.sbpro.cyberstaff.Messages;
+import me.sbpro.cyberstaff.anticheat.FlagManager;
+import me.sbpro.cyberstaff.anticheat.FlagSummary;
 import me.sbpro.cyberstaff.reason.PunishmentReason;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.ClickCallback;
@@ -74,181 +76,12 @@ public final class SusMenus {
     //                         PLAYER DIALOG
     // ================================================================
 
+    /** The player's SUS reasons dialog (now part of /players). */
     public void openPlayerDialog(Player viewer, SusPlayer target) {
         viewer.closeInventory();
         // Next tick: opening a dialog in the same tick as closing an inventory can be dropped.
-        Bukkit.getScheduler().runTask(plugin, () -> viewer.showDialog(playerDialog(current(target))));
-    }
-
-    private Dialog playerDialog(SusPlayer target) {
-
-        boolean online = Bukkit.getPlayer(target.uuid()) != null;
-        List<ActionButton> buttons = new ArrayList<>();
-
-        // Row 1
-        buttons.add(onlineButton("View Inventory", "Open their inventory (/invsee).", online,
-                viewer -> {
-                    viewer.closeDialog();
-                    viewer.performCommand("invsee " + target.name());
-                }));
-
-        buttons.add(onlineButton("View Ender Chest", "Open their ender chest.", online,
-                viewer -> {
-                    viewer.closeDialog();
-                    viewer.performCommand("enderchest " + target.name());
-                }));
-
-        // Row 2
-        buttons.add(onlineButton("Spectate", "Spectate this player (/spectate).", online,
-                viewer -> {
-                    viewer.closeDialog();
-                    viewer.performCommand("spectate " + target.name());
-                }));
-
-        buttons.add(button("Add SUS Reason", "Add a reason and how sure you are.",
-                viewer -> {
-                    if (!viewer.hasPermission("cyber.staff.sus.add")) {
-                        viewer.sendMessage(Messages.NO_PERMISSION);
-                        return;
-                    }
-                    openAddReasonMenu(viewer, target);
-                }));
-
-        // Row 3
-        buttons.add(button("Change Confidence", "Change how sure you are about your reasons.",
-                viewer -> {
-                    if (!viewer.hasPermission("cyber.staff.sus.add")) {
-                        viewer.sendMessage(Messages.NO_PERMISSION);
-                        return;
-                    }
-                    openNoteMenu(viewer, target, SusNoteMenuHolder.Mode.CONFIDENCE);
-                }));
-
-        buttons.add(button("Remove SUS Reason", "Remove one of this player's SUS reasons.",
-                viewer -> {
-                    if (!viewer.hasPermission("cyber.staff.sus.remove")) {
-                        viewer.sendMessage(Messages.NO_PERMISSION);
-                        return;
-                    }
-                    openNoteMenu(viewer, target, SusNoteMenuHolder.Mode.REMOVE);
-                }));
-
-        // Row 4 (only when they have reports)
-        int reportCount = plugin.getReportManager().reportsFor(target.uuid()).size();
-        if (reportCount > 0) {
-            buttons.add(button("Clear Reports", "Remove all " + reportCount + " player reports on them.",
-                    viewer -> {
-                        if (!viewer.hasPermission(PERMISSION_CLEAR_REPORTS)) {
-                            viewer.sendMessage(Messages.NO_PERMISSION);
-                            return;
-                        }
-                        viewer.showDialog(clearReportsConfirm(target, reportCount));
-                    }));
-        }
-
-        ActionButton back = ActionButton.create(
-                Messages.SUS_DIALOG_BACK,
-                null,
-                BUTTON_WIDTH,
-                click(viewer -> {
-                    viewer.closeDialog();
-                    SusMenu.open(viewer, manager, 0);
-                })
-        );
-
-        DialogBase base = DialogBase.builder(Messages.susDialogTitle(target.name()))
-                .canCloseWithEscape(true)
-                .pause(false)
-                .afterAction(DialogBase.DialogAfterAction.NONE)
-                .body(List.of(DialogBody.plainMessage(
-                        Messages.susDialogBody(target.notes())
-                                .append(Messages.susDialogReports(
-                                        plugin.getReportManager().countsFor(target.uuid()))),
-                        320)))
-                .build();
-
-        return Dialog.create(factory -> factory.empty()
-                .base(base)
-                .type(DialogType.multiAction(buttons, back, 2)));
-    }
-
-    /** Yes / No before clearing every report on a player. */
-    private Dialog clearReportsConfirm(SusPlayer target, int reportCount) {
-
-        ActionButton yes = ActionButton.create(
-                Messages.CLEAR_REPORTS_YES,
-                null,
-                BUTTON_WIDTH,
-                click(viewer -> plugin.getReportManager().clear(target.uuid())
-                        .whenComplete((removed, throwable) -> Bukkit.getScheduler().runTask(plugin, () -> {
-                            if (throwable != null) {
-                                databaseError(viewer, "clear reports for " + target.name(), throwable);
-                                return;
-                            }
-                            viewer.sendMessage(Messages.reportsCleared(target.name(), removed));
-
-                            // Still SUS (staff notes) -> back to them, otherwise back to the list.
-                            if (manager.getPlayer(target.uuid()) != null) {
-                                viewer.showDialog(playerDialog(current(target)));
-                            } else {
-                                viewer.closeDialog();
-                                SusMenu.open(viewer, manager, 0);
-                            }
-                        })))
-        );
-
-        ActionButton no = ActionButton.create(
-                Messages.CLEAR_REPORTS_NO,
-                null,
-                BUTTON_WIDTH,
-                click(viewer -> viewer.showDialog(playerDialog(current(target))))
-        );
-
-        DialogBase base = DialogBase.builder(Messages.CLEAR_REPORTS_TITLE)
-                .canCloseWithEscape(true)
-                .pause(false)
-                .afterAction(DialogBase.DialogAfterAction.NONE)
-                .body(List.of(DialogBody.plainMessage(Messages.clearReportsBody(target.name(), reportCount), 300)))
-                .build();
-
-        return Dialog.create(factory -> factory.empty()
-                .base(base)
-                .type(DialogType.confirmation(yes, no)));
-    }
-
-    private ActionButton button(String label, String tooltip, Consumer<Player> action) {
-        return ActionButton.create(
-                Messages.susDialogButton(label),
-                Messages.susDialogTooltip(tooltip),
-                BUTTON_WIDTH,
-                click(action)
-        );
-    }
-
-    /** Greyed out with no action while the target is offline. */
-    private ActionButton onlineButton(String label, String tooltip, boolean online, Consumer<Player> action) {
-        if (online) {
-            return button(label, tooltip, action);
-        }
-        return ActionButton.create(
-                Messages.susDialogButtonOffline(label),
-                Messages.susDialogTooltip("This player is offline."),
-                BUTTON_WIDTH,
-                null
-        );
-    }
-
-    private static DialogAction click(Consumer<Player> action) {
-        return DialogAction.customClick(
-                (response, audience) -> {
-                    if (audience instanceof Player player) {
-                        action.accept(player);
-                    }
-                },
-                ClickCallback.Options.builder()
-                        .uses(ClickCallback.UNLIMITED_USES)
-                        .build()
-        );
+        Bukkit.getScheduler().runTask(plugin, () ->
+                plugin.getPlayersMenus().openSus(viewer, target.uuid(), target.name()));
     }
 
     // ================================================================
@@ -312,22 +145,17 @@ public final class SusMenus {
 
         SusPlayer susPlayer = current(target);
 
-        List<PunishmentReason> reasons = new ArrayList<>(plugin.getReasonManager().all());
-        reasons.sort(Comparator.comparing(PunishmentReason::displayName, String.CASE_INSENSITIVE_ORDER));
-
+        // Fixed SUS reasons in the top row; Back and Other underneath.
         Map<Integer, String> slots = new HashMap<>();
         List<ItemStack> items = new ArrayList<>();
 
-        for (PunishmentReason reason : reasons) {
-            if (items.size() >= 45) {
-                break;
-            }
-            slots.put(items.size(), reason.displayName());
-            items.add(reasonItem(viewer, susPlayer, reason.displayName()));
+        for (SusReasons.Reason reason : SusReasons.ALL) {
+            slots.put(items.size(), reason.name());
+            items.add(reasonItem(viewer, susPlayer, reason.name(), reason.icon()));
         }
 
         SusReasonMenuHolder holder = new SusReasonMenuHolder(susPlayer, slots);
-        Inventory inventory = Bukkit.createInventory(holder, 54, Messages.addSusReasonTitle(susPlayer.name()));
+        Inventory inventory = Bukkit.createInventory(holder, 18, Messages.addSusReasonTitle(susPlayer.name()));
 
         for (int slot = 0; slot < items.size(); slot++) {
             inventory.setItem(slot, items.get(slot));
@@ -340,7 +168,7 @@ public final class SusMenus {
         viewer.openInventory(inventory);
     }
 
-    private ItemStack reasonItem(Player viewer, SusPlayer susPlayer, String reason) {
+    private ItemStack reasonItem(Player viewer, SusPlayer susPlayer, String reason, Material icon) {
 
         SusNote own = manager.findOwnNote(susPlayer.uuid(), viewer.getUniqueId(), reason);
 
@@ -362,8 +190,8 @@ public final class SusMenus {
         }
         lore.add(own != null ? Messages.CLICK_TO_CHANGE_CONFIDENCE : Messages.CLICK_TO_ADD_REASON);
 
-        ItemStack item = simpleItem(own != null ? Material.KNOWLEDGE_BOOK : Material.BOOK,
-                Messages.susReasonOption(reason), lore);
+        // Glows if you've already added this reason.
+        ItemStack item = simpleItem(icon, Messages.susReasonOption(reason), lore);
 
         if (own != null) {
             ItemMeta meta = item.getItemMeta();
@@ -568,7 +396,7 @@ public final class SusMenus {
                     if (manager.getPlayer(target.uuid()) != null) {
                         openPlayerDialog(viewer, target);
                     } else {
-                        SusMenu.open(viewer, manager, 0);
+                        plugin.getPlayersMenus().openList(viewer, 0);
                     }
                 }));
     }

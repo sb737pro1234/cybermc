@@ -5,12 +5,12 @@ import org.bukkit.inventory.InventoryHolder;
 
 import java.util.Map;
 
-/** "Add SUS reason" menu: listed reasons in slots 0-44, Back and Other in the bottom row. */
+/** "Add SUS reason" menu (2 rows): the SUS reasons in the top row, Back and Other underneath. */
 public final class SusReasonMenuHolder
         implements InventoryHolder {
 
-    public static final int SLOT_BACK = 48;
-    public static final int SLOT_OTHER = 50;
+    public static final int SLOT_BACK = 12;
+    public static final int SLOT_OTHER = 14;
 
     private final SusPlayer player;
     private final Map<Integer, String> reasons;

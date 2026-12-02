@@ -15,9 +15,21 @@ import me.sbpro.cyberstaff.database.PlayerRepository;
 import me.sbpro.cyberstaff.freeze.FreezeCommand;
 import me.sbpro.cyberstaff.freeze.FreezeListener;
 import me.sbpro.cyberstaff.freeze.FreezeManager;
-import me.sbpro.cyberstaff.inspect.InspectCommand;
-import me.sbpro.cyberstaff.inspect.InspectMenus;
+import me.sbpro.cyberstaff.offend.menu.OffendMenuListener;
+import me.sbpro.cyberstaff.offend.menu.OffendMenus;
+import me.sbpro.cyberstaff.players.PlayersCommand;
+import me.sbpro.cyberstaff.players.PlayersMenuListener;
+import me.sbpro.cyberstaff.players.PlayersMenus;
+import me.sbpro.cyberstaff.anticheat.AnticheatConfig;
+import me.sbpro.cyberstaff.anticheat.AnticheatTracker;
+import me.sbpro.cyberstaff.anticheat.FlagManager;
+import me.sbpro.cyberstaff.anticheat.FlagRepository;
+import me.sbpro.cyberstaff.anticheat.checks.CombatChecks;
+import me.sbpro.cyberstaff.anticheat.checks.MovementChecks;
+import me.sbpro.cyberstaff.anticheat.checks.WorldChecks;
+import me.sbpro.cyberstaff.anticheat.menu.FlagsCommand;
 import me.sbpro.cyberstaff.staff.StaffCommand;
+import me.sbpro.cyberstaff.util.CommandPriority;
 import me.sbpro.cyberstaff.staffmode.StaffModeCommand;
 import me.sbpro.cyberstaff.staffmode.StaffModeListener;
 import me.sbpro.cyberstaff.staffmode.StaffModeManager;
@@ -70,8 +82,14 @@ public final class CyberStaff extends JavaPlugin {
     private StaffChatManager staffChatManager;
     private VanishManager vanishManager;
     private FreezeManager freezeManager;
+    private PlayersMenus playersMenus;
+    private OffendMenus offendMenus;
+    private ReportMenus reportMenus;
     private InvseeListener invseeListener;
     private StaffModeManager staffModeManager;
+    private AnticheatConfig anticheatConfig;
+    private FlagRepository flagRepository;
+    private FlagManager flagManager;
 
     @Override
     public void onEnable() {
@@ -81,6 +99,8 @@ public final class CyberStaff extends JavaPlugin {
 
         // Created first: other commands check it.
         this.staffModeManager = new StaffModeManager(this);
+        this.playersMenus = new PlayersMenus(this);
+        this.offendMenus = new OffendMenus(this);
 
         /*
          * ============================================================
@@ -236,7 +256,7 @@ public final class CyberStaff extends JavaPlugin {
                         reportRepository
                 );
 
-        ReportMenus reportMenus =
+        this.reportMenus =
                 new ReportMenus(
                         this,
                         reportManager
@@ -311,7 +331,8 @@ public final class CyberStaff extends JavaPlugin {
                 );
 
         OffendCommand offendCommand =
-                new OffendCommand(this);
+                new OffendCommand(this, offendMenus);
+        getServer().getPluginManager().registerEvents(new OffendMenuListener(offendMenus), this);
 
         OffenceCommand offenceCommand =
                 new OffenceCommand(this);
@@ -515,11 +536,15 @@ public final class CyberStaff extends JavaPlugin {
         this.vanishManager = new VanishManager(this);
         vanishManager.start();
 
+        // Staff mode forces vanish, and you can't unvanish while in it.
+        staffModeManager.setVanish(vanishManager);
+        vanishManager.setUnvanishLock(staffModeManager::isActive);
+
         VanishCommand vanishCommand = new VanishCommand(vanishManager, new VanishMenu(this, vanishManager));
         getCommand("vanish").setExecutor(vanishCommand);
         getCommand("vanish").setTabCompleter(vanishCommand);
 
-        getServer().getPluginManager().registerEvents(new VanishListener(vanishManager), this);
+        getServer().getPluginManager().registerEvents(new VanishListener(this, vanishManager), this);
 
         /*
          * ============================================================
@@ -540,13 +565,14 @@ public final class CyberStaff extends JavaPlugin {
 
         /*
          * ============================================================
-         *                        INSPECT
+         *              /PLAYERS (sus, reports, flags in one)
          * ============================================================
          */
 
-        InspectCommand inspectCommand = new InspectCommand(new InspectMenus(this, freezeManager));
-        getCommand("inspect").setExecutor(inspectCommand);
-        getCommand("inspect").setTabCompleter(inspectCommand);
+        PlayersCommand playersCommand = new PlayersCommand(this, playersMenus);
+        getCommand("players").setExecutor(playersCommand);
+        getCommand("players").setTabCompleter(playersCommand);
+        getServer().getPluginManager().registerEvents(new PlayersMenuListener(this, playersMenus), this);
 
         /*
          * ============================================================
@@ -561,6 +587,35 @@ public final class CyberStaff extends JavaPlugin {
 
         /*
          * ============================================================
+         *                       ANTICHEAT
+         * ============================================================
+         */
+
+        this.anticheatConfig = new AnticheatConfig(this);
+        anticheatConfig.reload();
+
+        this.flagRepository = new FlagRepository(databaseManager);
+        if (!flagRepository.createTable()) {
+            getLogger().severe("Anticheat flags table creation failed. Disabling CyberStaff.");
+            getServer().getPluginManager().disablePlugin(this);
+            return;
+        }
+
+        this.flagManager = new FlagManager(this, flagRepository, anticheatConfig);
+        flagManager.start();
+
+        AnticheatTracker anticheatTracker = new AnticheatTracker(anticheatConfig, flagManager, staffModeManager, freezeManager);
+        getServer().getPluginManager().registerEvents(anticheatTracker, this);
+        getServer().getPluginManager().registerEvents(new MovementChecks(anticheatTracker), this);
+        getServer().getPluginManager().registerEvents(new CombatChecks(anticheatTracker), this);
+        getServer().getPluginManager().registerEvents(new WorldChecks(anticheatTracker), this);
+
+        FlagsCommand flagsCommand = new FlagsCommand(this, flagManager, playersMenus);
+        getCommand("flags").setExecutor(flagsCommand);
+        getCommand("flags").setTabCompleter(flagsCommand);
+
+        /*
+         * ============================================================
          *                  /STAFF (central command)
          * ============================================================
          */
@@ -569,8 +624,11 @@ public final class CyberStaff extends JavaPlugin {
         getCommand("staff").setExecutor(staffCommand);
         getCommand("staff").setTabCompleter(staffCommand);
 
-        // After a /reload, give back inventories saved by staff who are still online.
-        getServer().getOnlinePlayers().forEach(staffModeManager::recover);
+        // Other plugins (e.g. FAWE's /inspect) can't take CyberStaff's command names.
+        getServer().getPluginManager().registerEvents(new CommandPriority(this), this);
+
+        // After a /reload, staff who were in staff mode carry on in it.
+        getServer().getOnlinePlayers().forEach(player -> staffModeManager.resume(player, false));
     }
 
     public StaffModeManager getStaffModeManager() {
@@ -598,6 +656,14 @@ public final class CyberStaff extends JavaPlugin {
 
         if (reportManager != null) {
             reportManager.shutdown();
+        }
+
+        if (flagManager != null) {
+            flagManager.shutdown();
+        }
+
+        if (flagRepository != null) {
+            flagRepository.shutdown();
         }
 
         if (reportRepository != null) {
@@ -632,6 +698,22 @@ public final class CyberStaff extends JavaPlugin {
         if (staffModeManager != null) {
             staffModeManager.shutdown();
         }
+    }
+
+    public PlayersMenus getPlayersMenus() {
+        return playersMenus;
+    }
+
+    public OffendMenus getOffendMenus() {
+        return offendMenus;
+    }
+
+    public ReportMenus getReportMenus() {
+        return reportMenus;
+    }
+
+    public FreezeManager getFreezeManager() {
+        return freezeManager;
     }
 
     public VanishManager getVanishManager() {
@@ -680,6 +762,14 @@ public final class CyberStaff extends JavaPlugin {
 
     public SusMenus getSusMenus() {
         return susMenus;
+    }
+
+    public FlagManager getFlagManager() {
+        return flagManager;
+    }
+
+    public AnticheatConfig getAnticheatConfig() {
+        return anticheatConfig;
     }
 
     public ReportManager getReportManager() {

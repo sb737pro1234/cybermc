@@ -22,7 +22,13 @@ public enum VanishRule {
     INTERACT("interact", false, "Interact", "Trigger pressure plates, tripwires, farmland and sculk"),
 
     /** Open chests, barrels and shulkers silently (view only). Sneak to open normally. */
-    SILENT_CONTAINERS("silentchests", true, "Silent Chests", "Open chests silently (view only); sneak to open normally");
+    SILENT_CONTAINERS("silentchests", true, "Silent Chests", "Open chests silently (view only); sneak to open normally"),
+
+    /** Place and break blocks, silently (no sounds or particles for other players). Off = can't build. */
+    BUILD("build", true, "Place & Break", "Place and break blocks silently (no sounds or particles)"),
+
+    /** Hit, damage and right-click entities (mobs, players, villagers, item frames, armour stands...). */
+    ENTITIES("entities", false, "Hit & Use Entities", "Hit, damage and right-click mobs, players and other entities");
 
     private final String id;
     private final boolean defaultValue;

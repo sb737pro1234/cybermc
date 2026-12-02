@@ -8,17 +8,17 @@ author: SBPro
 commands:
 
   offend:
-    description: Issue a punishment.
-    usage: /offend <player> <reason | tier custom reason>
+    description: Issue a punishment (opens the punish menu if the player or reason is left out).
+    usage: /offend [player] [reason | tier custom reason]
     permission: cyber.staff
 
   offence:
-    description: Manage offences and SUS notes.
-    usage: /offence <new|check|list|change|remove|reset|sus>
+    description: Manage offences.
+    usage: /offence <new|list|change|remove|reset>
     permission: cyber.staff
 
   sus:
-    description: View and manage SUS notes.
+    description: Opens /players; /sus add|remove manage SUS notes.
     usage: /sus [add|remove]
     permission: cyber.staff
 
@@ -101,12 +101,12 @@ commands:
     usage: /freezeall
     permission: cyber.staff.freeze.all
 
-  inspect:
-    description: Opens a menu of staff actions for a player.
-    usage: /inspect <player>
-    permission: cyber.staff.inspect
+  players:
+    description: SUS reasons, reports, flags and punishments in one menu (or one player's menu).
+    usage: /players [player]
+    permission: cyber.staff
     aliases:
-      - lookup
+      - check
       - view
 
   staffmode:
@@ -118,11 +118,19 @@ commands:
 
   # No permission: subcommands check their own, and /staff alone shows online staff to non-staff.
   staff:
-    description: Every CyberStaff command in one place (/staff help).
+    description: The staff hub (/staff, /staff menu, /staffmenu), or any CyberStaff command (/staff help).
     usage: /staff [command] [args]
     aliases:
       - mod
       - moderate
+      - staffmenu
+
+  flags:
+    description: Anticheat flags - the flagged players list, or one player's flags.
+    usage: /flags [player]
+    permission: cyber.staff.flags
+    aliases:
+      - anticheat
 
   staffguide:
     permission: cyber.staff
@@ -209,9 +217,21 @@ permissions:
   cyber.staff.staffmode:
     default: op
 
-  # /inspect (/lookup, /view). Each button still checks its own command's permission.
-  cyber.staff.inspect:
+  # /flags (/anticheat): view anticheat flags.
+  cyber.staff.flags:
     default: op
+
+  # "+1 anticheat flag" action bar alerts.
+  cyber.staff.flags.alerts:
+    default: op
+
+  # Clear Flags buttons in /flags and /sus.
+  cyber.staff.flags.clear:
+    default: op
+
+  # Never checked by the anticheat (keep this off for normal ranks).
+  cyber.anticheat.bypass:
+    default: false
 
   # /freezeall and /freeze @a.
   cyber.staff.freeze.all:

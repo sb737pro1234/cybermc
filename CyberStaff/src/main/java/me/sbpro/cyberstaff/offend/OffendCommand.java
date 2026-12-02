@@ -2,9 +2,8 @@ package me.sbpro.cyberstaff.offend;
 
 import me.sbpro.cyberstaff.CyberStaff;
 import me.sbpro.cyberstaff.Messages;
-import me.sbpro.cyberstaff.punishment.PunishmentManager;
+import me.sbpro.cyberstaff.offend.menu.OffendMenus;
 import me.sbpro.cyberstaff.reason.PunishmentReason;
-import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.command.*;
@@ -13,21 +12,23 @@ import org.bukkit.entity.Player;
 import java.util.*;
 import java.util.stream.Collectors;
 
+/**
+ * /offend                       -> menu: pick a player, a reason, confirm
+ * /offend <player>              -> menu: pick a reason, confirm
+ * /offend <player> <reason...>  -> punishes straight away (as before)
+ */
 public final class OffendCommand implements CommandExecutor, TabCompleter {
 
     private final CyberStaff plugin;
+    private final OffendMenus menus;
 
-    public OffendCommand(CyberStaff plugin) {
+    public OffendCommand(CyberStaff plugin, OffendMenus menus) {
         this.plugin = plugin;
+        this.menus = menus;
     }
 
     @Override
-    public boolean onCommand(
-            CommandSender sender,
-            Command command,
-            String label,
-            String[] args
-    ) {
+    public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
 
         if (!sender.hasPermission("cyber.staff")) {
             sender.sendMessage(Messages.NO_PERMISSION);
@@ -38,194 +39,60 @@ public final class OffendCommand implements CommandExecutor, TabCompleter {
             return true;
         }
 
+        // Menus
         if (args.length < 2) {
-            sender.sendMessage(Messages.OFFEND_USAGE);
+            if (!(sender instanceof Player player)) {
+                sender.sendMessage(Messages.OFFEND_USAGE);
+                return true;
+            }
+            if (args.length == 0) {
+                menus.openPlayers(player, 0);
+            } else {
+                menus.openForName(player, args[0]);
+            }
             return true;
         }
 
+        // Full command
         String playerName = args[0];
-
         String[] reasonWords = Arrays.copyOfRange(args, 1, args.length);
 
-        PunishmentReason reason =
-                plugin.getReasonManager()
-                        .resolve(reasonWords)
-                        .orElse(null);
-
+        PunishmentReason reason = plugin.getReasonManager().resolve(reasonWords).orElse(null);
         if (reason == null) {
             sender.sendMessage(Messages.reasonError(plugin.getReasonManager(), reasonWords));
             return true;
         }
 
-        OfflinePlayer target =
-                Bukkit.getOfflinePlayer(playerName);
+        OfflinePlayer target = Bukkit.getOfflinePlayer(playerName);
 
-        /*
-         * We only accept players who are currently online or
-         * who have previously joined the server.
-         */
+        // Only players who are online or have joined before.
         if (!target.hasPlayedBefore() && !target.isOnline()) {
             sender.sendMessage(Messages.UNKNOWN_PLAYER);
             return true;
         }
 
-        UUID uuid = target.getUniqueId();
-
-        String latestName =
-                target.getName() != null
-                        ? target.getName()
-                        : playerName;
-
-        UUID staffUuid = null;
-        String staffName = sender.getName();
-
-        if (sender instanceof Player player) {
-            staffUuid = player.getUniqueId();
-        } else {
-            /*
-             * Console/offline staff UUID is represented by the
-             * zero UUID rather than null because the database
-             * requires a staff UUID.
-             */
-            staffUuid = new UUID(0L, 0L);
-            staffName = "Console";
-        }
-
-        final UUID finalStaffUuid = staffUuid;
-        final String finalStaffName = staffName;
-
-        PunishmentManager manager =
-                plugin.getPunishmentManager();
-
-        manager.issue(
-                        uuid,
-                        latestName,
-                        reason,
-                        finalStaffUuid,
-                        finalStaffName
-                )
-                .whenComplete((result, throwable) -> {
-
-                    Bukkit.getScheduler().runTask(
-                            plugin,
-                            () -> {
-
-                                if (throwable != null) {
-                                    plugin.getLogger().severe(
-                                            "Database error while issuing punishment to "
-                                                    + latestName
-                                                    + ": "
-                                                    + throwable.getMessage()
-                                    );
-
-                                    sender.sendMessage(
-                                            Messages.DATABASE_ERROR
-                                    );
-
-                                    return;
-                                }
-
-                                if (!result.success()) {
-
-                                    sender.sendMessage(
-                                            Messages.INVALID_PUNISHMENT
-                                    );
-
-                                    plugin.getLogger().severe(
-                                            "Could not punish "
-                                                    + latestName
-                                                    + ": "
-                                                    + result.error()
-                                    );
-
-                                    return;
-                                }
-
-                                var record = result.record();
-
-                                // Apply the punishment immediately if the target is online.
-                                if (record.punishmentType() != me.sbpro.cyberstaff.punishment.PunishmentType.WARNING) {
-                                    Player onlineTarget = Bukkit.getPlayer(record.playerUuid());
-                                    if (onlineTarget != null && onlineTarget.isOnline()) {
-                                        if (record.punishmentType() == me.sbpro.cyberstaff.punishment.PunishmentType.BAN) {
-                                            onlineTarget.kick(Messages.banScreen(record));
-                                        } else {
-                                            onlineTarget.kick(Messages.muteScreen(record));
-                                        }
-                                    }
-                                }
-
-                                for (Component message :
-                                        Messages.punishmentIssued(
-                                                record.playerName(),
-                                                record.reasonName(),
-                                                plugin.getPunishmentConfig()
-                                                        .getTier(record.tier())
-                                                        .orElseThrow(),
-                                                record.offenceNumber(),
-                                                new me.sbpro.cyberstaff.punishment.Punishment(
-                                                        record.punishmentType(),
-                                                        record.duration()
-                                                )
-                                        )
-                                ) {
-                                    sender.sendMessage(message);
-                                }
-
-                                plugin.getLogger().info(
-                                        sender.getName()
-                                                + " punished "
-                                                + record.playerName()
-                                                + " | Reason: "
-                                                + record.reasonName()
-                                                + " | Tier: "
-                                                + record.tier()
-                                                + " | Offence: "
-                                                + record.offenceNumber()
-                                                + " | Punishment: "
-                                                + record.duration()
-                                                + " "
-                                                + record.punishmentType()
-                                );
-                            }
-                    );
-                });
-
+        String latestName = target.getName() != null ? target.getName() : playerName;
+        PunishmentIssuer.issue(plugin, sender, target.getUniqueId(), latestName, reason);
         return true;
     }
 
     @Override
-    public List<String> onTabComplete(
-            CommandSender sender,
-            Command command,
-            String alias,
-            String[] args
-    ) {
+    public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
 
         if (!sender.hasPermission("cyber.staff")) {
             return Collections.emptyList();
         }
 
         if (args.length == 1) {
-
             String input = args[0].toLowerCase(Locale.ROOT);
-
-            return Bukkit.getOnlinePlayers()
-                    .stream()
+            return Bukkit.getOnlinePlayers().stream()
+                    .filter(online -> !(sender instanceof Player viewer) || viewer.canSee(online))
                     .map(Player::getName)
-                    .filter(name ->
-                            name.toLowerCase(Locale.ROOT)
-                                    .startsWith(input)
-                    )
+                    .filter(name -> name.toLowerCase(Locale.ROOT).startsWith(input))
                     .sorted()
                     .collect(Collectors.toList());
         }
 
-        if (args.length >= 2) {
-            return plugin.getReasonManager()
-                    .complete(Arrays.copyOfRange(args, 1, args.length));
-        }
-
-        return Collections.emptyList();
+        return plugin.getReasonManager().complete(Arrays.copyOfRange(args, 1, args.length));
     }
 }

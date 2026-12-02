@@ -173,6 +173,23 @@ public final class PunishmentManager {
                 });
     }
 
+    /** What {@link #issue} would give this player for this reason right now (for the /offend confirm screen). */
+    public record Preview(PunishmentTier tier, int offenceNumber, Punishment punishment) {
+    }
+
+    /** Null if the tier or its punishment for the next offence isn't configured. */
+    public CompletableFuture<Preview> preview(UUID playerUuid, PunishmentReason reason) {
+        return repository.findHistory(playerUuid).thenApply(history -> {
+            PunishmentTier tier = config.getTier(reason.tier()).orElse(null);
+            if (tier == null) {
+                return null;
+            }
+            int offenceNumber = calculator.nextOffenceNumber(history, tier.id());
+            Punishment punishment = calculator.calculate(tier, offenceNumber);
+            return punishment == null ? null : new Preview(tier, offenceNumber, punishment);
+        });
+    }
+
     /**
      * Returns the complete offence history.
      */

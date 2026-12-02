@@ -1,6 +1,8 @@
 package me.sbpro.cyberstaff.sus;
 
+import me.sbpro.cyberstaff.CyberStaff;
 import org.bukkit.entity.Player;
+import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.inventory.InventoryClickEvent;
@@ -43,45 +45,11 @@ public final class SusMenuListener implements Listener {
             return;
         }
 
-        // ---------------------------------------------- SUS player list
-        if (holder instanceof SusMenuHolder list) {
-
-            // Player heads -> player dialog
-            if (slot < 45) {
-                SusPlayer susPlayer = list.playerAt(slot);
-                if (susPlayer != null) {
-                    menus.openPlayerDialog(player, susPlayer);
-                }
-                return;
-            }
-
-            // Add SUS note -> pick a player
-            if (slot == SusMenu.SLOT_ADD && player.hasPermission("cyber.staff.sus.add")) {
-                menus.openPlayerPicker(player, 0);
-                return;
-            }
-
-            // Previous page
-            if (slot == 45 && list.page() > 0) {
-                SusMenu.open(player, manager, list.page() - 1);
-                return;
-            }
-
-            // Next page
-            if (slot == 53) {
-                int maxPage = Math.max(0, (int) Math.ceil(list.players().size() / 45.0) - 1);
-                if (list.page() < maxPage) {
-                    SusMenu.open(player, manager, list.page() + 1);
-                }
-            }
-            return;
-        }
-
         // ---------------------------------------------- Add note: pick a player
         if (holder instanceof SusPlayerPickerHolder picker) {
 
             if (slot == SusPlayerPickerHolder.SLOT_BACK) {
-                SusMenu.open(player, manager, 0);
+                JavaPlugin.getPlugin(CyberStaff.class).getPlayersMenus().openList(player, 0);
                 return;
             }
             if (slot == SusPlayerPickerHolder.SLOT_PREVIOUS && picker.page() > 0) {
@@ -169,8 +137,7 @@ public final class SusMenuListener implements Listener {
     }
 
     private static boolean isSusMenu(InventoryHolder holder) {
-        return holder instanceof SusMenuHolder
-                || holder instanceof SusPlayerPickerHolder
+        return holder instanceof SusPlayerPickerHolder
                 || holder instanceof SusReasonMenuHolder
                 || holder instanceof SusConfidenceHolder
                 || holder instanceof SusNoteMenuHolder

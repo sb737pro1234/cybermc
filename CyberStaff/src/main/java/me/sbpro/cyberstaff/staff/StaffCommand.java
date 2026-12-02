@@ -17,9 +17,10 @@ import java.util.Locale;
 /**
  * /staff (/mod, /moderate): one command for everything in CyberStaff.
  *
- *   /staff                -> help for staff, the online staff list for everyone else
+ *   /staff                -> the staff hub (StaffHub) for staff, the online staff list for everyone else
+ *   /staff help           -> lists every /staff command
  *   /staff <sub> [args]   -> runs that command with the same permissions and tab completion, e.g.
- *                            /staff inspect Steve == /inspect Steve
+ *                            /staff players Steve == /players Steve
  *   /staff online         -> online staff (the Cyber plugin's /onlinestaff)
  */
 public final class StaffCommand implements CommandExecutor, TabCompleter {
@@ -29,12 +30,13 @@ public final class StaffCommand implements CommandExecutor, TabCompleter {
     private static final String STAFF_PERMISSION = "cyber.staff";
 
     private static final List<StaffSubCommand> SUBCOMMANDS = List.of(
+            sub("players", List.of("check", "view"), "players", "[player]", "SUS, reports, flags and punishments."),
             sub("mode", List.of("staffmode", "sm"), "staffmode", "", "Toggle staff mode."),
-            sub("inspect", List.of("lookup", "view"), "inspect", "<player>", "Staff actions for a player."),
-            sub("offend", List.of("punish"), "offend", "<player> <reason>", "Punish a player."),
-            sub("offence", List.of("offences"), "offence", "<check|list|change|remove|reset> ...", "Manage offences."),
-            sub("sus", List.of(), "sus", "[add|remove] ...", "SUS list and notes."),
-            sub("reports", List.of(), "reports", "", "Reported players."),
+            sub("offend", List.of("punish"), "offend", "[player] [reason]", "Punish a player (menu if left out)."),
+            sub("offence", List.of("offences"), "offence", "<new|list|change|remove|reset> ...", "Manage offences."),
+            sub("sus", List.of(), "sus", "[add|remove] ...", "SUS reasons (/players)."),
+            sub("reports", List.of(), "reports", "", "Reported players (/players)."),
+            sub("flags", List.of("anticheat", "ac"), "flags", "[player]", "Anticheat flags."),
             sub("invsee", List.of("inventorysee", "inv"), "invsee", "<player>", "View a player's inventory."),
             sub("freeze", List.of(), "freeze", "<player|@a>", "Freeze or unfreeze a player."),
             sub("freezeall", List.of(), "freezeall", "", "Freeze or unfreeze everyone."),
@@ -48,9 +50,11 @@ public final class StaffCommand implements CommandExecutor, TabCompleter {
     );
 
     private final CyberStaff plugin;
+    private final StaffHub hub;
 
     public StaffCommand(CyberStaff plugin) {
         this.plugin = plugin;
+        this.hub = new StaffHub(plugin);
     }
 
     private static StaffSubCommand sub(String name, List<String> aliases, String command, String usage, String description) {
@@ -69,8 +73,11 @@ public final class StaffCommand implements CommandExecutor, TabCompleter {
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
 
-        if (args.length == 0) {
-            if (sender.hasPermission(STAFF_PERMISSION)) {
+        // /staff (or /staff menu / hub): the staff hub for staff, online staff for everyone else
+        if (args.length == 0 || args[0].equalsIgnoreCase("menu") || args[0].equalsIgnoreCase("hub")) {
+            if (sender instanceof org.bukkit.entity.Player player && sender.hasPermission(STAFF_PERMISSION)) {
+                hub.open(player);
+            } else if (sender.hasPermission(STAFF_PERMISSION)) {
                 sendHelp(sender, label);
             } else {
                 showOnlineStaff(sender);
@@ -145,6 +152,9 @@ public final class StaffCommand implements CommandExecutor, TabCompleter {
             }
             if (!sender.hasPermission(STAFF_PERMISSION)) {
                 return names;
+            }
+            if ("menu".startsWith(input)) {
+                names.add("menu");
             }
             for (StaffSubCommand sub : SUBCOMMANDS) {
                 if (sub.name().startsWith(input) && canUse(sender, sub)) {

@@ -64,6 +64,11 @@ public final class VanishCommand implements CommandExecutor, TabCompleter {
             return true;
         }
 
+        if (vanish.isLocked(target)) {
+            sender.sendMessage(Messages.VANISH_LOCKED_STAFF_MODE);
+            return true;
+        }
+
         if (vanish.isVanished(target)) {
             vanish.unvanish(target);
             target.sendMessage(Messages.VANISH_DISABLED);

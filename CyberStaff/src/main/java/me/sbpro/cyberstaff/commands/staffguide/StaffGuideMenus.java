@@ -22,7 +22,7 @@ import java.util.function.Supplier;
  * Builds every dialog used by /staffguide.
  *
  *   Staff Guide ── Protocol
- *               ├─ Commands ── Essentials / Punishments / SUS & Reports / Moderation / Chat / Vanish / SProtect / Lag & Other
+ *               ├─ Commands ── Essentials / Punishments / SUS, Reports & Flags / Moderation / Chat / Vanish / SProtect / Lag & Other
  *               └─ Rules (runs /rules)
  *
  * Colour scheme: CUSTOM = accent colour (commands, step numbers, headers), white = main text.
@@ -104,9 +104,9 @@ public final class StaffGuideMenus {
 
     private static Dialog commands() {
         List<ActionButton> buttons = List.of(
-                button("Essentials", "/staff, /staffmode and /inspect.", open(StaffGuideMenus::essentials)),
+                button("Essentials", "/staff, /staffmode and /players.", open(StaffGuideMenus::essentials)),
                 button("Punishments", "/offend and /offence.", open(StaffGuideMenus::punishments)),
-                button("SUS & Reports", "/sus, /reports and /report.", open(StaffGuideMenus::susAndReports)),
+                button("SUS, Reports & Flags", "/sus, /reports, /report and anticheat /flags.", open(StaffGuideMenus::susAndReports)),
                 button("Moderation", "Freezing, invsee, inventory rollback and homes.", open(StaffGuideMenus::moderation)),
                 button("Chat", "Staff chat, clearing and locking chat.", open(StaffGuideMenus::chat)),
                 button("Vanish", "/vanish.", open(StaffGuideMenus::vanish)),
@@ -124,26 +124,35 @@ public final class StaffGuideMenus {
 
     private static Dialog essentials() {
         return commandPage("Essentials", List.of(
-                command("/staff [COMMAND]",
-                        "Every staff command in one place, with the same tab completion, e.g. "
-                                + "<c>/staff inspect [PLAYER]<r>, <c>/staff mode<r>, <c>/staff freeze [PLAYER]<r>. "
-                                + "<c>/staff<r> on its own lists them all, <c>/staff online<r> shows online staff. "
+                command("/staff",
+                        "The staff hub: toggle staff mode and staff chat, open the vanish menu, manage players, "
+                                + "punish a player, freeze everyone, clear/lock chat, laggy chunks, lost items, online staff "
+                                + "and this guide. <c>/staff [COMMAND]<r> also runs any staff command with the same tab "
+                                + "completion (e.g. <c>/staff freeze [PLAYER]<r>), and <c>/staff help<r> lists them. "
                                 + "Also <c>/mod<r> and <c>/moderate<r>."),
                 command("/staffmode",
                         "Toggles staff mode, which you need for commands marked <c>(Staff Mode)<r>. "
-                                + "Your inventory, location and game mode are saved and your inventory is cleared. "
-                                + "You can fly and can't be hurt, but can't build, drop or pick up items. "
-                                + "Leaving staff mode (or the server) throws away your staff mode inventory and "
-                                + "gives everything back. Also <c>/sfmode<r>."),
-                command("/inspect [PLAYER]",
-                        "Opens a menu for that player: view their inventory or ender chest, spectate, "
-                                + "freeze/unfreeze, and see their SUS reasons and reports. Works on offline players "
-                                + "too (online-only buttons are greyed out). Also <c>/lookup<r> and <c>/view<r>.")
-        ));
+                                + "Your inventory, location, game mode, health, hunger and XP are saved and your inventory "
+                                + "is cleared. You're vanished (and can't unvanish until you leave staff mode), can fly and "
+                                + "can't be hurt, but can't drop or pick up items. Leaving the server keeps you in staff "
+                                + "mode. Running it again throws away your staff mode inventory and gives everything back. "
+                                + "Also <c>/sfmode<r>."),
+                command("/players [PLAYER]",
+                        "Manage players: every online player plus anyone with SUS reasons, reports or anticheat flags, "
+                                + "with their cheating likelihood (%), whether they're online and any active punishment. "
+                                + "Players with nothing against them are grey at the bottom. Sort with the hopper, add a "
+                                + "SUS reason or take action from the bottom row. Click a player to view their inventory or "
+                                + "ender chest, spectate, freeze, manage their reports, SUS reasons, flags and offences, or "
+                                + "punish them. Also <c>/check<r> and <c>/view<r>. <c>(Staff Mode)<r>")        ));
     }
 
     private static Dialog punishments() {
         return commandPage("Punishments", List.of(
+                command("/offend",
+                        "Opens the punish menu: pick an online player (or type an offline one in the anvil), "
+                                + "then a reason (or type a custom one in the anvil and pick its tier). You'll see the "
+                                + "exact punishment before you confirm. <c>/offend [PLAYER]<r> skips to the reasons. "
+                                + "<c>(Staff Mode)<r>"),
                 command("/offend [PLAYER] [REASON]",
                         "Automatically gives the specified player the correct offence/time for the reason given. <c>(Staff Mode)<r>"),
                 command("/offend [PLAYER] #[TIER] [REASON]",
@@ -151,38 +160,39 @@ public final class StaffGuideMenus {
                                 + "Use this when no listed reason fits. <c>(Staff Mode)<r>"),
                 command("/offence change [PLAYER] [NEW-REASON]",
                         "Changes the offence that the specified player currently has active. <c>(Staff Mode)<r>"),
-                command("/offence check [PLAYER]",
-                        "Lists the specified player's current offences, if any."),
                 command("/offence list",
                         "Lists every reason and its tier."),
                 command("/offence remove [PLAYER]",
                         "Removes active punishment from specified player. <c>(Staff Mode)<r>"),
                 command("/offence reset [PLAYER]",
-                        "Resets the specified player's offence history. <c>(Staff Mode)<r>")
+                        "Resets the specified player's offence history. <c>(Staff Mode)<r>"),
+                text("A player's active punishment and offence history are in <c>/players<r> -> View Offences.")
         ));
     }
 
     private static Dialog susAndReports() {
-        return commandPage("SUS & Reports", List.of(
+        return commandPage("SUS, Reports & Flags", List.of(
                 command("/sus",
-                        "Opens a list of people with sus notes (people that staff think may be breaking the rules). "
-                                + "Players reported with <c>/report<r> show here too, with a Reports section. "
-                                + "Click a head to view their inventory/ender chest, spectate, add a reason, "
-                                + "change your confidence, remove a reason or clear their reports."),
+                        "Opens <c>/players<r>. A player's SUS reasons are under View SUS Reasons: add a reason, "
+                                + "change your confidence, remove one or clear them all."),
                 command("/sus add [PLAYER] [REASON] [1-5]",
                         "Adds a sus note with how sure you are (1-5). Leave the number out to pick it in a menu. "
                                 + "You can add each reason once per player."),
                 command("/sus remove [PLAYER] [REASON]",
                         "Removes the specified sus note from a player."),
                 command("/reports",
-                        "Lists every reported player, newest first, with each report's reason and who sent it. "
-                                + "Click a head to manage that player."),
+                        "Opens <c>/players<r>. A player's reports (reason, who sent it, when) are under "
+                                + "View Reports, where you can add a report or clear them."),
                 command("/report [PLAYER]",
                         "The command players use to report someone: Hacking, XRay, Autoclicking, Macros, "
-                                + "or any other reason. The same reason can be reported once every 10 minutes.")
+                                + "or any other reason. The same reason can be reported once every 10 minutes."),
+                command("/flags [PLAYER]",
+                        "Opens <c>/players<r>, or one player's anticheat flags: counts per check (Speed, Fly, Reach, "
+                                + "XRay...) and the newest ones with details, plus Clear Flags. You get a "
+                                + "<c>+1 anticheat flag<r> action bar for every new flag. A flag is a hint, not proof: "
+                                + "spectate and gather evidence before punishing. Also <c>/anticheat<r>.")
         ));
     }
-
     private static Dialog moderation() {
         return commandPage("Moderation", List.of(
                 command("/freeze [PLAYER]",
@@ -207,7 +217,7 @@ public final class StaffGuideMenus {
     private static Dialog chat() {
         return commandPage("Chat", List.of(
                 command("/staffchat",
-                        "Toggles the chat which can only be viewed by staff members."),
+                        "Toggles the chat which can only be viewed by staff members. A STAFF CHAT bar shows while it's on."),
                 command("/clearchat",
                         "Clears the global chat."),
                 command("/chatlock",
@@ -220,8 +230,11 @@ public final class StaffGuideMenus {
                 command("/vanish",
                         "Opens the vanish menu. Toggle vanish at the top, and your vanish settings below: "
                                 + "<c>Item Pickup<r>, <c>Take Damage<r>, <c>Mob Targeting<r>, <c>Interact<r> "
-                                + "(pressure plates etc.) and <c>Silent Chests<r> (view only; sneak to open normally). "
-                                + "Players can't see you; staff of the same or a higher level can."),
+                                + "(pressure plates etc.), <c>Silent Chests<r> (view only; sneak to open normally), "
+                                + "<c>Place & Break<r> (build without anyone hearing or seeing particles; off = can't build) and "
+                                + "<c>Hit & Use Entities<r> (off = can't hit or right-click mobs, players, item frames...). "
+                                + "Players can't see you; staff of the same or a higher level can. "
+                                + "A VANISHED bar shows while vanished. Staff mode always vanishes you, and you can't unvanish until you leave it."),
                 command("/vanish list",
                         "Lists the vanished staff you can see."),
                 command("/vanish [PLAYER]",

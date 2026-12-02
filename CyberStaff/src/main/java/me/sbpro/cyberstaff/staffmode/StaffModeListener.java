@@ -1,14 +1,10 @@
 package me.sbpro.cyberstaff.staffmode;
 
 import org.bukkit.entity.Player;
-import org.bukkit.entity.Projectile;
 import org.bukkit.event.Cancellable;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
-import org.bukkit.event.block.BlockBreakEvent;
-import org.bukkit.event.block.BlockPlaceEvent;
-import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityPickupItemEvent;
 import org.bukkit.event.entity.EntityTargetLivingEntityEvent;
@@ -25,7 +21,7 @@ import java.util.Locale;
 import java.util.Set;
 
 /**
- * While in staff mode: no damage, hunger or mob targeting, flight stays on, and no building,
+ * While in staff mode: no damage, hunger or mob targeting, flight stays on, and no
  * dropping, picking up or attacking (the staff mode inventory is thrown away when you leave).
  * Also makes other players' ender chests (CyberSurvival's /enderchest) need staff mode.
  */
@@ -51,14 +47,23 @@ public final class StaffModeListener implements Listener {
 
     // ------------------------------------------------------------ join / quit
 
-    @EventHandler
+    /**
+     * Left while in staff mode -> back in staff mode, vanished straight away.
+     * MONITOR so this runs after Cyber sets its [+] message, which is hidden (they're vanished).
+     */
+    @EventHandler(priority = EventPriority.MONITOR)
     public void onJoin(PlayerJoinEvent event) {
-        staffMode.recover(event.getPlayer());
+        Player player = event.getPlayer();
+        if (staffMode.hasSavedState(player.getUniqueId())) {
+            event.joinMessage(null);
+            staffMode.resume(player, true);
+        }
     }
 
-    @EventHandler(priority = EventPriority.LOWEST)
+    /** Leaving keeps staff mode (it carries on when they join again). */
+    @EventHandler(priority = EventPriority.MONITOR)
     public void onQuit(PlayerQuitEvent event) {
-        staffMode.disable(event.getPlayer(), false);
+        staffMode.handleQuit(event.getPlayer());
     }
 
     // ------------------------------------------------------------ protection
@@ -109,15 +114,7 @@ public final class StaffModeListener implements Listener {
 
     // ------------------------------------------------------------ no survival actions
 
-    @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
-    public void onPlace(BlockPlaceEvent event) {
-        blockIfActive(event.getPlayer(), event);
-    }
-
-    @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
-    public void onBreak(BlockBreakEvent event) {
-        blockIfActive(event.getPlayer(), event);
-    }
+    // Building is allowed: staff mode forces vanish, and vanish's Place & Break setting decides.
 
     @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
     public void onDrop(PlayerDropItemEvent event) {
@@ -131,18 +128,7 @@ public final class StaffModeListener implements Listener {
         }
     }
 
-    @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
-    public void onAttack(EntityDamageByEntityEvent event) {
-        Player attacker = null;
-        if (event.getDamager() instanceof Player player) {
-            attacker = player;
-        } else if (event.getDamager() instanceof Projectile projectile && projectile.getShooter() instanceof Player shooter) {
-            attacker = shooter;
-        }
-        if (attacker != null) {
-            blockIfActive(attacker, event);
-        }
-    }
+    // Hitting/using entities: staff mode forces vanish, and vanish's Hit & Use Entities setting decides.
 
     // ------------------------------------------------------------ other plugins' commands
 

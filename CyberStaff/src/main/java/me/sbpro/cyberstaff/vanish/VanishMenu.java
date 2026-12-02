@@ -59,7 +59,9 @@ public final class VanishMenu {
                 Messages.VANISH_MENU_TOGGLE_TOOLTIP,
                 BUTTON_WIDTH,
                 refreshing(clicked -> {
-                    if (vanish.isVanished(clicked)) {
+                    if (vanish.isLocked(clicked)) {
+                        clicked.sendMessage(Messages.VANISH_LOCKED_STAFF_MODE);
+                    } else if (vanish.isVanished(clicked)) {
                         vanish.unvanish(clicked);
                         clicked.sendMessage(Messages.VANISH_DISABLED);
                     } else {

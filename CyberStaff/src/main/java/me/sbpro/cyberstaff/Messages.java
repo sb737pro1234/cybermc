@@ -252,7 +252,7 @@ public final class Messages {
 
     public static final Component STAFF_RELOAD_USAGE = usage("/cyberstaff reload");
     public static final Component OFFEND_USAGE = usage("/offend <player> <reason | tier custom reason>");
-    public static final Component OFFENCE_USAGE = usage("/offence <new|check|list|change|remove> ...");
+    public static final Component OFFENCE_USAGE = usage("/offence <new|list|change|remove|reset> ...");
     public static final Component OFFENCE_REMOVE_USAGE = usage("/offence remove <player>");
     public static final Component OFFENCE_NEW_USAGE = usage("/offence new <player> <reason | tier custom reason>");
     public static final Component OFFENCE_CHECK_USAGE = usage("/offence check <player>");
@@ -393,7 +393,46 @@ public final class Messages {
     }
 
     private static String expiry(OffenceRecord record) {
-        return record.expiresAt() == null ? "Permanent" : formatDate(record.expiresAt());
+        return durationText(record);
+    }
+
+    /** "60 Days (until 31/01/2027 14:00)" or "Permanent" - the same on the ban screen and for staff. */
+    public static String durationText(OffenceRecord record) {
+        if (record.expiresAt() == null) {
+            return "Permanent";
+        }
+        return prettyDuration(record.duration()) + " (until " + formatDate(record.expiresAt()) + ")";
+    }
+
+    /** "60d" -> "60 Days", "1mo" -> "1 Month", "permanent" -> "Permanent". */
+    public static String prettyDuration(String duration) {
+        if (duration == null || duration.isBlank() || duration.equalsIgnoreCase("permanent")) {
+            return "Permanent";
+        }
+        java.util.regex.Matcher matcher = java.util.regex.Pattern
+                .compile("^(\\d+)(mo|m|h|d|w|y)$", java.util.regex.Pattern.CASE_INSENSITIVE)
+                .matcher(duration.trim());
+        if (!matcher.matches()) {
+            return duration;
+        }
+        long amount = Long.parseLong(matcher.group(1));
+        String unit = switch (matcher.group(2).toLowerCase()) {
+            case "m" -> "Minute";
+            case "h" -> "Hour";
+            case "d" -> "Day";
+            case "w" -> "Week";
+            case "mo" -> "Month";
+            default -> "Year";
+        };
+        return amount + " " + unit + (amount == 1 ? "" : "s");
+    }
+
+    /** "60 Days Ban", "Permanent Ban", "Warning". */
+    public static String punishmentText(me.sbpro.cyberstaff.punishment.PunishmentType type, String duration) {
+        if (type == me.sbpro.cyberstaff.punishment.PunishmentType.WARNING) {
+            return "Warning";
+        }
+        return prettyDuration(duration) + " " + type.getDisplayName();
     }
 
     private static Component banDetail(String label, String value) {
@@ -410,7 +449,7 @@ public final class Messages {
                 .append(Component.text("YOU HAVE BEEN PUNISHED", NamedTextColor.RED, TextDecoration.BOLD)).appendNewline().appendNewline()
                 .append(banDetail("Staff Member", record.staffName())).appendNewline()
                 .append(banDetail("Reason", record.reasonName())).appendNewline()
-                .append(banDetail("Duration", "Permanent")).appendNewline()
+                .append(banDetail("Duration", durationText(record))).appendNewline()
                 .append(banDetail("Date", formatDate(record.startedAt()))).appendNewline().appendNewline()
                 .append(bar).appendNewline()
                 .append(Component.text("APPEAL", NamedTextColor.RED, TextDecoration.BOLD)).appendNewline()
@@ -1058,16 +1097,32 @@ public final class Messages {
     // ============================================================
 
     public static final Component STAFF_MODE_BOSSBAR = Component.text("STAFF MODE", CUSTOM, TextDecoration.BOLD);
+    public static final Component VANISH_BOSSBAR = Component.text("VANISHED", NamedTextColor.LIGHT_PURPLE, TextDecoration.BOLD);
+    public static final Component STAFF_CHAT_BOSSBAR = Component.text("STAFF CHAT", NamedTextColor.GREEN, TextDecoration.BOLD);
 
     public static final Component STAFF_MODE_ENABLED = PREFIX
             .append(Component.text("You are now in ", NamedTextColor.WHITE))
             .append(Component.text("staff mode", CUSTOM))
-            .append(Component.text(". Your inventory and location will be given back when you leave.", NamedTextColor.WHITE));
+            .append(Component.text(" and vanished. Your inventory and location will be given back when you leave it.", NamedTextColor.WHITE));
 
     public static final Component STAFF_MODE_DISABLED = PREFIX
             .append(Component.text("You are no longer in ", NamedTextColor.WHITE))
             .append(Component.text("staff mode", CUSTOM))
             .append(Component.text(".", NamedTextColor.WHITE));
+
+    public static final Component STAFF_MODE_RESUMED = PREFIX
+            .append(Component.text("You are still in ", NamedTextColor.WHITE))
+            .append(Component.text("staff mode", CUSTOM))
+            .append(Component.text(" (and vanished). Use ", NamedTextColor.WHITE))
+            .append(Component.text("/staffmode", CUSTOM))
+            .append(Component.text(" to leave it.", NamedTextColor.WHITE));
+
+    public static final Component VANISH_BUILD_OFF = Component.text("Place & Break is off in your /vanish settings", NamedTextColor.RED);
+
+    public static final Component VANISH_LOCKED_STAFF_MODE = PREFIX
+            .append(Component.text("You can't unvanish while in staff mode. Leave it with ", NamedTextColor.RED))
+            .append(Component.text("/staffmode", CUSTOM))
+            .append(Component.text(" (you can still change your vanish settings).", NamedTextColor.RED));
 
     public static final Component STAFF_MODE_RECOVERED = PREFIX
             .append(Component.text("The server stopped while you were in staff mode, so your inventory has been given back.",
@@ -1109,6 +1164,450 @@ public final class Messages {
     }
 
     public static final Component STAFF_ONLINE_UNAVAILABLE = error("The online staff list isn't available (Cyber plugin missing).");
+
+    // ============================================================
+    // Anticheat flags
+    // ============================================================
+
+    /** Action bar for staff: "+1 anticheat flag » Steve (Speed)" */
+    public static Component flagAlert(String player, String check) {
+        return Component.text("+1 anticheat flag", CUSTOM, TextDecoration.BOLD)
+                .append(Component.text(" » ", NamedTextColor.DARK_GRAY))
+                .append(Component.text(player, NamedTextColor.WHITE))
+                .append(Component.text(" (" + check + ")", NamedTextColor.GRAY));
+    }
+
+    public static Component flagsUsage(String label) {
+        return usage("/" + label + " [player]");
+    }
+
+    public static Component flagsListTitle(int page) {
+        return Component.text("FLAGS ", CUSTOM, TextDecoration.BOLD)
+                .append(Component.text("» ", NamedTextColor.DARK_GRAY))
+                .append(Component.text(page, NamedTextColor.WHITE));
+    }
+
+    public static Component flagsPlayerCount(int players) {
+        return Component.text("Flagged players: ", NamedTextColor.WHITE)
+                .append(Component.text(players, CUSTOM))
+                .decoration(TextDecoration.ITALIC, false);
+    }
+
+    public static Component flagsTotal(int total) {
+        return Component.text("Flags: ", NamedTextColor.WHITE)
+                .append(Component.text(total, CUSTOM))
+                .decoration(TextDecoration.ITALIC, false);
+    }
+
+    public static Component flagsLastFlag(Instant when) {
+        return Component.text("Last flag: ", NamedTextColor.GRAY)
+                .append(Component.text(timeAgo(when), NamedTextColor.WHITE))
+                .decoration(TextDecoration.ITALIC, false);
+    }
+
+    public static final Component FLAGS_CLICK_TO_VIEW = Component.text("Click to view their flags", CUSTOM)
+            .decoration(TextDecoration.ITALIC, false);
+
+    public static Component flagsDialogTitle(String player) {
+        return Component.text(player, CUSTOM, TextDecoration.BOLD)
+                .append(Component.text(" » ", NamedTextColor.DARK_GRAY))
+                .append(Component.text("Flags", NamedTextColor.WHITE));
+    }
+
+    /** Counts per check, then the newest flags with their details. */
+    public static Component flagsDialogBody(me.sbpro.cyberstaff.anticheat.FlagSummary summary,
+                                            List<me.sbpro.cyberstaff.anticheat.Flag> recent) {
+        if (summary == null && recent.isEmpty()) {
+            return Component.text("No anticheat flags.", NamedTextColor.GRAY);
+        }
+
+        var builder = Component.text();
+        if (summary != null) {
+            builder.append(Component.text("Flags (" + summary.total() + "):", CUSTOM, TextDecoration.BOLD));
+            summary.counts().forEach((check, count) -> builder
+                    .append(Component.newline())
+                    .append(Component.text(check.displayName() + ": ", NamedTextColor.WHITE))
+                    .append(Component.text(count, CUSTOM)));
+        }
+
+        if (!recent.isEmpty()) {
+            builder.append(Component.newline()).append(Component.newline())
+                    .append(Component.text("Newest:", CUSTOM, TextDecoration.BOLD));
+            for (me.sbpro.cyberstaff.anticheat.Flag flag : recent) {
+                builder.append(Component.newline())
+                        .append(Component.text(flag.check().displayName(), CUSTOM))
+                        .append(Component.text(" - " + flag.details(), NamedTextColor.WHITE))
+                        .append(Component.text(" (" + timeAgo(flag.createdAt()) + ")", NamedTextColor.GRAY));
+            }
+        }
+        return builder.build();
+    }
+
+    public static final Component CLEAR_FLAGS_TITLE = Component.text("Clear Flags", NamedTextColor.RED, TextDecoration.BOLD);
+
+    public static Component clearFlagsBody(String player, int count) {
+        return Component.text("Remove all ", NamedTextColor.WHITE)
+                .append(Component.text(count, CUSTOM))
+                .append(Component.text(" anticheat flag" + (count == 1 ? "" : "s") + " on ", NamedTextColor.WHITE))
+                .append(Component.text(player, CUSTOM))
+                .append(Component.text("? This cannot be undone.", NamedTextColor.WHITE));
+    }
+
+    public static Component flagsCleared(String player, int count) {
+        return PREFIX
+                .append(Component.text("Cleared ", NamedTextColor.WHITE))
+                .append(Component.text(count, CUSTOM))
+                .append(Component.text(" flag" + (count == 1 ? "" : "s") + " on ", NamedTextColor.WHITE))
+                .append(Component.text(player, CUSTOM))
+                .append(Component.text(".", NamedTextColor.WHITE));
+    }
+
+    // Flags section in /sus lore and the SUS dialog (under Reports)
+
+    public static final Component SUS_FLAGS_HEADER = Component.text("Flags:", CUSTOM, TextDecoration.BOLD)
+            .decoration(TextDecoration.ITALIC, false);
+
+    /** Flags section for the SUS dialog body (empty if none). */
+    public static Component susDialogFlags(java.util.Map<String, Integer> counts) {
+        if (counts.isEmpty()) {
+            return Component.empty();
+        }
+        var builder = Component.text()
+                .append(Component.newline())
+                .append(Component.newline())
+                .append(Component.text("Flags:", CUSTOM, TextDecoration.BOLD));
+        counts.forEach((check, count) -> builder
+                .append(Component.newline())
+                .append(Component.text(check + ": ", NamedTextColor.WHITE))
+                .append(Component.text(count, CUSTOM)));
+        return builder.build();
+    }
+
+    // ============================================================
+    // /players
+    // ============================================================
+
+    public static Component playersUsage(String label) {
+        return usage("/" + label + " [player]");
+    }
+
+    public static Component playersTitle(int page) {
+        return Component.text("PLAYERS ", CUSTOM, TextDecoration.BOLD)
+                .append(Component.text("» ", NamedTextColor.DARK_GRAY))
+                .append(Component.text(page, NamedTextColor.WHITE));
+    }
+
+    public static Component playersCount(int players) {
+        return Component.text("Listed players: ", NamedTextColor.WHITE)
+                .append(Component.text(players, CUSTOM))
+                .decoration(TextDecoration.ITALIC, false);
+    }
+
+    // ============================================================
+    // /staff hub
+    // ============================================================
+
+    public static final Component HUB_TITLE = Component.text("Staff Hub", CUSTOM, TextDecoration.BOLD);
+
+    public static Component hubBody(boolean staffMode, boolean vanished, boolean staffChat) {
+        return Component.text()
+                .append(Component.text("Everything you need as staff in one place.", NamedTextColor.WHITE))
+                .append(Component.newline()).append(Component.newline())
+                .append(Component.text("Staff mode: ", NamedTextColor.WHITE)).append(onOff(staffMode))
+                .append(Component.text("   Vanished: ", NamedTextColor.WHITE)).append(onOff(vanished))
+                .append(Component.text("   Staff chat: ", NamedTextColor.WHITE)).append(onOff(staffChat))
+                .build();
+    }
+
+    private static Component onOff(boolean on) {
+        return on ? Component.text("On", NamedTextColor.GREEN) : Component.text("Off", NamedTextColor.RED);
+    }
+
+    /** "Staff Mode: On" */
+    public static Component hubToggle(String label, boolean on) {
+        return Component.text(label + ": ", NamedTextColor.WHITE).append(onOff(on));
+    }
+
+    /** Greyed out when it needs staff mode and you're not in it. */
+    public static Component hubButton(String label, boolean available) {
+        return Component.text(label, available ? CUSTOM : NamedTextColor.GRAY);
+    }
+
+    public static Component hubChatLock(boolean locked) {
+        return Component.text("Chat: ", NamedTextColor.WHITE)
+                .append(locked ? Component.text("Locked", NamedTextColor.RED) : Component.text("Open", NamedTextColor.GREEN));
+    }
+
+    // Head lore
+
+    /** Green under 25%, yellow under 50%, gold under 75%, red above. */
+    public static TextColor likelihoodColour(int percent) {
+        if (percent < 25) {
+            return NamedTextColor.GREEN;
+        }
+        if (percent < 50) {
+            return NamedTextColor.YELLOW;
+        }
+        if (percent < 75) {
+            return NamedTextColor.GOLD;
+        }
+        return NamedTextColor.RED;
+    }
+
+    public static Component headLikelihood(int percent) {
+        return Component.text("Cheating likelihood: ", NamedTextColor.WHITE)
+                .append(Component.text(percent + "%", likelihoodColour(percent), TextDecoration.BOLD))
+                .decoration(TextDecoration.ITALIC, false);
+    }
+
+    public static Component headOnline(boolean online) {
+        return Component.text("Online: ", NamedTextColor.WHITE)
+                .append(online
+                        ? Component.text("Yes", NamedTextColor.GREEN)
+                        : Component.text("No", NamedTextColor.RED))
+                .decoration(TextDecoration.ITALIC, false);
+    }
+
+    public static Component headPunishment(OffenceRecord active) {
+        return Component.text("Punishment: ", NamedTextColor.WHITE)
+                .append(active == null
+                        ? Component.text("None", NamedTextColor.GREEN)
+                        : Component.text(punishmentShort(active), NamedTextColor.RED))
+                .decoration(TextDecoration.ITALIC, false);
+    }
+
+    public static final Component SUS_NOTES_HEADER = Component.text("SUS reasons:", CUSTOM, TextDecoration.BOLD)
+            .decoration(TextDecoration.ITALIC, false);
+
+    /** Online, but no SUS reasons, reports or flags. */
+    public static Component playersCleanName(String player) {
+        return Component.text(player, NamedTextColor.GRAY).decoration(TextDecoration.ITALIC, false);
+    }
+
+    // Sort
+
+    public static final Component SORT_TITLE = Component.text("Sort Players", CUSTOM, TextDecoration.BOLD);
+
+    public static final Component SORT_ITEM = Component.text("Sort", CUSTOM, TextDecoration.BOLD)
+            .decoration(TextDecoration.ITALIC, false);
+
+    public static final Component SORT_ITEM_LORE = Component.text("Click to change how players are sorted.", NamedTextColor.WHITE)
+            .decoration(TextDecoration.ITALIC, false);
+
+    public static Component sortCurrent(String label) {
+        return Component.text("Sorted by: ", NamedTextColor.GRAY)
+                .append(Component.text(label, NamedTextColor.WHITE))
+                .decoration(TextDecoration.ITALIC, false);
+    }
+
+    public static Component sortOption(String label, boolean selected) {
+        return Component.text(label, selected ? NamedTextColor.GREEN : CUSTOM, TextDecoration.BOLD)
+                .decoration(TextDecoration.ITALIC, false);
+    }
+
+    public static Component sortDescription(String description) {
+        return Component.text(description, NamedTextColor.WHITE).decoration(TextDecoration.ITALIC, false);
+    }
+
+    public static final Component SORT_SELECTED = Component.text("Currently selected", NamedTextColor.GREEN)
+            .decoration(TextDecoration.ITALIC, false);
+
+    public static final Component SORT_CLICK = Component.text("Click to sort by this", CUSTOM)
+            .decoration(TextDecoration.ITALIC, false);
+
+    public static final Component TAKE_ACTION_ITEM = Component.text("Take Action", NamedTextColor.RED, TextDecoration.BOLD)
+            .decoration(TextDecoration.ITALIC, false);
+
+    public static final Component TAKE_ACTION_LORE = Component.text("Pick a player and punish them (/offend).", NamedTextColor.WHITE)
+            .decoration(TextDecoration.ITALIC, false);
+
+    /** Status, active punishment, and how many SUS reasons / reports / flags they have. */
+    public static Component playerDialogBody(boolean online, boolean frozen, OffenceRecord active, int likelihood,
+                                             int susReasons, int reports, int flags) {
+        var builder = Component.text()
+                .append(Component.text("Cheating likelihood: ", NamedTextColor.WHITE))
+                .append(Component.text(likelihood + "%", likelihoodColour(likelihood), TextDecoration.BOLD))
+                .append(Component.newline())
+                .append(Component.text("Status: ", NamedTextColor.WHITE))
+                .append(online
+                        ? Component.text("Online", NamedTextColor.GREEN)
+                        : Component.text("Offline", NamedTextColor.RED));
+        if (online) {
+            builder.append(Component.newline())
+                    .append(Component.text("Frozen: ", NamedTextColor.WHITE))
+                    .append(frozen
+                            ? Component.text("Yes", NamedTextColor.RED)
+                            : Component.text("No", NamedTextColor.GREEN));
+        }
+        builder.append(Component.newline())
+                .append(Component.text("Punishment: ", NamedTextColor.WHITE))
+                .append(active == null
+                        ? Component.text("None", NamedTextColor.GREEN)
+                        : Component.text(punishmentShort(active), NamedTextColor.RED));
+        return builder
+                .append(Component.newline())
+                .append(Component.text("SUS reasons: ", NamedTextColor.WHITE))
+                .append(Component.text(susReasons, CUSTOM))
+                .append(Component.newline())
+                .append(Component.text("Reports: ", NamedTextColor.WHITE))
+                .append(Component.text(reports, CUSTOM))
+                .append(Component.newline())
+                .append(Component.text("Flags: ", NamedTextColor.WHITE))
+                .append(Component.text(flags, CUSTOM))
+                .build();
+    }
+
+    /** "Ban - Hacking (60 Days, until 31/01/2027 14:00)" */
+    private static String punishmentShort(OffenceRecord record) {
+        if (record.punishmentType() == me.sbpro.cyberstaff.punishment.PunishmentType.WARNING) {
+            return "Warning - " + record.reasonName();
+        }
+        return record.punishmentType().getDisplayName() + " - " + record.reasonName() + " (" + durationText(record) + ")";
+    }
+
+    // SUS clear all
+
+    public static final Component CLEAR_SUS_TITLE = Component.text("Clear SUS Reasons", NamedTextColor.RED, TextDecoration.BOLD);
+
+    public static Component clearSusBody(String player, int count) {
+        return Component.text("Remove all ", NamedTextColor.WHITE)
+                .append(Component.text(count, CUSTOM))
+                .append(Component.text(" SUS reason" + (count == 1 ? "" : "s") + " on ", NamedTextColor.WHITE))
+                .append(Component.text(player, CUSTOM))
+                .append(Component.text("? This cannot be undone.", NamedTextColor.WHITE));
+    }
+
+    public static Component susCleared(String player, int count) {
+        return PREFIX
+                .append(Component.text("Cleared ", NamedTextColor.WHITE))
+                .append(Component.text(count, CUSTOM))
+                .append(Component.text(" SUS reason" + (count == 1 ? "" : "s") + " on ", NamedTextColor.WHITE))
+                .append(Component.text(player, CUSTOM))
+                .append(Component.text(".", NamedTextColor.WHITE));
+    }
+
+    // Offences dialog
+
+    public static Component offencesActive(OffenceRecord active) {
+        return Component.text("Active: ", CUSTOM, TextDecoration.BOLD)
+                .append(active == null
+                        ? Component.text("None", NamedTextColor.GREEN).decoration(TextDecoration.BOLD, false)
+                        : Component.text(punishmentShort(active), NamedTextColor.RED).decoration(TextDecoration.BOLD, false));
+    }
+
+    public static Component offencesHistoryHeader(int count) {
+        return Component.text("History (" + count + "):", CUSTOM, TextDecoration.BOLD);
+    }
+
+    /** "#2 Hacking - 60 Days Ban - SBPro - 01/12/2026 Active" */
+    public static Component offenceLine(OffenceRecord record) {
+        Component status;
+        if (record.removed()) {
+            status = STATUS_REMOVED;
+        } else if (record.replaced()) {
+            status = STATUS_REPLACED;
+        } else if (record.expired()) {
+            status = STATUS_EXPIRED;
+        } else if (record.active()) {
+            status = STATUS_ACTIVE;
+        } else {
+            status = STATUS_COMPLETED;
+        }
+        return Component.text("#" + record.offenceNumber() + " ", NamedTextColor.GRAY)
+                .append(Component.text(record.reasonName(), NamedTextColor.WHITE))
+                .append(Component.text(" - " + punishmentText(record.punishmentType(), record.duration()), NamedTextColor.WHITE))
+                .append(Component.text(" - " + record.staffName() + " - " + formatDate(record.startedAt()) + " ", NamedTextColor.GRAY))
+                .append(status);
+    }
+
+    public static final Component RESET_HISTORY_TITLE = Component.text("Reset History", NamedTextColor.RED, TextDecoration.BOLD);
+
+    public static Component resetHistoryBody(String player) {
+        return Component.text("Delete ", NamedTextColor.WHITE)
+                .append(Component.text(player, CUSTOM))
+                .append(Component.text("'s whole offence history? Their next offence starts at #1 again. This cannot be undone.",
+                        NamedTextColor.WHITE));
+    }
+
+    // ============================================================
+    // /offend menu
+    // ============================================================
+
+    public static Component offendPlayersTitle(int page) {
+        return Component.text("PUNISH ", NamedTextColor.RED, TextDecoration.BOLD)
+                .append(Component.text("» ", NamedTextColor.DARK_GRAY))
+                .append(Component.text("Pick a player (" + page + ")", NamedTextColor.WHITE));
+    }
+
+    public static Component offendReasonsTitle(String player) {
+        return Component.text("PUNISH ", NamedTextColor.RED, TextDecoration.BOLD)
+                .append(Component.text("» ", NamedTextColor.DARK_GRAY))
+                .append(Component.text(player, NamedTextColor.WHITE));
+    }
+
+    public static Component offendTiersTitle(String reason) {
+        return Component.text("Tier for: ", NamedTextColor.WHITE)
+                .append(Component.text(reason.length() > 24 ? reason.substring(0, 24) + "..." : reason, CUSTOM));
+    }
+
+    public static final Component OFFEND_CLICK_TO_PICK_PLAYER = Component.text("Click to punish this player.", NamedTextColor.WHITE)
+            .decoration(TextDecoration.ITALIC, false);
+
+    public static final Component OFFEND_OFFLINE_PLAYER_ITEM = Component.text("Offline Player", CUSTOM, TextDecoration.BOLD)
+            .decoration(TextDecoration.ITALIC, false);
+
+    public static final Component OFFEND_OFFLINE_PLAYER_LORE = Component.text("Type the name of a player who isn't online.", NamedTextColor.WHITE)
+            .decoration(TextDecoration.ITALIC, false);
+
+    public static final Component OFFEND_OFFLINE_PLAYER_TITLE = Component.text("Player Name", CUSTOM);
+
+    public static Component offendReasonItem(String name) {
+        return Component.text(name, CUSTOM, TextDecoration.BOLD).decoration(TextDecoration.ITALIC, false);
+    }
+
+    public static Component offendReasonTier(String tier) {
+        return Component.text("Tier: ", NamedTextColor.GRAY)
+                .append(Component.text(tier, NamedTextColor.WHITE))
+                .decoration(TextDecoration.ITALIC, false);
+    }
+
+    public static final Component OFFEND_CLICK_TO_PUNISH = Component.text("Click to punish for this.", NamedTextColor.WHITE)
+            .decoration(TextDecoration.ITALIC, false);
+
+    public static final Component OFFEND_CUSTOM_REASON_ITEM = Component.text("Custom Reason", CUSTOM, TextDecoration.BOLD)
+            .decoration(TextDecoration.ITALIC, false);
+
+    public static final Component OFFEND_CUSTOM_REASON_LORE = Component.text("Type your own reason, then pick its tier.", NamedTextColor.WHITE)
+            .decoration(TextDecoration.ITALIC, false);
+
+    public static final Component OFFEND_CUSTOM_REASON_TITLE = Component.text("Punishment Reason", CUSTOM);
+
+    /** "#2: 1 Day Mute" */
+    public static Component offendTierLine(int offence, String punishment) {
+        return Component.text("#" + offence + ": ", NamedTextColor.GRAY)
+                .append(Component.text(punishment, NamedTextColor.WHITE))
+                .decoration(TextDecoration.ITALIC, false);
+    }
+
+    public static final Component OFFEND_CLICK_TO_PICK_TIER = Component.text("Click to use this tier.", NamedTextColor.WHITE)
+            .decoration(TextDecoration.ITALIC, false);
+
+    public static final Component OFFEND_CONFIRM_TITLE = Component.text("Confirm Punishment", NamedTextColor.RED, TextDecoration.BOLD);
+    public static final Component OFFEND_CONFIRM = Component.text("Punish", NamedTextColor.RED);
+
+    public static Component offendConfirmBody(String player, String reason, String tier, int offence, String punishment) {
+        return Component.text()
+                .append(Component.text("Player: ", NamedTextColor.WHITE)).append(Component.text(player, CUSTOM))
+                .append(Component.newline())
+                .append(Component.text("Reason: ", NamedTextColor.WHITE)).append(Component.text(reason, CUSTOM))
+                .append(Component.newline())
+                .append(Component.text("Tier: ", NamedTextColor.WHITE)).append(Component.text(tier, CUSTOM))
+                .append(Component.newline())
+                .append(Component.text("Offence: ", NamedTextColor.WHITE)).append(Component.text("#" + offence, CUSTOM))
+                .append(Component.newline())
+                .append(Component.text("Punishment: ", NamedTextColor.WHITE)).append(Component.text(punishment, NamedTextColor.RED))
+                .build();
+    }
 
     private Messages() {
     }

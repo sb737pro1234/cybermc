@@ -81,8 +81,7 @@ public final class ReportListener implements Listener {
                 }
                 UUID target = holder.playerAt(slot);
                 if (target != null) {
-                    plugin.getSusMenus().openPlayerDialog(player,
-                            new SusPlayer(target, menus.nameOf(target), List.of()));
+                    plugin.getPlayersMenus().openPlayer(player, target, menus.nameOf(target));
                 }
             }
         }

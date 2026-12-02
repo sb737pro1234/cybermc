@@ -44,7 +44,7 @@ public final class ReportCommand implements CommandExecutor, TabCompleter {
                 player.sendMessage(Messages.NO_PERMISSION);
                 return true;
             }
-            menus.openList(player, 0);
+            plugin.getPlayersMenus().refreshAndOpenList(player);
             return true;
         }
 

@@ -40,30 +40,6 @@ public final class SusCommand implements CommandExecutor, TabCompleter {
         return handle(sender, args);
     }
 
-    /**
-     * Handles /offence sus ...
-     *
-     * The supplied args still contain "sus" at index 0.
-     */
-    public boolean executeFromOffence(
-            CommandSender sender,
-            String[] args
-    ) {
-
-        if (args.length == 0
-                || !args[0].equalsIgnoreCase("sus")) {
-            return false;
-        }
-
-        String[] susArgs = Arrays.copyOfRange(
-                args,
-                1,
-                args.length
-        );
-
-        return handle(sender, susArgs);
-    }
-
     private boolean handle(
             CommandSender sender,
             String[] args
@@ -138,11 +114,7 @@ public final class SusCommand implements CommandExecutor, TabCompleter {
                                     return;
                                 }
 
-                                SusMenu.open(
-                                        player,
-                                        manager,
-                                        0
-                                );
+                                plugin.getPlayersMenus().openList(player, 0);
                             }
                     );
                 });
@@ -524,28 +496,6 @@ public final class SusCommand implements CommandExecutor, TabCompleter {
         return complete(sender, args);
     }
 
-    /**
-     * Tab completion for /offence sus ...
-     */
-    public List<String> tabCompleteFromOffence(
-            CommandSender sender,
-            String[] args
-    ) {
-
-        if (args.length == 0
-                || !args[0].equalsIgnoreCase("sus")) {
-            return List.of();
-        }
-
-        String[] susArgs = Arrays.copyOfRange(
-                args,
-                1,
-                args.length
-        );
-
-        return complete(sender, susArgs);
-    }
-
     private List<String> complete(
             CommandSender sender,
             String[] args
@@ -709,10 +659,9 @@ public final class SusCommand implements CommandExecutor, TabCompleter {
         String lower =
                 input.toLowerCase(Locale.ROOT);
 
-        return plugin.getReasonManager()
-                .all()
+        return SusReasons.ALL
                 .stream()
-                .map(PunishmentReason::displayName)
+                .map(SusReasons.Reason::name)
                 .filter(name ->
                         name.toLowerCase(Locale.ROOT)
                                 .startsWith(lower)

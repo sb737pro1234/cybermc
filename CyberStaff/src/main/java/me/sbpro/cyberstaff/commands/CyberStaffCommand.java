@@ -35,6 +35,7 @@ public class CyberStaffCommand implements CommandExecutor {
 
         plugin.getPunishmentConfig().reload();
         plugin.getReasonManager().reload();
+        plugin.getAnticheatConfig().reload();
 
         sender.sendMessage(Messages.RELOAD_SUCCESS);
         return true;

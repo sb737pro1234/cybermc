@@ -43,6 +43,12 @@ public final class VanishManager {
 
     private BukkitTask actionBarTask;
 
+    /** Shown while vanished (stacks with the STAFF MODE / STAFF CHAT bars). */
+    private final net.kyori.adventure.bossbar.BossBar bossBar = net.kyori.adventure.bossbar.BossBar.bossBar(
+            Messages.VANISH_BOSSBAR, 1f,
+            net.kyori.adventure.bossbar.BossBar.Color.PURPLE,
+            net.kyori.adventure.bossbar.BossBar.Overlay.PROGRESS);
+
     public VanishManager(CyberStaff plugin) {
         this.plugin = plugin;
         this.file = new File(plugin.getDataFolder(), "vanish.yml");
@@ -50,15 +56,7 @@ public final class VanishManager {
     }
 
     public void start() {
-        // Action bar messages fade after ~2s, so resend every second.
-        actionBarTask = Bukkit.getScheduler().runTaskTimer(plugin, () -> {
-            for (UUID uuid : vanished.keySet()) {
-                Player player = Bukkit.getPlayer(uuid);
-                if (player != null) {
-                    player.sendActionBar(Messages.VANISH_ACTION_BAR);
-                }
-            }
-        }, 0L, 20L);
+        // The VANISHED boss bar is shown/hidden when vanishing; nothing to repeat.
     }
 
     public void shutdown() {
@@ -71,6 +69,7 @@ public final class VanishManager {
             Player player = Bukkit.getPlayer(uuid);
             if (player != null) {
                 reveal(player);
+                player.hideBossBar(bossBar);
             }
         }
         vanished.clear();
@@ -90,6 +89,18 @@ public final class VanishManager {
 
     public boolean isVanished(Player player) {
         return vanished.containsKey(player.getUniqueId());
+    }
+
+    /** Players who can't unvanish right now (staff mode). */
+    private java.util.function.Predicate<Player> unvanishLock = player -> false;
+
+    public void setUnvanishLock(java.util.function.Predicate<Player> lock) {
+        this.unvanishLock = lock;
+    }
+
+    /** Vanished and not allowed to unvanish (in staff mode). Settings can still be changed. */
+    public boolean isLocked(Player player) {
+        return isVanished(player) && unvanishLock.test(player);
     }
 
     /** True if the viewer is allowed to see the target. */
@@ -112,6 +123,14 @@ public final class VanishManager {
     // ------------------------------------------------------------ TOGGLE
 
     public void vanish(Player player) {
+        vanish(player, true);
+    }
+
+    /**
+     * @param announce send the fake [-] leave message to players who can't see them
+     *                 (false when they've only just joined and nobody saw a join message)
+     */
+    public void vanish(Player player, boolean announce) {
         if (isVanished(player)) {
             return;
         }
@@ -130,7 +149,7 @@ public final class VanishManager {
                 online.sendMessage(Messages.vanishStaffNotice(player.getName(), true));
             } else {
                 online.hidePlayer(plugin, player);
-                if (announcesJoinLeave(player)) {
+                if (announce && announcesJoinLeave(player)) {
                     online.sendMessage(Messages.fakeQuitMessage(player.displayName()));
                 }
             }
@@ -138,7 +157,7 @@ public final class VanishManager {
 
         player.setCollidable(false);
         player.setSleepingIgnored(true);
-        player.sendActionBar(Messages.VANISH_ACTION_BAR);
+        player.showBossBar(bossBar);
     }
 
     public void unvanish(Player player) {
@@ -171,7 +190,7 @@ public final class VanishManager {
             }
         }
 
-        player.sendActionBar(net.kyori.adventure.text.Component.empty());
+        player.hideBossBar(bossBar);
     }
 
     /** Shows the player to everyone and restores normal collision. */
@@ -184,6 +203,7 @@ public final class VanishManager {
         player.setCollidable(true);
         player.setSleepingIgnored(false);
         player.removeMetadata(METADATA_KEY, plugin);
+        player.hideBossBar(bossBar);
     }
 
     /** Hides every vanished player the joining player is not allowed to see. */

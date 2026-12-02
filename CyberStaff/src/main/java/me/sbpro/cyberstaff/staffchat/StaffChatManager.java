@@ -28,6 +28,12 @@ public final class StaffChatManager {
 
     private BukkitTask actionBarTask;
 
+    /** Shown while staff chat is on (stacks with the STAFF MODE / VANISHED bars). */
+    private final net.kyori.adventure.bossbar.BossBar bossBar = net.kyori.adventure.bossbar.BossBar.bossBar(
+            Messages.STAFF_CHAT_BOSSBAR, 1f,
+            net.kyori.adventure.bossbar.BossBar.Color.GREEN,
+            net.kyori.adventure.bossbar.BossBar.Overlay.PROGRESS);
+
     public StaffChatManager(
             CyberStaff plugin
     ) {
@@ -37,8 +43,8 @@ public final class StaffChatManager {
     public void start() {
 
         /*
-         * Keep the action bar visible permanently
-         * while staff chat is enabled.
+         * Forget players who left (the STAFF CHAT boss bar
+         * is shown/hidden when toggling).
          */
         actionBarTask =
                 Bukkit.getScheduler().runTaskTimer(
@@ -57,9 +63,6 @@ public final class StaffChatManager {
                                     continue;
                                 }
 
-                                player.sendActionBar(
-                                        actionBar()
-                                );
                             }
                         },
                         0L,
@@ -74,6 +77,12 @@ public final class StaffChatManager {
             actionBarTask = null;
         }
 
+        for (UUID uuid : enabled) {
+            Player player = Bukkit.getPlayer(uuid);
+            if (player != null) {
+                player.hideBossBar(bossBar);
+            }
+        }
         enabled.clear();
     }
 
@@ -103,10 +112,12 @@ public final class StaffChatManager {
         if (enabled.contains(uuid)) {
 
             enabled.remove(uuid);
+            player.hideBossBar(bossBar);
 
         } else {
 
             enabled.add(uuid);
+            player.showBossBar(bossBar);
         }
     }
 
@@ -117,6 +128,7 @@ public final class StaffChatManager {
         enabled.remove(
                 player.getUniqueId()
         );
+        player.hideBossBar(bossBar);
     }
 
     public void disable(
