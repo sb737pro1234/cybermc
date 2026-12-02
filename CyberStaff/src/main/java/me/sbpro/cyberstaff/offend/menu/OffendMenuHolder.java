@@ -15,7 +15,7 @@ import java.util.UUID;
  *
  * Bottom row: 45 previous, 48 back, 49 anvil, 53 next.
  */
-public final class OffendMenuHolder implements InventoryHolder {
+public final class OffendMenuHolder implements InventoryHolder, me.sbpro.cyberstaff.util.EscBack {
 
     public static final int PER_PAGE = 45;
     public static final int SLOT_PREVIOUS = 45;
@@ -85,5 +85,35 @@ public final class OffendMenuHolder implements InventoryHolder {
     @Override
     public Inventory getInventory() {
         return inventory;
+    }
+
+    /** Where Back/Esc goes from the reasons (and tiers) menu; null = the player picker. */
+    private Runnable back;
+
+    public OffendMenuHolder back(Runnable back) {
+        this.back = back;
+        return this;
+    }
+
+    public Runnable back() {
+        return back;
+    }
+
+    /** Esc: same as the Back button (the player picker has none, so it just closes). */
+    @Override
+    public void onEsc(org.bukkit.entity.Player player) {
+        OffendMenus menus = org.bukkit.plugin.java.JavaPlugin.getPlugin(me.sbpro.cyberstaff.CyberStaff.class).getOffendMenus();
+        switch (type) {
+            case REASONS -> {
+                if (back != null) {
+                    back.run();
+                } else {
+                    menus.openPlayers(player, 0);
+                }
+            }
+            case TIERS -> menus.openReasons(player, targetUuid, targetName, 0, back);
+            case PLAYERS -> {
+            }
+        }
     }
 }

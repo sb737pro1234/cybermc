@@ -4,7 +4,7 @@ import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryHolder;
 
 public final class SusConfirmHolder
-        implements InventoryHolder {
+        implements InventoryHolder, me.sbpro.cyberstaff.util.EscBack {
 
     private final SusPlayer player;
     private final SusNote note;
@@ -30,5 +30,11 @@ public final class SusConfirmHolder
     @Override
     public Inventory getInventory() {
         return inventory;
+    }
+
+    /** Esc: same as the Back button. */
+    @Override
+    public void onEsc(org.bukkit.entity.Player player) {
+        org.bukkit.plugin.java.JavaPlugin.getPlugin(me.sbpro.cyberstaff.CyberStaff.class).getSusMenus().openNoteMenu(player, this.player, SusNoteMenuHolder.Mode.REMOVE);
     }
 }

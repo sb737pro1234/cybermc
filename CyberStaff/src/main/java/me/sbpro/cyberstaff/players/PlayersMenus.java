@@ -18,6 +18,7 @@ import me.sbpro.cyberstaff.report.Report;
 import me.sbpro.cyberstaff.sus.SusNote;
 import me.sbpro.cyberstaff.sus.SusNoteMenuHolder;
 import me.sbpro.cyberstaff.sus.SusPlayer;
+import me.sbpro.cyberstaff.util.MenuReturn;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.ClickCallback;
 import org.bukkit.Bukkit;
@@ -141,8 +142,7 @@ public final class PlayersMenus {
             inventory.setItem(PlayersMenuHolder.SLOT_ADD_SUS, item(Material.LIME_DYE, Messages.SUS_ADD_NOTE_ITEM,
                     List.of(Messages.SUS_ADD_NOTE_LORE)));
         }
-        inventory.setItem(PlayersMenuHolder.SLOT_SORT, item(Material.HOPPER, Messages.SORT_ITEM,
-                List.of(Messages.sortCurrent(sortOf(viewer).label()), Messages.SORT_ITEM_LORE)));
+        inventory.setItem(PlayersMenuHolder.SLOT_SORT, item(sortOf(viewer).icon(), Messages.SORT_ITEM, sortLore(viewer)));
         inventory.setItem(PlayersMenuHolder.SLOT_PAGE, item(Material.BOOK, Messages.susPage(page + 1, holder.lastPage() + 1),
                 List.of(Messages.playersCount(count))));
         inventory.setItem(PlayersMenuHolder.SLOT_TAKE_ACTION, item(Material.IRON_SWORD, Messages.TAKE_ACTION_ITEM,
@@ -164,29 +164,24 @@ public final class PlayersMenus {
         sorts.put(viewer.getUniqueId(), sort);
     }
 
-    /** Hopper with the 5 ways to sort; the current one glows. */
-    public void openSortMenu(Player viewer) {
-        PlayersSortHolder holder = new PlayersSortHolder();
-        Inventory inventory = Bukkit.createInventory(holder, org.bukkit.event.inventory.InventoryType.HOPPER, Messages.SORT_TITLE);
-        holder.setInventory(inventory);
-
-        PlayersSort current = sortOf(viewer);
+    /** Left click: next sort. Right click: previous sort. */
+    public void cycleSort(Player viewer, boolean backwards) {
         PlayersSort[] values = PlayersSort.values();
-        for (int slot = 0; slot < values.length; slot++) {
-            PlayersSort sort = values[slot];
-            ItemStack option = item(sort.icon(), Messages.sortOption(sort.label(), sort == current),
-                    List.of(Messages.sortDescription(sort.description()),
-                            sort == current ? Messages.SORT_SELECTED : Messages.SORT_CLICK));
-            if (sort == current) {
-                ItemMeta meta = option.getItemMeta();
-                meta.setEnchantmentGlintOverride(true);
-                option.setItemMeta(meta);
-            }
-            inventory.setItem(slot, option);
-        }
-        viewer.openInventory(inventory);
+        int index = sortOf(viewer).ordinal() + (backwards ? -1 : 1);
+        setSort(viewer, values[(index + values.length) % values.length]);
     }
 
+    /** Sort button lore: every sort, the current one highlighted. */
+    private List<Component> sortLore(Player viewer) {
+        PlayersSort current = sortOf(viewer);
+        List<Component> lore = new ArrayList<>();
+        for (PlayersSort sort : PlayersSort.values()) {
+            lore.add(Messages.sortLine(sort.label(), sort == current));
+        }
+        lore.add(Component.empty());
+        lore.add(Messages.SORT_ITEM_LORE);
+        return lore;
+    }
     // ---------------------------------------------------------------- who's listed
 
     /**
@@ -338,11 +333,11 @@ public final class PlayersMenus {
 
         buttons.add(onlineButton("View Inventory", "Open their inventory (/invsee).", isOnline, staff -> {
             staff.closeDialog();
-            staff.performCommand("invsee " + targetName);
+            MenuReturn.open(staff, () -> staff.performCommand("invsee " + targetName), () -> openPlayer(staff, uuid, targetName));
         }));
         buttons.add(onlineButton("View Ender Chest", "Open their ender chest.", isOnline, staff -> {
             staff.closeDialog();
-            staff.performCommand("enderchest " + targetName);
+            MenuReturn.open(staff, () -> staff.performCommand("enderchest " + targetName), () -> openPlayer(staff, uuid, targetName));
         }));
         buttons.add(onlineButton("Spectate", "Spectate this player (/spectate).", isOnline, staff -> {
             staff.closeDialog();
@@ -365,7 +360,7 @@ public final class PlayersMenus {
         buttons.add(button("Punish", "Pick a reason and punish them (/offend).", staff -> {
             staff.closeDialog();
             if (staff.hasPermission("cyber.staff") && plugin.getStaffModeManager().require(staff)) {
-                plugin.getOffendMenus().openReasons(staff, uuid, targetName, 0);
+                plugin.getOffendMenus().openReasons(staff, uuid, targetName, 0, () -> openPlayer(staff, uuid, targetName));
             }
         }));
 
@@ -415,7 +410,7 @@ public final class PlayersMenus {
                 staff.sendMessage(Messages.REPORT_SELF);
                 return;
             }
-            plugin.getReportMenus().openQuick(staff, uuid, name);
+            MenuReturn.open(staff, () -> plugin.getReportMenus().openQuick(staff, uuid, name), () -> openReports(staff, uuid, name));
         }));
         if (!reports.isEmpty()) {
             int count = reports.size();

@@ -1309,6 +1309,11 @@ public final class Messages {
 
     public static final Component HUB_TITLE = Component.text("Staff Hub", CUSTOM, TextDecoration.BOLD);
 
+    public static final Component HUB_LOST_ITEMS_TITLE = Component.text("Lost Items", CUSTOM, TextDecoration.BOLD);
+
+    public static final Component HUB_LOST_ITEMS_BODY = Component.text(
+            "Where were the items lost? Pick one to see the items, take them or give them back.", NamedTextColor.WHITE);
+
     public static Component hubBody(boolean staffMode, boolean vanished, boolean staffChat) {
         return Component.text()
                 .append(Component.text("Everything you need as staff in one place.", NamedTextColor.WHITE))
@@ -1386,35 +1391,19 @@ public final class Messages {
 
     // Sort
 
-    public static final Component SORT_TITLE = Component.text("Sort Players", CUSTOM, TextDecoration.BOLD);
-
     public static final Component SORT_ITEM = Component.text("Sort", CUSTOM, TextDecoration.BOLD)
             .decoration(TextDecoration.ITALIC, false);
 
-    public static final Component SORT_ITEM_LORE = Component.text("Click to change how players are sorted.", NamedTextColor.WHITE)
+    public static final Component SORT_ITEM_LORE = Component.text("Left click: next  |  Right click: previous", NamedTextColor.GRAY)
             .decoration(TextDecoration.ITALIC, false);
 
-    public static Component sortCurrent(String label) {
-        return Component.text("Sorted by: ", NamedTextColor.GRAY)
-                .append(Component.text(label, NamedTextColor.WHITE))
+    /** "▶ Most Flags" (selected, green) or "  Name A-Z" (grey). */
+    public static Component sortLine(String label, boolean selected) {
+        return (selected
+                ? Component.text("▶ " + label, NamedTextColor.GREEN, TextDecoration.BOLD)
+                : Component.text("  " + label, NamedTextColor.GRAY))
                 .decoration(TextDecoration.ITALIC, false);
     }
-
-    public static Component sortOption(String label, boolean selected) {
-        return Component.text(label, selected ? NamedTextColor.GREEN : CUSTOM, TextDecoration.BOLD)
-                .decoration(TextDecoration.ITALIC, false);
-    }
-
-    public static Component sortDescription(String description) {
-        return Component.text(description, NamedTextColor.WHITE).decoration(TextDecoration.ITALIC, false);
-    }
-
-    public static final Component SORT_SELECTED = Component.text("Currently selected", NamedTextColor.GREEN)
-            .decoration(TextDecoration.ITALIC, false);
-
-    public static final Component SORT_CLICK = Component.text("Click to sort by this", CUSTOM)
-            .decoration(TextDecoration.ITALIC, false);
-
     public static final Component TAKE_ACTION_ITEM = Component.text("Take Action", NamedTextColor.RED, TextDecoration.BOLD)
             .decoration(TextDecoration.ITALIC, false);
 

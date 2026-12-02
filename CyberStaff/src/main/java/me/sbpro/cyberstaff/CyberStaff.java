@@ -30,6 +30,8 @@ import me.sbpro.cyberstaff.anticheat.checks.WorldChecks;
 import me.sbpro.cyberstaff.anticheat.menu.FlagsCommand;
 import me.sbpro.cyberstaff.staff.StaffCommand;
 import me.sbpro.cyberstaff.util.CommandPriority;
+import me.sbpro.cyberstaff.util.MenuReturn;
+import me.sbpro.cyberstaff.staff.StaffHub;
 import me.sbpro.cyberstaff.staffmode.StaffModeCommand;
 import me.sbpro.cyberstaff.staffmode.StaffModeListener;
 import me.sbpro.cyberstaff.staffmode.StaffModeManager;
@@ -83,6 +85,8 @@ public final class CyberStaff extends JavaPlugin {
     private VanishManager vanishManager;
     private FreezeManager freezeManager;
     private PlayersMenus playersMenus;
+    private VanishMenu vanishMenu;
+    private final StaffHub staffHub = new StaffHub(this);
     private OffendMenus offendMenus;
     private ReportMenus reportMenus;
     private InvseeListener invseeListener;
@@ -540,7 +544,8 @@ public final class CyberStaff extends JavaPlugin {
         staffModeManager.setVanish(vanishManager);
         vanishManager.setUnvanishLock(staffModeManager::isActive);
 
-        VanishCommand vanishCommand = new VanishCommand(vanishManager, new VanishMenu(this, vanishManager));
+        this.vanishMenu = new VanishMenu(this, vanishManager);
+        VanishCommand vanishCommand = new VanishCommand(vanishManager, vanishMenu);
         getCommand("vanish").setExecutor(vanishCommand);
         getCommand("vanish").setTabCompleter(vanishCommand);
 
@@ -627,6 +632,9 @@ public final class CyberStaff extends JavaPlugin {
         // Other plugins (e.g. FAWE's /inspect) can't take CyberStaff's command names.
         getServer().getPluginManager().registerEvents(new CommandPriority(this), this);
 
+        // Esc in a menu goes back to the previous one.
+        getServer().getPluginManager().registerEvents(new MenuReturn(this), this);
+
         // After a /reload, staff who were in staff mode carry on in it.
         getServer().getOnlinePlayers().forEach(player -> staffModeManager.resume(player, false));
     }
@@ -698,6 +706,14 @@ public final class CyberStaff extends JavaPlugin {
         if (staffModeManager != null) {
             staffModeManager.shutdown();
         }
+    }
+
+    public StaffHub getStaffHub() {
+        return staffHub;
+    }
+
+    public VanishMenu getVanishMenu() {
+        return vanishMenu;
     }
 
     public PlayersMenus getPlayersMenus() {

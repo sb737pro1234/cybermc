@@ -10,7 +10,7 @@ import java.util.List;
  * Heads fill slots 0-44; 45 = previous page, 49 = back to /sus, 53 = next page.
  */
 public final class SusPlayerPickerHolder
-        implements InventoryHolder {
+        implements InventoryHolder, me.sbpro.cyberstaff.util.EscBack {
 
     public static final int PER_PAGE = 45;
     public static final int SLOT_PREVIOUS = 45;
@@ -44,5 +44,11 @@ public final class SusPlayerPickerHolder
     @Override
     public Inventory getInventory() {
         return null;
+    }
+
+    /** Esc: same as the Back button. */
+    @Override
+    public void onEsc(org.bukkit.entity.Player player) {
+        org.bukkit.plugin.java.JavaPlugin.getPlugin(me.sbpro.cyberstaff.CyberStaff.class).getPlayersMenus().openList(player, 0);
     }
 }

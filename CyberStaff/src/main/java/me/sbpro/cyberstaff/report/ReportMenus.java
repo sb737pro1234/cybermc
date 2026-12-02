@@ -106,6 +106,7 @@ public final class ReportMenus {
     /** "Other": type your own reason in an anvil. */
     public void openCustom(Player reporter, UUID targetUuid, String targetName) {
 
+        java.util.concurrent.atomic.AtomicBoolean done = new java.util.concurrent.atomic.AtomicBoolean();
         new AnvilGUI.Builder()
                 .plugin(plugin)
                 .jsonTitle(GsonComponentSerializer.gson().serialize(Messages.REPORT_CUSTOM_TITLE))
@@ -128,8 +129,16 @@ public final class ReportMenus {
 
                     return List.of(
                             AnvilGUI.ResponseAction.close(),
-                            AnvilGUI.ResponseAction.run(() -> submit(reporter, targetUuid, targetName, reason))
+                            AnvilGUI.ResponseAction.run(() -> {
+                                done.set(true);
+                                submit(reporter, targetUuid, targetName, reason);
+                            })
                     );
+                })
+                .onClose(state -> {
+                    if (!done.get()) {
+                        org.bukkit.Bukkit.getScheduler().runTask(plugin, () -> openReasons(reporter, targetUuid, targetName));
+                    }
                 })
                 .open(reporter);
     }

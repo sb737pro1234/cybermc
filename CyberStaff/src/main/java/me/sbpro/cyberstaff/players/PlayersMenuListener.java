@@ -2,6 +2,7 @@ package me.sbpro.cyberstaff.players;
 
 import me.sbpro.cyberstaff.CyberStaff;
 import me.sbpro.cyberstaff.Messages;
+import me.sbpro.cyberstaff.util.MenuReturn;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -20,22 +21,6 @@ public final class PlayersMenuListener implements Listener {
     }
 
     @EventHandler
-    public void onSortClick(InventoryClickEvent event) {
-        if (!(event.getView().getTopInventory().getHolder(false) instanceof PlayersSortHolder holder)) {
-            return;
-        }
-        event.setCancelled(true);
-        if (event.getWhoClicked() instanceof Player player
-                && event.getClickedInventory() == event.getView().getTopInventory()) {
-            PlayersSort sort = holder.sortAt(event.getSlot());
-            if (sort != null) {
-                menus.setSort(player, sort);
-                menus.openList(player, 0);
-            }
-        }
-    }
-
-    @EventHandler
     public void onClick(InventoryClickEvent event) {
         if (!(event.getView().getTopInventory().getHolder(false) instanceof PlayersMenuHolder holder)) {
             return;
@@ -48,20 +33,25 @@ public final class PlayersMenuListener implements Listener {
         }
 
         int slot = event.getSlot();
+        int page = holder.page();
 
-        if (slot == PlayersMenuHolder.SLOT_PREVIOUS && holder.page() > 0) {
-            menus.openList(player, holder.page() - 1);
-        } else if (slot == PlayersMenuHolder.SLOT_NEXT && holder.page() < holder.lastPage()) {
-            menus.openList(player, holder.page() + 1);
+        if (slot == PlayersMenuHolder.SLOT_PREVIOUS && page > 0) {
+            menus.openList(player, page - 1);
+        } else if (slot == PlayersMenuHolder.SLOT_NEXT && page < holder.lastPage()) {
+            menus.openList(player, page + 1);
         } else if (slot == PlayersMenuHolder.SLOT_SORT) {
-            menus.openSortMenu(player);
+            // Left click: next sort, right click: previous
+            menus.cycleSort(player, event.isRightClick());
+            menus.openList(player, 0);
         } else if (slot == PlayersMenuHolder.SLOT_ADD_SUS && player.hasPermission("cyber.staff.sus.add")) {
             plugin.getSusMenus().openPlayerPicker(player, 0);
         } else if (slot == PlayersMenuHolder.SLOT_TAKE_ACTION) {
             if (!player.hasPermission("cyber.staff")) {
                 player.sendMessage(Messages.NO_PERMISSION);
             } else if (plugin.getStaffModeManager().require(player)) {
-                plugin.getOffendMenus().openPlayers(player, 0);
+                MenuReturn.open(player,
+                        () -> plugin.getOffendMenus().openPlayers(player, 0),
+                        () -> menus.openList(player, page));
             }
         } else {
             PlayersMenuHolder.Entry entry = holder.playerAt(slot);
@@ -73,8 +63,7 @@ public final class PlayersMenuListener implements Listener {
 
     @EventHandler
     public void onDrag(InventoryDragEvent event) {
-        if (event.getView().getTopInventory().getHolder(false) instanceof PlayersMenuHolder
-                || event.getView().getTopInventory().getHolder(false) instanceof PlayersSortHolder) {
+        if (event.getView().getTopInventory().getHolder(false) instanceof PlayersMenuHolder) {
             event.setCancelled(true);
         }
     }

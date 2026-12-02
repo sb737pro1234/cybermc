@@ -14,7 +14,7 @@ import java.util.UUID;
  * REASONS - full reason list + Other (anvil)
  * LIST    - staff /reports list of reported players
  */
-public final class ReportMenuHolder implements InventoryHolder {
+public final class ReportMenuHolder implements InventoryHolder, me.sbpro.cyberstaff.util.EscBack {
 
     public enum Type {
         QUICK,
@@ -94,5 +94,14 @@ public final class ReportMenuHolder implements InventoryHolder {
     @Override
     public Inventory getInventory() {
         return null;
+    }
+
+    /** Esc in the full reason list goes back to the quick hopper. */
+    @Override
+    public void onEsc(org.bukkit.entity.Player player) {
+        if (type == Type.REASONS) {
+            org.bukkit.plugin.java.JavaPlugin.getPlugin(me.sbpro.cyberstaff.CyberStaff.class)
+                    .getReportMenus().openQuick(player, targetUuid, targetName);
+        }
     }
 }

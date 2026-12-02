@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.UUID;
 
 /** The /players list. Bottom row: 45 previous, 47 add SUS reason, 48 sort, 49 page, 51 take action, 53 next. */
-public final class PlayersMenuHolder implements InventoryHolder {
+public final class PlayersMenuHolder implements InventoryHolder, me.sbpro.cyberstaff.util.EscBack {
 
     public static final int PER_PAGE = 45;
     public static final int SLOT_PREVIOUS = 45;
@@ -50,5 +50,11 @@ public final class PlayersMenuHolder implements InventoryHolder {
     @Override
     public Inventory getInventory() {
         return inventory;
+    }
+
+    /** Esc: back to the staff hub. */
+    @Override
+    public void onEsc(org.bukkit.entity.Player player) {
+        org.bukkit.plugin.java.JavaPlugin.getPlugin(me.sbpro.cyberstaff.CyberStaff.class).getStaffHub().open(player);
     }
 }

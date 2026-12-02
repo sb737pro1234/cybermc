@@ -39,7 +39,17 @@ public final class StaffGuideMenus {
 
     // ------------------------------------------------------------------ MAIN
 
+    /** Players who opened the guide from the staff hub: Close/Esc on the main page takes them back there. */
+    private static final java.util.Map<java.util.UUID, Runnable> RETURN_TO = new java.util.HashMap<>();
+
     public static void openMain(Player player) {
+        RETURN_TO.remove(player.getUniqueId());
+        player.showDialog(main());
+    }
+
+    /** Opens the guide; Close/Esc on its main page runs {@code back} (e.g. re-opens the staff hub). */
+    public static void openMain(Player player, Runnable back) {
+        RETURN_TO.put(player.getUniqueId(), back);
         player.showDialog(main());
     }
 
@@ -383,7 +393,14 @@ public final class StaffGuideMenus {
     }
 
     private static ActionButton closeButton() {
-        return ActionButton.create(Messages.GUIDE_CLOSE, null, BUTTON_WIDTH, click(Player::closeDialog));
+        return ActionButton.create(Messages.GUIDE_CLOSE, null, BUTTON_WIDTH, click(player -> {
+            Runnable back = RETURN_TO.remove(player.getUniqueId());
+            if (back != null) {
+                back.run();
+            } else {
+                player.closeDialog();
+            }
+        }));
     }
 
     private static DialogAction open(Supplier<Dialog> dialog) {

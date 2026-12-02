@@ -54,7 +54,7 @@ public final class StaffCommand implements CommandExecutor, TabCompleter {
 
     public StaffCommand(CyberStaff plugin) {
         this.plugin = plugin;
-        this.hub = new StaffHub(plugin);
+        this.hub = plugin.getStaffHub();
     }
 
     private static StaffSubCommand sub(String name, List<String> aliases, String command, String usage, String description) {

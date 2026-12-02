@@ -94,6 +94,7 @@ public final class OffendMenus {
 
     /** Anvil: type an offline player's name. */
     public void openOfflinePlayer(Player viewer) {
+        java.util.concurrent.atomic.AtomicBoolean done = new java.util.concurrent.atomic.AtomicBoolean();
         new AnvilGUI.Builder()
                 .plugin(plugin)
                 .jsonTitle(GsonComponentSerializer.gson().serialize(Messages.OFFEND_OFFLINE_PLAYER_TITLE))
@@ -109,8 +110,16 @@ public final class OffendMenus {
                     }
                     return List.of(
                             AnvilGUI.ResponseAction.close(),
-                            AnvilGUI.ResponseAction.run(() -> openForName(viewer, name))
+                            AnvilGUI.ResponseAction.run(() -> {
+                                done.set(true);
+                                openForName(viewer, name);
+                            })
                     );
+                })
+                .onClose(state -> {
+                    if (!done.get()) {
+                        Bukkit.getScheduler().runTask(plugin, () -> openPlayers(viewer, 0));
+                    }
                 })
                 .open(viewer);
     }
@@ -138,13 +147,18 @@ public final class OffendMenus {
     // ================================================================
 
     public void openReasons(Player viewer, UUID targetUuid, String targetName, int requestedPage) {
+        openReasons(viewer, targetUuid, targetName, requestedPage, null);
+    }
+
+    /** @param back where Back/Esc goes (e.g. the player's /players dialog); null = the player picker */
+    public void openReasons(Player viewer, UUID targetUuid, String targetName, int requestedPage, Runnable back) {
         List<PunishmentReason> reasons = sortedReasons();
         List<String> entries = reasons.stream().map(PunishmentReason::id).toList();
 
         OffendMenuHolder probe = new OffendMenuHolder(OffendMenuHolder.Type.REASONS, 0, entries, targetUuid, targetName, null);
         int page = Math.max(0, Math.min(requestedPage, probe.lastPage()));
 
-        OffendMenuHolder holder = new OffendMenuHolder(OffendMenuHolder.Type.REASONS, page, entries, targetUuid, targetName, null);
+        OffendMenuHolder holder = new OffendMenuHolder(OffendMenuHolder.Type.REASONS, page, entries, targetUuid, targetName, null).back(back);
         Inventory inventory = Bukkit.createInventory(holder, 54, Messages.offendReasonsTitle(targetName));
         holder.setInventory(inventory);
 
@@ -186,7 +200,8 @@ public final class OffendMenus {
     }
 
     /** Anvil: type a custom reason, then pick its tier. */
-    public void openCustomReason(Player viewer, UUID targetUuid, String targetName) {
+    public void openCustomReason(Player viewer, UUID targetUuid, String targetName, Runnable back) {
+        java.util.concurrent.atomic.AtomicBoolean done = new java.util.concurrent.atomic.AtomicBoolean();
         new AnvilGUI.Builder()
                 .plugin(plugin)
                 .jsonTitle(GsonComponentSerializer.gson().serialize(Messages.OFFEND_CUSTOM_REASON_TITLE))
@@ -206,8 +221,16 @@ public final class OffendMenus {
                     String reason = text;
                     return List.of(
                             AnvilGUI.ResponseAction.close(),
-                            AnvilGUI.ResponseAction.run(() -> openTiers(viewer, targetUuid, targetName, reason))
+                            AnvilGUI.ResponseAction.run(() -> {
+                                done.set(true);
+                                openTiers(viewer, targetUuid, targetName, reason, back);
+                            })
                     );
+                })
+                .onClose(state -> {
+                    if (!done.get()) {
+                        Bukkit.getScheduler().runTask(plugin, () -> openReasons(viewer, targetUuid, targetName, 0, back));
+                    }
                 })
                 .open(viewer);
     }
@@ -216,12 +239,12 @@ public final class OffendMenus {
     //                    PICK A TIER (custom reason)
     // ================================================================
 
-    public void openTiers(Player viewer, UUID targetUuid, String targetName, String customReason) {
+    public void openTiers(Player viewer, UUID targetUuid, String targetName, String customReason, Runnable back) {
         List<PunishmentTier> tiers = new ArrayList<>(plugin.getPunishmentConfig().getTiers());
         tiers.sort(Comparator.comparing(PunishmentTier::id, String.CASE_INSENSITIVE_ORDER));
         List<String> entries = tiers.stream().map(PunishmentTier::id).toList();
 
-        OffendMenuHolder holder = new OffendMenuHolder(OffendMenuHolder.Type.TIERS, 0, entries, targetUuid, targetName, customReason);
+        OffendMenuHolder holder = new OffendMenuHolder(OffendMenuHolder.Type.TIERS, 0, entries, targetUuid, targetName, customReason).back(back);
         Inventory inventory = Bukkit.createInventory(holder, 54, Messages.offendTiersTitle(customReason));
         holder.setInventory(inventory);
 
@@ -244,7 +267,7 @@ public final class OffendMenus {
     // ================================================================
 
     /** Works out the punishment this would give, then shows Confirm / Cancel. */
-    public void openConfirm(Player viewer, UUID targetUuid, String targetName, PunishmentReason reason) {
+    public void openConfirm(Player viewer, UUID targetUuid, String targetName, PunishmentReason reason, Runnable back) {
         viewer.closeInventory();
         plugin.getPunishmentManager().preview(targetUuid, reason).whenComplete((preview, throwable) ->
                 Bukkit.getScheduler().runTask(plugin, () -> {
@@ -259,12 +282,12 @@ public final class OffendMenus {
                         viewer.sendMessage(Messages.INVALID_PUNISHMENT);
                         return;
                     }
-                    viewer.showDialog(confirmDialog(targetUuid, targetName, reason, preview));
+                    viewer.showDialog(confirmDialog(targetUuid, targetName, reason, preview, back));
                 }));
     }
 
     private Dialog confirmDialog(UUID targetUuid, String targetName, PunishmentReason reason,
-                                 PunishmentManager.Preview preview) {
+                                 PunishmentManager.Preview preview, Runnable back) {
 
         Punishment punishment = preview.punishment();
 
@@ -278,7 +301,7 @@ public final class OffendMenus {
 
         ActionButton cancel = ActionButton.create(Messages.CLEAR_REPORTS_NO, null, BUTTON_WIDTH, click(staff -> {
             staff.closeDialog();
-            openReasons(staff, targetUuid, targetName, 0);
+            openReasons(staff, targetUuid, targetName, 0, back);
         }));
 
         DialogBase base = DialogBase.builder(Messages.OFFEND_CONFIRM_TITLE)

@@ -9,6 +9,8 @@ import io.papermc.paper.registry.data.dialog.type.DialogType;
 import me.sbpro.cyberstaff.CyberStaff;
 import me.sbpro.cyberstaff.Messages;
 import me.sbpro.cyberstaff.commands.chatlock.ChatLockCommand;
+import me.sbpro.cyberstaff.commands.staffguide.StaffGuideMenus;
+import me.sbpro.cyberstaff.util.MenuReturn;
 import net.kyori.adventure.text.event.ClickCallback;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -61,7 +63,7 @@ public final class StaffHub {
 
         // Row 2
         buttons.add(button(Messages.hubToggle("Vanish", vanished),
-                "Open the vanish menu (toggle + settings).", run(p -> p.performCommand("vanish"))));
+                "Open the vanish menu (toggle + settings).", run(p -> plugin.getVanishMenu().open(p, () -> open(p)))));
         buttons.add(button(Messages.hubButton("Manage Players", staffMode),
                 staffMode ? "SUS reasons, reports, flags and punishments (/players)."
                         : "Turn on staff mode first.",
@@ -70,32 +72,32 @@ public final class StaffHub {
         // Row 3
         buttons.add(button(Messages.hubButton("Punish a Player", staffMode),
                 staffMode ? "Pick a player and a reason (/offend)." : "Turn on staff mode first.",
-                run(p -> p.performCommand("offend"))));
+                run(p -> MenuReturn.open(p, () -> p.performCommand("offend"), () -> open(p)))));
         buttons.add(button(Messages.hubButton("Freeze All", staffMode),
                 staffMode ? "Freeze everyone online (run again to unfreeze)." : "Turn on staff mode first.",
                 refreshing(p -> p.performCommand("freezeall"))));
 
         // Row 4: chat tools
         buttons.add(button(Messages.hubButton("Clear Chat", true), "Clear the public chat.",
-                run(p -> p.performCommand("clearchat"))));
+                run(p -> MenuReturn.open(p, () -> p.performCommand("clearchat"), () -> open(p)))));
         buttons.add(button(Messages.hubChatLock(ChatLockCommand.chatLocked), "Lock or unlock the public chat.",
                 refreshing(p -> p.performCommand("chatlock"))));
 
         // Row 5: lag tools (CyberServerUtils)
         if (Bukkit.getPluginCommand("laggychunks") != null && player.hasPermission("cyber.laggychunks")) {
             buttons.add(button(Messages.hubButton("Laggy Chunks", true), "Chunks with the most entities.",
-                    run(p -> p.performCommand("laggychunks"))));
+                    run(p -> MenuReturn.open(p, () -> p.performCommand("laggychunks"), () -> open(p)))));
         }
         if (Bukkit.getPluginCommand("lostitems") != null && player.hasPermission("cyber.lostitems")) {
-            buttons.add(button(Messages.hubButton("Lost Items", true), "Items removed by entity clears.",
-                    run(p -> p.performCommand("lostitems"))));
+            buttons.add(button(Messages.hubButton("Lost Items", true), "Find and give back lost items.",
+                    click(p -> p.showDialog(lostItems()))));
         }
 
         // Row 6
         buttons.add(button(Messages.hubButton("Online Staff", true), "Who's on staff right now.",
                 run(p -> Bukkit.dispatchCommand(p, "onlinestaff"))));
         buttons.add(button(Messages.hubButton("Staff Guide", true), "Commands and protocol.",
-                run(p -> p.performCommand("staffguide"))));
+                run(p -> StaffGuideMenus.openMain(p, () -> open(p)))));
 
         ActionButton close = ActionButton.create(Messages.GUIDE_CLOSE, null, BUTTON_WIDTH, click(Player::closeDialog));
 
@@ -109,6 +111,30 @@ public final class StaffHub {
         return Dialog.create(factory -> factory.empty()
                 .base(base)
                 .type(DialogType.multiAction(buttons, close, 2)));
+    }
+
+    /**
+     * Lost Items: where the items were lost. Only entity clears for now (more sources later).
+     * Back/Esc returns to the hub; Esc in /lostitems returns here.
+     */
+    private Dialog lostItems() {
+        List<ActionButton> buttons = List.of(
+                button(Messages.hubButton("Entity Clear", true), "Items removed by entity clears (/lostitems).",
+                        run(p -> MenuReturn.open(p, () -> p.performCommand("lostitems"), () -> p.showDialog(lostItems()))))
+        );
+
+        ActionButton back = ActionButton.create(Messages.GUIDE_BACK, null, BUTTON_WIDTH, click(this::open));
+
+        DialogBase base = DialogBase.builder(Messages.HUB_LOST_ITEMS_TITLE)
+                .canCloseWithEscape(true)
+                .pause(false)
+                .afterAction(DialogBase.DialogAfterAction.NONE)
+                .body(List.of(DialogBody.plainMessage(Messages.HUB_LOST_ITEMS_BODY, 300)))
+                .build();
+
+        return Dialog.create(factory -> factory.empty()
+                .base(base)
+                .type(DialogType.multiAction(buttons, back, 1)));
     }
 
     /** Runs the action, then shows the hub again with updated labels. */

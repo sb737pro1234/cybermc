@@ -55,32 +55,32 @@ public final class OffendMenuListener implements Listener {
 
             case REASONS -> {
                 if (slot == OffendMenuHolder.SLOT_PREVIOUS && holder.page() > 0) {
-                    menus.openReasons(player, holder.targetUuid(), holder.targetName(), holder.page() - 1);
+                    menus.openReasons(player, holder.targetUuid(), holder.targetName(), holder.page() - 1, holder.back());
                 } else if (slot == OffendMenuHolder.SLOT_NEXT && holder.page() < holder.lastPage()) {
-                    menus.openReasons(player, holder.targetUuid(), holder.targetName(), holder.page() + 1);
+                    menus.openReasons(player, holder.targetUuid(), holder.targetName(), holder.page() + 1, holder.back());
                 } else if (slot == OffendMenuHolder.SLOT_BACK) {
-                    menus.openPlayers(player, 0);
+                    holder.onEsc(player);
                 } else if (slot == OffendMenuHolder.SLOT_ANVIL) {
                     player.closeInventory();
-                    menus.openCustomReason(player, holder.targetUuid(), holder.targetName());
+                    menus.openCustomReason(player, holder.targetUuid(), holder.targetName(), holder.back());
                 } else {
                     String id = holder.entryAt(slot);
                     PunishmentReason reason = id == null ? null : menus.reason(id);
                     if (reason != null) {
-                        menus.openConfirm(player, holder.targetUuid(), holder.targetName(), reason);
+                        menus.openConfirm(player, holder.targetUuid(), holder.targetName(), reason, holder.back());
                     }
                 }
             }
 
             case TIERS -> {
                 if (slot == OffendMenuHolder.SLOT_BACK) {
-                    menus.openReasons(player, holder.targetUuid(), holder.targetName(), 0);
+                    holder.onEsc(player);
                     return;
                 }
                 String tier = holder.entryAt(slot);
                 if (tier != null) {
                     PunishmentReason custom = new PunishmentReason(ReasonManager.CUSTOM_ID, holder.customReason(), tier);
-                    menus.openConfirm(player, holder.targetUuid(), holder.targetName(), custom);
+                    menus.openConfirm(player, holder.targetUuid(), holder.targetName(), custom, holder.back());
                 }
             }
         }

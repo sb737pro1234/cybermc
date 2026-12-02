@@ -37,8 +37,18 @@ public final class VanishMenu {
         this.vanish = vanish;
     }
 
+    /** Players who opened /vanish from the staff hub: Close/Esc takes them back there. */
+    private final java.util.Map<java.util.UUID, Runnable> returnTo = new java.util.HashMap<>();
+
     public void open(Player player) {
+        returnTo.remove(player.getUniqueId());
         // One tick later avoids client timing hitches when run from a command.
+        plugin.getServer().getScheduler().runTask(plugin, () -> player.showDialog(create(player)));
+    }
+
+    /** Opens the menu; Close/Esc runs {@code back} (e.g. re-opens the staff hub). */
+    public void open(Player player, Runnable back) {
+        returnTo.put(player.getUniqueId(), back);
         plugin.getServer().getScheduler().runTask(plugin, () -> player.showDialog(create(player)));
     }
 
@@ -91,11 +101,20 @@ public final class VanishMenu {
             ));
         }
 
+        // Close (and Esc): back to the staff hub if opened from there, otherwise just close.
+        boolean fromHub = returnTo.containsKey(player.getUniqueId());
         ActionButton close = ActionButton.create(
-                Messages.VANISH_MENU_CLOSE_LABEL,
+                fromHub ? Messages.GUIDE_BACK : Messages.VANISH_MENU_CLOSE_LABEL,
                 null,
                 BUTTON_WIDTH,
-                click(Player::closeDialog)
+                click(clicked -> {
+                    Runnable back = returnTo.remove(clicked.getUniqueId());
+                    if (back != null) {
+                        back.run();
+                    } else {
+                        clicked.closeDialog();
+                    }
+                })
         );
 
         return Dialog.create(factory -> factory.empty()

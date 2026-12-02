@@ -211,6 +211,7 @@ public final class SusMenus {
     /** "Other": type a custom reason in an anvil, then pick a confidence. */
     public void openCustomReason(Player viewer, SusPlayer target) {
 
+        java.util.concurrent.atomic.AtomicBoolean done = new java.util.concurrent.atomic.AtomicBoolean();
         new AnvilGUI.Builder()
                 .plugin(plugin)
                 .jsonTitle(GsonComponentSerializer.gson().serialize(Messages.SUS_CUSTOM_TITLE))
@@ -235,8 +236,16 @@ public final class SusMenus {
 
                     return List.of(
                             AnvilGUI.ResponseAction.close(),
-                            AnvilGUI.ResponseAction.run(() -> pickReason(viewer, target, reason))
+                            AnvilGUI.ResponseAction.run(() -> {
+                                done.set(true);
+                                pickReason(viewer, target, reason);
+                            })
                     );
+                })
+                .onClose(state -> {
+                    if (!done.get()) {
+                        org.bukkit.Bukkit.getScheduler().runTask(plugin, () -> openAddReasonMenu(viewer, target));
+                    }
                 })
                 .open(viewer);
     }
