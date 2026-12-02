@@ -58,9 +58,9 @@ public final class Tutorial {
         steps.add(step("tutorial_stone_pickaxe", "Craft a Stone Pickaxe", "Craft a Stone Pickaxe.",
                 QuestType.CRAFT_ITEM, List.of("STONE_PICKAXE"), 1,
                 Material.STONE_PICKAXE, Material.TORCH, 4, "4 Torches"));
-        steps.add(step("tutorial_playtime", "Do /playtime", "See how long you have played with /playtime.",
-                QuestType.RUN_COMMAND, List.of("playtime"), 1,
-                Material.CLOCK, Material.CLOCK, 1, "1 Clock"));
+        steps.add(step("tutorial_alliance_create", "Do /alliance create", "Start your own alliance with /alliance create.",
+                QuestType.RUN_COMMAND, List.of("alliance create"), 1,
+                Material.BLUE_BANNER, Material.STONE_SWORD, 1, "1 Stone Sword"));
         steps.add(step("tutorial_coal", "Mine 8 Coal Ore", "Mine 8 Coal Ore or Deepslate Coal Ore.",
                 QuestType.BREAK_BLOCK, List.of("COAL_ORE", "DEEPSLATE_COAL_ORE"), 8,
                 Material.COAL_ORE, Material.COBBLESTONE, 8, "8 Cobblestone"));
@@ -87,7 +87,7 @@ public final class Tutorial {
         steps.add(step("tutorial_coins", "Do /coins", "Check your coin balance with /coins.",
                 QuestType.RUN_COMMAND, List.of("coins"), 1,
                 Material.SUNFLOWER, Material.GOLD_NUGGET, 3, "3 Gold Nuggets"));
-        steps.add(step("tutorial_alliance", "Do /alliance", "Team up with other players with /alliance.",
+        steps.add(step("tutorial_alliance", "Do /alliance", "Check on your alliance with /alliance.",
                 QuestType.RUN_COMMAND, List.of("alliance"), 1,
                 Material.WHITE_BANNER, Material.WHITE_BANNER, 1, "1 White Banner"));
         steps.add(step("tutorial_iron_ore", "Mine 6 Iron Ore", "Mine 6 Iron Ore or Deepslate Iron Ore.",

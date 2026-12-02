@@ -1,6 +1,7 @@
 package me.sbpro.cyberquests;
 
 import me.sbpro.cybercoins.data.CoinManager;
+import me.sbpro.cyberquests.commands.HelpRedirectListener;
 import me.sbpro.cyberquests.commands.QuestsCommand;
 import me.sbpro.cyberquests.commands.TutorialCommand;
 import me.sbpro.cyberquests.data.DataManager;
@@ -56,6 +57,7 @@ public class CyberQuests extends JavaPlugin {
         Bukkit.getPluginManager().registerEvents(new BlockTrackingListener(placedBlocks), this);
         Bukkit.getPluginManager().registerEvents(new QuestListener(this, questManager, placedBlocks), this);
         Bukkit.getPluginManager().registerEvents(new MenuListener(this), this);
+        Bukkit.getPluginManager().registerEvents(new HelpRedirectListener(), this);
         Bukkit.getPluginManager().registerEvents(new org.bukkit.event.Listener() {
             @EventHandler
             public void onJoin(org.bukkit.event.player.PlayerJoinEvent event) { questManager.loadPlayer(event.getPlayer()); }

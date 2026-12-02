@@ -9,7 +9,8 @@ import java.util.Map;
 /**
  * Command aliases used on the server, for command quests (e.g. "Do /sell").
  *
- * Quests only name the main command; any alias listed here counts as that command. Add the aliases the server
+ * Quests only name the main command, optionally with a subcommand (e.g. "alliance create"); any alias listed here
+ * counts as that command (so "/a create" would count if "a" were an alias of "alliance"). Add the aliases the server
  * actually has (including ones from other plugins) to the matching entry, or add a new entry for a new command.
  * Everything is lowercase and written without the slash.
  */
@@ -25,12 +26,11 @@ public final class Aliases {
         add("sell", "sellall", "sellhand", "sellgui");
 
         // CyberMC plugins
-        add("tutorial");
+        add("tutorial", "help");
         add("rtp", "wild", "wilderness", "randomtp");
         add("kits", "kit");
         add("homes");
         add("dailylogin", "daily");
-        add("playtime");
         add("mastery", "m");
         add("coins", "coin", "c");
         add("alliance");

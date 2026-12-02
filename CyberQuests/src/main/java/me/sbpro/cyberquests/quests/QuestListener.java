@@ -136,11 +136,19 @@ public class QuestListener implements Listener {
     public void onCommand(PlayerCommandPreprocessEvent event) {
         String message = event.getMessage();
         if (message.length() < 2) return;
-        String label = message.substring(1).split(" ", 2)[0];
+        String[] parts = message.substring(1).trim().split("\\s+");
+        String label = parts[0];
         int namespace = label.indexOf(':');
         if (namespace >= 0) label = label.substring(namespace + 1);
         if (label.isEmpty()) return;
         // Aliases (e.g. /sellall) count as their main command (/sell); see Aliases.java.
-        questManager.addProgress(event.getPlayer(), QuestType.RUN_COMMAND, Aliases.resolve(label), 1);
+        String command = Aliases.resolve(label);
+        // Subcommand quests (e.g. "alliance create") go first, so "/alliance create" never also completes a
+        // following "/alliance" step in the same go. The plain command is still counted afterwards.
+        if (parts.length > 1) {
+            questManager.addProgress(event.getPlayer(), QuestType.RUN_COMMAND,
+                    command + " " + parts[1].toLowerCase(java.util.Locale.ROOT), 1);
+        }
+        questManager.addProgress(event.getPlayer(), QuestType.RUN_COMMAND, command, 1);
     }
 }

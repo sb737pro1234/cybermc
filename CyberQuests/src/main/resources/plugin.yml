@@ -17,6 +17,8 @@ commands:
   tutorial:
     description: Opens the Tutorial quests.
     usage: /tutorial
+    aliases:
+      - help
 permissions:
   cyber.quests.admin:
     description: Allows access to CyberQuests administration commands.

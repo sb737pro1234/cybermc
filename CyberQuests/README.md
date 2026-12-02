@@ -36,7 +36,7 @@ Completion messages are only sent to that player, e.g. `QUESTS » You completed 
 | 9 | Craft a Wooden Pickaxe | 10 Cobblestone |
 | 10 | Mine 16 Stone (or Deepslate) | 3 Bread |
 | 11 | Craft a Stone Pickaxe | 4 Torches |
-| 12 | Do /playtime | 1 Clock |
+| 12 | Do /alliance create | 1 Stone Sword |
 | 13 | Mine 8 Coal Ore | 8 Cobblestone |
 | 14 | Do /mastery | 5 Bottles o' Enchanting |
 | 15 | Do /shop | 1 Chest |
@@ -55,7 +55,8 @@ Completion messages are only sent to that player, e.g. `QUESTS » You completed 
 
 Command quests (`RUN_COMMAND`) detect any typed command by its label, including commands from other plugins
 (/shop and /sell are not CyberMC commands). Aliases count as their main command: add the server's aliases
-to `Aliases.java` (e.g. `/sellall` -> `/sell`). `plugin:command` forms count too, and a command still counts if
+to `Aliases.java` (e.g. `/sellall` -> `/sell`). A quest can also name a subcommand, e.g. `alliance create` (only the
+first argument is checked). `plugin:command` forms count too, and a command still counts if
 another plugin cancels it.
 
 A permanent green boss bar (no `QUESTS »` prefix) shows the current step and its progress from the player's first join
@@ -86,7 +87,7 @@ Rewards and the Easify cost (with balance check) use CyberCoins directly.
 ## Commands
 
 - `/quests` (aliases `/q`, `/missions`, `/tasks`)
-- `/tutorial` — opens the Tutorial quests directly
+- `/tutorial` (alias `/help`) — opens the Tutorial quests directly. `/help` is rewritten to `/tutorial` before Bukkit's own /help runs
 - `/quests reload` (admin)
 - `/quests reset <player>` (admin) — wipes all quest data, including the Tutorial
 - `/quests give <player> <quest>` (admin) — Quest Board only, so the player must have finished the Tutorial
