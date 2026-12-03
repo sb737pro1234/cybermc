@@ -7,12 +7,11 @@
 - CyberEvents (KOTH, Chat Games, **Warzone Safe Area**)
 
 ### Change Plugins:
-- AntiCheat + Flags in CyberStaff
+- Add server menu to cyberserverutils
+- Update to 26.3
 - Add a use for mastery in CyberMastery
  
 ### Other:
-- Update to 26.3
-- Add server menu to cyberserverutils
 - Test Bedrock Support
 - Staff Permissions
 

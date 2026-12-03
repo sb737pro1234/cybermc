@@ -78,6 +78,8 @@ public final class PlayerData {
     public final Deque<Long> stoneBreaks = new ArrayDeque<>();
     /** Ore group (e.g. "diamond") -> times hidden veins of it were found. */
     public final Map<String, Deque<Long>> hiddenVeins = new java.util.HashMap<>();
+    /** Ore group -> times veins of it were found next to a real cave (not counted, shown in /flags xray). */
+    public final Map<String, Deque<Long>> exposedVeins = new java.util.HashMap<>();
 
     /** An ore mined recently, to group ores into veins. */
     public record OreHit(String group, long time) {

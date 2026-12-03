@@ -17,7 +17,7 @@ import java.util.UUID;
 
 /**
  * Keeps a {@link PlayerData} per online player, and decides when a player shouldn't be checked:
- * creative/spectator, staff mode, frozen, bypass permission, just joined/teleported/knocked back, lag...
+ * spectator, staff mode, frozen, bypass permission, just joined/teleported/knocked back, lag...
  */
 public final class AnticheatTracker implements Listener {
 
@@ -61,11 +61,13 @@ public final class AnticheatTracker implements Listener {
     //                           EXEMPTIONS
     // ================================================================
 
-    /** Never checked at all right now. */
+    /**
+     * Never checked at all right now. Creative and op are still checked (creative flying is
+     * skipped by movementExempt since flight is allowed, and reach checks add creative's extra reach).
+     */
     public boolean exempt(Player player) {
         GameMode mode = player.getGameMode();
-        return mode == GameMode.CREATIVE
-                || mode == GameMode.SPECTATOR
+        return mode == GameMode.SPECTATOR
                 || player.isDead()
                 || player.hasPermission(PERMISSION_BYPASS)
                 || staffMode.isActive(player)

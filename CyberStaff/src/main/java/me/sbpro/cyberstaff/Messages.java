@@ -1178,7 +1178,21 @@ public final class Messages {
     }
 
     public static Component flagsUsage(String label) {
-        return usage("/" + label + " [player]");
+        return usage("/" + label + " [player] | /" + label + " xray <player>");
+    }
+
+    public static Component flagsXrayHeader(String player) {
+        return Component.text("XRAY ", CUSTOM, TextDecoration.BOLD)
+                .append(Component.text("» ", NamedTextColor.DARK_GRAY))
+                .append(Component.text(player, NamedTextColor.WHITE));
+    }
+
+    public static Component flagsXrayLine(String line) {
+        return Component.text(" • ", NamedTextColor.DARK_GRAY).append(Component.text(line, NamedTextColor.GRAY));
+    }
+
+    public static Component flagsXrayOffline(String player) {
+        return Component.text(player + " isn't online (xray stats are only kept while online).", NamedTextColor.RED);
     }
 
     public static Component flagsListTitle(int page) {

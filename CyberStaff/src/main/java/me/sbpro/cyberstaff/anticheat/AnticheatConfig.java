@@ -27,6 +27,7 @@ public final class AnticheatConfig {
 
     private final Set<CheckType> enabled = EnumSet.noneOf(CheckType.class);
     private final Map<Material, OreGroup> xrayOres = new EnumMap<>(Material.class);
+    private final Map<String, OreGroup> xrayGroups = new java.util.HashMap<>();
 
     public AnticheatConfig(JavaPlugin plugin) {
         this.plugin = plugin;
@@ -58,6 +59,7 @@ public final class AnticheatConfig {
                 : defaults.getConfigurationSection("xray.ores");
 
         xrayOres.clear();
+        xrayGroups.clear();
         if (ores != null) {
             for (String name : ores.getKeys(false)) {
                 ConfigurationSection section = ores.getConfigurationSection(name);
@@ -67,6 +69,7 @@ public final class AnticheatConfig {
                 OreGroup group = new OreGroup(name,
                         Math.max(1, section.getInt("min-hidden-veins", 4)),
                         Math.max(1, section.getInt("max-stone-per-vein", 60)));
+                xrayGroups.put(name, group);
                 for (String block : section.getStringList("blocks")) {
                     Material material = Material.matchMaterial(block.toUpperCase(Locale.ROOT));
                     if (material != null) {
@@ -124,6 +127,11 @@ public final class AnticheatConfig {
     /** The xray group this block belongs to, or null if it isn't an ore we track. */
     public OreGroup xrayGroup(Material material) {
         return xrayOres.get(material);
+    }
+
+    /** The xray group with this name (e.g. "diamond"), or null. */
+    public OreGroup xrayGroup(String name) {
+        return xrayGroups.get(name);
     }
 
     public int xrayWindowMinutes() {

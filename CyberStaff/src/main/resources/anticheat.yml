@@ -5,7 +5,7 @@
 # and /sus. Staff with cyber.staff.flags.alerts get an action bar
 # for every flag. Nothing is punished automatically.
 #
-# Players in creative/spectator, staff mode, or with
+# Players in spectator, staff mode, frozen, or with
 # cyber.anticheat.bypass are never checked.
 # Reload with /cyberstaff reload.
 # ============================================================
@@ -53,8 +53,9 @@ fast-place:
 xray:
   # Only mining in the last this many minutes counts.
   window-minutes: 30
-  # A "vein" is a group of the same ore mined together. A "hidden" vein wasn't touching a cave/air
-  # (other than your own tunnel) when you found it.
+  # A "vein" is a group of the same ore mined together. A "hidden" vein wasn't touching a real cave
+  # (24+ open blocks, not your own tunnel) when you found it. Tiny sealed pockets still count as hidden.
+  # /flags xray <player> shows the live numbers.
   # Each ore flags when you have at least min-hidden-veins hidden veins and mined fewer than
   # max-stone-per-vein stone (stone, deepslate, netherrack...) per hidden vein.
   # Common ores need far more veins and less stone, since finding them while tunnelling is normal.
@@ -62,35 +63,35 @@ xray:
     coal:
       blocks: [COAL_ORE, DEEPSLATE_COAL_ORE]
       min-hidden-veins: 15
-      max-stone-per-vein: 8
+      max-stone-per-vein: 12
     copper:
       blocks: [COPPER_ORE, DEEPSLATE_COPPER_ORE]
       min-hidden-veins: 12
-      max-stone-per-vein: 10
+      max-stone-per-vein: 15
     iron:
       blocks: [IRON_ORE, DEEPSLATE_IRON_ORE]
       min-hidden-veins: 10
-      max-stone-per-vein: 15
+      max-stone-per-vein: 25
     gold:
       blocks: [GOLD_ORE, DEEPSLATE_GOLD_ORE]
       min-hidden-veins: 5
-      max-stone-per-vein: 40
+      max-stone-per-vein: 70
     redstone:
       blocks: [REDSTONE_ORE, DEEPSLATE_REDSTONE_ORE]
       min-hidden-veins: 6
-      max-stone-per-vein: 30
+      max-stone-per-vein: 50
     lapis:
       blocks: [LAPIS_ORE, DEEPSLATE_LAPIS_ORE]
       min-hidden-veins: 4
-      max-stone-per-vein: 60
+      max-stone-per-vein: 100
     emerald:
       blocks: [EMERALD_ORE, DEEPSLATE_EMERALD_ORE]
       min-hidden-veins: 3
-      max-stone-per-vein: 100
+      max-stone-per-vein: 150
     diamond:
       blocks: [DIAMOND_ORE, DEEPSLATE_DIAMOND_ORE]
       min-hidden-veins: 4
-      max-stone-per-vein: 60
+      max-stone-per-vein: 120
     nether-quartz:
       blocks: [NETHER_QUARTZ_ORE]
       min-hidden-veins: 15
@@ -102,4 +103,4 @@ xray:
     ancient-debris:
       blocks: [ANCIENT_DEBRIS]
       min-hidden-veins: 3
-      max-stone-per-vein: 60
+      max-stone-per-vein: 150

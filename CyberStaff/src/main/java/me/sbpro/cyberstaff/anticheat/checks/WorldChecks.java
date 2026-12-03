@@ -87,7 +87,8 @@ public final class WorldChecks implements Listener {
     @EventHandler(priority = EventPriority.MONITOR)
     public void onBreak(BlockBreakEvent event) {
         breakDepth = Math.max(0, breakDepth - 1);
-        if (nested.remove(event) || event.isCancelled()) {
+        boolean isNested = nested.remove(event);
+        if (event.isCancelled()) {
             return;
         }
 
@@ -100,9 +101,16 @@ public final class WorldChecks implements Listener {
         Block block = event.getBlock();
         int tick = AnticheatTracker.tick();
 
-        fastBreak(player, data, block, tick);
-        nuker(player, data, block, tick);
+        // Super tool extra blocks (3x3 etc.) still count for xray (stone mined, ores found),
+        // but not for FastBreak/Nuker.
+        if (!isNested) {
+            fastBreak(player, data, block, tick);
+            nuker(player, data, block, tick);
+        }
         xray(player, data, block);
+        if (isNested) {
+            return; // don't clear the block the player is actually mining
+        }
 
         data.breakingBlock = null;
     }
@@ -146,6 +154,9 @@ public final class WorldChecks implements Listener {
         AttributeInstance attribute = player.getAttribute(Attribute.BLOCK_INTERACTION_RANGE);
         if (attribute != null) {
             reach = attribute.getValue();
+        }
+        if (player.getGameMode() == org.bukkit.GameMode.CREATIVE) {
+            reach += 0.5; // vanilla creative bonus
         }
         double max = reach + 1.5;
         double distance = player.getEyeLocation().distance(block.getLocation().add(0.5, 0.5, 0.5));
@@ -198,6 +209,7 @@ public final class WorldChecks implements Listener {
 
         // Found through a cave / someone else's tunnel = legit. Only count ores that were fully hidden.
         if (exposed(data, block)) {
+            data.exposedVeins.computeIfAbsent(group.name(), ignored -> new ArrayDeque<>()).addLast(now);
             return;
         }
         Deque<Long> veinTimes = data.hiddenVeins.computeIfAbsent(group.name(), ignored -> new ArrayDeque<>());
@@ -212,26 +224,90 @@ public final class WorldChecks implements Listener {
         }
     }
 
-    /** Touching air/water that the player didn't dig out themselves. */
+    /**
+     * Open space (air/water/lava) this big or bigger next to the ore counts as a real cave.
+     * Smaller sealed pockets can't be seen without xray, so ores touching them still count as hidden.
+     */
+    private static final int CAVE_SIZE = 24;
+
+    /** Touching a real cave (not the player's own tunnel, not a tiny sealed pocket). */
     private boolean exposed(PlayerData data, Block block) {
+        Set<Block> seen = new java.util.HashSet<>();
+        seen.add(block);
         for (BlockFace face : FACES) {
             Block side = block.getRelative(face);
-            Material type = side.getType();
-            boolean open = type.isAir() || type == Material.WATER || type == Material.LAVA;
-            if (open && !data.recentBreaks.containsKey(side.getLocation())) {
-                return true;
+            if (seen.contains(side) || !isOpen(data, side)) {
+                continue;
             }
+            // Flood fill the open space; stop as soon as it's cave-sized.
+            Set<Block> space = new java.util.HashSet<>();
+            Deque<Block> queue = new ArrayDeque<>();
+            queue.add(side);
+            space.add(side);
+            while (!queue.isEmpty()) {
+                if (space.size() >= CAVE_SIZE) {
+                    return true;
+                }
+                Block current = queue.poll();
+                for (BlockFace next : FACES) {
+                    Block neighbour = current.getRelative(next);
+                    if (!space.contains(neighbour) && isOpen(data, neighbour)) {
+                        space.add(neighbour);
+                        queue.add(neighbour);
+                    }
+                }
+            }
+            seen.addAll(space);
         }
         return false;
+    }
+
+    /** Air/water/lava that the player didn't dig out themselves. */
+    private static boolean isOpen(PlayerData data, Block block) {
+        if (!block.getWorld().isChunkLoaded(block.getX() >> 4, block.getZ() >> 4)) {
+            return false;
+        }
+        Material type = block.getType();
+        boolean open = type.isAir() || type == Material.WATER || type == Material.LAVA;
+        return open && !data.recentBreaks.containsKey(block.getLocation());
+    }
+
+    /** /flags xray: the live numbers behind the xray check, so staff can see why it did or didn't flag. */
+    public static java.util.List<String> xrayStats(AnticheatTracker tracker, Player player) {
+        PlayerData data = tracker.data(player);
+        long now = System.currentTimeMillis();
+        int minutes = tracker.config().xrayWindowMinutes();
+        prune(data, now, minutes * 60_000L);
+
+        int stone = data.stoneBreaks.size();
+        java.util.List<String> lines = new java.util.ArrayList<>();
+        lines.add(stone + " stone mined in the last " + minutes + "m");
+
+        java.util.Set<String> groups = new java.util.TreeSet<>(data.hiddenVeins.keySet());
+        groups.addAll(data.exposedVeins.keySet());
+        for (String name : groups) {
+            AnticheatConfig.OreGroup group = tracker.config().xrayGroup(name);
+            int hidden = data.hiddenVeins.getOrDefault(name, new ArrayDeque<>()).size();
+            int exposed = data.exposedVeins.getOrDefault(name, new ArrayDeque<>()).size();
+            if (hidden == 0 && exposed == 0) {
+                continue;
+            }
+            String needs = group == null ? "" : String.format(" | flags at %d+ hidden & under %d stone",
+                    group.minHiddenVeins(), Math.max(hidden, group.minHiddenVeins()) * group.maxStonePerVein());
+            lines.add(String.format("%s: %d hidden, %d in caves%s", name.replace('-', ' '), hidden, exposed, needs));
+        }
+        return lines;
     }
 
     private static void prune(PlayerData data, long now, long window) {
         while (!data.stoneBreaks.isEmpty() && now - data.stoneBreaks.peekFirst() > window) {
             data.stoneBreaks.removeFirst();
         }
-        for (Deque<Long> veinTimes : data.hiddenVeins.values()) {
-            while (!veinTimes.isEmpty() && now - veinTimes.peekFirst() > window) {
-                veinTimes.removeFirst();
+        for (Map<String, Deque<Long>> veins : java.util.List.of(data.hiddenVeins, data.exposedVeins)) {
+            for (Deque<Long> veinTimes : veins.values()) {
+                while (!veinTimes.isEmpty() && now - veinTimes.peekFirst() > window) {
+                    veinTimes.removeFirst();
+                }
             }
         }
         Iterator<PlayerData.OreHit> ores = data.recentOres.values().iterator();

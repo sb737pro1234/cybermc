@@ -615,7 +615,7 @@ public final class CyberStaff extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new CombatChecks(anticheatTracker), this);
         getServer().getPluginManager().registerEvents(new WorldChecks(anticheatTracker), this);
 
-        FlagsCommand flagsCommand = new FlagsCommand(this, flagManager, playersMenus);
+        FlagsCommand flagsCommand = new FlagsCommand(this, flagManager, playersMenus, anticheatTracker);
         getCommand("flags").setExecutor(flagsCommand);
         getCommand("flags").setTabCompleter(flagsCommand);
 

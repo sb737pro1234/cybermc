@@ -80,6 +80,9 @@ public final class CombatChecks implements Listener {
         if (attribute != null) {
             reach = attribute.getValue();
         }
+        if (player.getGameMode() == org.bukkit.GameMode.CREATIVE) {
+            reach += 2.0; // vanilla creative bonus
+        }
         // Lag: the target has moved on the server since the attacker saw it.
         double max = reach + tracker.config().reachLeeway() + Math.min(player.getPing(), 300) * 0.002;
 
