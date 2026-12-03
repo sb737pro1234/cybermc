@@ -31,7 +31,8 @@ entity-clearing:
     - ITEM_FRAME
     - GLOW_ITEM_FRAME
     - PAINTING
-    - LEASH_HITCH
+    - CUSHION
+    - LEASH_KNOT
     - AXOLOTL
     - FURNACE_MINECART
     - MINECART

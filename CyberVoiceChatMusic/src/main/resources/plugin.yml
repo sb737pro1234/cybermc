@@ -1,7 +1,7 @@
 name: CyberVoiceChatMusic
 version: '1.0'
 main: me.sbpro.cybervoicechatmusic.CyberVoiceChatMusic
-api-version: '26.2'
+api-version: '26.3'
 author: SBPro
 depend: [ voicechat ]
 description: Cyber music for Simple Voice Chat groups, with Spotify links, Spotify search, playlists and menus.

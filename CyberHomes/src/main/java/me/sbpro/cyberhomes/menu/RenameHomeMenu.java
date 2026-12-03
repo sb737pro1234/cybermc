@@ -3,13 +3,12 @@ package me.sbpro.cyberhomes.menu;
 import me.sbpro.cyberhomes.Messages;
 import me.sbpro.cyberhomes.CyberHomes;
 import me.sbpro.cyberhomes.model.Home;
-import net.kyori.adventure.text.serializer.gson.GsonComponentSerializer;
-import net.wesjd.anvilgui.AnvilGUI;
-import org.bukkit.Material;
+import me.sbpro.cyberhomes.util.TextInput;
 import org.bukkit.entity.Player;
-import org.bukkit.inventory.ItemStack;
 
 public class RenameHomeMenu {
+
+    private static final int MAX_NAME_LENGTH = 24;
 
     private final CyberHomes plugin;
 
@@ -32,6 +31,7 @@ public class RenameHomeMenu {
         this.homeNumber = homeNumber;
     }
 
+    /** Text input dialog with the current name. Confirm renames, Cancel goes back to the homes menu. */
     public void open() {
 
         Home home =
@@ -52,40 +52,14 @@ public class RenameHomeMenu {
                         ? "Home " + homeNumber
                         : home.getName();
 
-        new AnvilGUI.Builder()
-
-                .plugin(plugin)
-
-                .jsonTitle(GsonComponentSerializer.gson().serialize(Messages.RENAME_TITLE))
-
-                .itemLeft(new ItemStack(Material.NAME_TAG))
-
-                .text(currentName)
-
-                .onClick((slot, snapshot) -> {
-
-                    if (slot != AnvilGUI.Slot.OUTPUT) {
-                        return java.util.Collections.emptyList();
-                    }
-
-                    String newName =
-                            snapshot.getText().trim();
-
-                    if (newName.isBlank()) {
-
-                        return java.util.List.of(
-                                AnvilGUI.ResponseAction.replaceInputText(currentName)
-                        );
-                    }
-
-                    if (newName.length() > 24) {
-
-                        return java.util.List.of(
-                                AnvilGUI.ResponseAction.replaceInputText(
-                                        newName.substring(0, 24)
-                                )
-                        );
-                    }
+        TextInput.open(
+                plugin,
+                viewer,
+                Messages.RENAME_TITLE,
+                Messages.RENAME_LABEL,
+                currentName,
+                MAX_NAME_LENGTH,
+                newName -> {
 
                     plugin.getHomesManager().renameHome(
                             target.getUniqueId(),
@@ -93,25 +67,20 @@ public class RenameHomeMenu {
                             newName
                     );
 
-                    return java.util.List.of(
+                    viewer.sendMessage(Messages.homeRenamed(newName));
 
-                            AnvilGUI.ResponseAction.close(),
-
-                            AnvilGUI.ResponseAction.run(() -> {
-
-                                viewer.sendMessage(Messages.homeRenamed(newName));
-
-                                new HomesMenu(
-                                        plugin,
-                                        viewer,
-                                        target
-                                ).open();
-                            })
-                    );
-
-                })
-
-                .open(viewer);
+                    new HomesMenu(
+                            plugin,
+                            viewer,
+                            target
+                    ).open();
+                },
+                () -> new HomesMenu(
+                        plugin,
+                        viewer,
+                        target
+                ).open()
+        );
     }
 
 }

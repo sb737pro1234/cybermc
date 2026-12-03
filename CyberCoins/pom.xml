@@ -9,13 +9,13 @@
     <packaging>jar</packaging>
 
     <name>CyberCoins</name>
-    <description>Cyber second currency plugin for Paper 26.2.</description>
+    <description>Cyber second currency plugin for Paper 26.3.</description>
 
     <properties>
         <maven.compiler.release>25</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
-        <paper.version>26.2.build.124-stable</paper.version>
+        <paper.version>26.3.build.273-stable</paper.version>
         <placeholderapi.version>2.12.3</placeholderapi.version>
     </properties>
 

@@ -49,3 +49,8 @@ pages:
         material: MANGROVE_LOG
         buy: 4000
         sell: 2000
+
+      poplar_log:
+        material: POPLAR_LOG
+        buy: 4000
+        sell: 2000

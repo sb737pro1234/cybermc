@@ -36,6 +36,7 @@ import me.sbpro.cybersurvival.commands.enderchest.EnderChestCommand;
 import me.sbpro.cybersurvival.commands.enderchest.EnderChestListener;
 import me.sbpro.cybersurvival.commands.enderchest.EnderChestManager;
 import me.sbpro.cybersurvival.listeners.HidePlayerListener;
+import me.sbpro.cybersurvival.tab.TabManager;
 import me.sbpro.cybersurvival.util.ServerConnector;
 import me.sbpro.cybersurvival.world.GameRuleCommandListener;
 import me.sbpro.cybersurvival.world.GameRuleManager;
@@ -94,6 +95,12 @@ public final class CyberSurvival extends JavaPlugin implements Listener {
     }
 
     private ScoreboardManager scoreboardManager;
+
+    private TabManager tabManager;
+
+    public TabManager getTabManager() {
+        return tabManager;
+    }
 
     public ScoreboardManager getScoreboardManager() {
         return scoreboardManager;
@@ -220,6 +227,10 @@ public final class CyberSurvival extends JavaPlugin implements Listener {
         getCommand("ranks").setTabCompleter(ranksCommand);
 
          getServer().getPluginManager().registerEvents(new StartupJoinGate(this), this);
+
+        // Tab list + scoreboard (tab.yml, replaces the TAB plugin)
+        tabManager = new TabManager(this);
+        tabManager.start();
     }
 
     // Disable
@@ -228,6 +239,10 @@ public final class CyberSurvival extends JavaPlugin implements Listener {
 
         if (bossBarManager != null) {
             bossBarManager.hideAll();
+        }
+
+        if (tabManager != null) {
+            tabManager.stop();
         }
 
         ServerConnector.unregister(this);

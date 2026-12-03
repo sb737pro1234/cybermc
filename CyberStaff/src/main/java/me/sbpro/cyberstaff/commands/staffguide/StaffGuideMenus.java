@@ -159,8 +159,8 @@ public final class StaffGuideMenus {
     private static Dialog punishments() {
         return commandPage("Punishments", List.of(
                 command("/offend",
-                        "Opens the punish menu: pick an online player (or type an offline one in the anvil), "
-                                + "then a reason (or type a custom one in the anvil and pick its tier). You'll see the "
+                        "Opens the punish menu: pick an online player (or type an offline one in the text box), "
+                                + "then a reason (or type a custom one in the text box and pick its tier). You'll see the "
                                 + "exact punishment before you confirm. <c>/offend [PLAYER]<r> skips to the reasons. "
                                 + "<c>(Staff Mode)<r>"),
                 command("/offend [PLAYER] [REASON]",
@@ -216,9 +216,12 @@ public final class StaffGuideMenus {
                 command("/invsee [PLAYER]",
                         "Opens an online player's armour, off hand, hotbar and inventory. "
                                 + "Also <c>/inventorysee<r>. <c>(Staff Mode)<r>"),
-                command("/inventoryrollback restore [PLAYER]",
-                        "Opens a menu where you can rollback and view logs of specified player's inventories. "
-                                + "Logs are taken on player join, player leave, death and world changes."),
+                command("/inventoryrollback [PLAYER]",
+                        "Opens the inventory rollback menu (also <c>/ir<r>, or Inventory Rollback in <c>/staff<r> and <c>/players<r>). "
+                                + "Backups are taken on join, leave, death and world changes. From a backup you can take items, "
+                                + "export it to shulker boxes, overwrite their inventory, restore their ender chest, "
+                                + "health and hunger or XP, and teleport to where it was taken. "
+                                + "<c>/ir forcebackup [PLAYER|all]<r> saves one now."),
                 command("/homes view [PLAYER]",
                         "Opens a menu where you can teleport to specified player's homes.")
         ));

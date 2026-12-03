@@ -49,3 +49,8 @@ pages:
         material: MANGROVE_PLANKS
         buy: 1000
         sell: 500
+
+      poplar_planks:
+        material: POPLAR_PLANKS
+        buy: 1000
+        sell: 500

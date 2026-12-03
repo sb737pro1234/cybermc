@@ -16,6 +16,9 @@ public final class ClearLagCommand implements CommandExecutor, TabCompleter {
 
     private static final String ADMIN_PERMISSION = "cyber.clearlag.admin";
 
+    /** /clearlag safemobs and its aliases. */
+    private static final List<String> SAFE_MOBS_ALIASES = List.of("safemobs", "safe", "whitelist", "protected");
+
     private final CyberServerUtils plugin;
 
     public ClearLagCommand(CyberServerUtils plugin) {
@@ -34,6 +37,21 @@ public final class ClearLagCommand implements CommandExecutor, TabCompleter {
                 sender.sendMessage(Messages.CLEAR_DISABLED);
             } else {
                 sender.sendMessage(Messages.nextClear(remaining));
+            }
+            return true;
+        }
+
+        // /clearlag safemobs (everyone)
+        if (args.length == 1 && SAFE_MOBS_ALIASES.contains(args[0].toLowerCase())) {
+            if (!(sender instanceof Player player)) {
+                sender.sendMessage(Messages.PLAYER_ONLY);
+                return true;
+            }
+            SafeMobsMenuHolder menu = SafeMobsMenuHolder.create(clearManager.settings().whitelist());
+            if (menu == null) {
+                sender.sendMessage(Messages.SAFE_MOBS_NONE);
+            } else {
+                player.openInventory(menu.getInventory());
             }
             return true;
         }
@@ -74,9 +92,10 @@ public final class ClearLagCommand implements CommandExecutor, TabCompleter {
 
     @Override
     public List<String> onTabComplete(CommandSender sender, Command command, String label, String[] args) {
-        if (args.length == 1 && sender.hasPermission(ADMIN_PERMISSION)) {
+        if (args.length == 1) {
             String input = args[0].toLowerCase();
-            return List.of("now", "status").stream().filter(option -> option.startsWith(input)).toList();
+            List<String> options = sender.hasPermission(ADMIN_PERMISSION) ? List.of("now", "status", "safemobs") : List.of("safemobs");
+            return options.stream().filter(option -> option.startsWith(input)).toList();
         }
         return List.of();
     }

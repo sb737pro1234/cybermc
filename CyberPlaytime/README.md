@@ -1,6 +1,6 @@
 # CyberPlaytime
 
-CyberPlaytime is a Paper 26.2 playtime plugin for the Cyber network: `/playtime`, a `/playtop` leaderboard and
+CyberPlaytime is a Paper 26.3 playtime plugin for the Cyber network: `/playtime`, a `/playtop` leaderboard and
 one-time playtime milestone rewards.
 
 Playtime is read from the vanilla `PLAY_ONE_MINUTE` statistic (total ticks played), so it already includes everything

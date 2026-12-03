@@ -2,7 +2,7 @@ name: CyberHomes
 version: '${version}'
 
 main: me.sbpro.cyberhomes.CyberHomes
-api-version: '26.2'
+api-version: '26.3'
 load: POSTWORLD
 
 authors: [ SBPro ]

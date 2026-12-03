@@ -49,6 +49,12 @@ public final class Messages {
     // Menu titles and buttons
     public static final Component HOMES_TITLE = Component.text("Homes", CUSTOM);
     public static final Component RENAME_TITLE = Component.text("Rename Home");
+    public static final Component RENAME_LABEL = Component.text("Home name", NamedTextColor.WHITE);
+
+    // Text input dialogs
+    public static final Component TEXT_INPUT_CONFIRM = Component.text("Confirm", NamedTextColor.GREEN);
+    public static final Component TEXT_INPUT_CANCEL = Component.text("Cancel", NamedTextColor.RED);
+
     public static final Component CANCEL_BUTTON = item("Cancel", NamedTextColor.RED);
     public static final Component CONFIRM_BUTTON = item("Confirm", NamedTextColor.GREEN);
     public static final Component NO_PERMISSION_BUTTON = item("No Permission", NamedTextColor.RED);

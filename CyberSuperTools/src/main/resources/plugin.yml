@@ -3,7 +3,7 @@ version: 1.0
 main: me.sbpro.cybersupertools.CyberSuperTools
 description: Super tools for Cyber
 author: SBPro
-api-version: '26.2'
+api-version: '26.3'
 
 commands:
   supertools:

@@ -198,6 +198,15 @@ public final class ShopTransactions {
         Map<ShopEconomy, Double> totals = new LinkedHashMap<>();
         int amount = 0;
         for (ItemStack stack : items) {
+            if (ShulkerItems.hasContents(stack)) {
+                for (Inside inside : sellableInside(player, stack)) {
+                    totals.merge(inside.item().section().economy(),
+                            shop.rawSellTotal(player, inside.item(), inside.amount()), Double::sum);
+                    amount += inside.amount();
+                }
+                continue;
+            }
+
             ShopItem item = shop.findSellable(player, stack);
             if (item == null) continue;
 
@@ -205,6 +214,20 @@ public final class ShopTransactions {
             amount += stack.getAmount();
         }
         return new SellPreview(totals, amount);
+    }
+
+    /** A sellable item inside a shulker box: its slot in the box, what it sells as and how many (times the box stack). */
+    private record Inside(int slot, ShopItem item, int amount) {}
+
+    private List<Inside> sellableInside(Player player, ItemStack shulker) {
+        List<Inside> found = new ArrayList<>();
+        ItemStack[] contents = ShulkerItems.contents(shulker);
+        for (int slot = 0; slot < contents.length; slot++) {
+            ItemStack stack = contents[slot];
+            ShopItem item = shop.findSellable(player, stack);
+            if (item != null) found.add(new Inside(slot, item, stack.getAmount() * shulker.getAmount()));
+        }
+        return found;
     }
 
     /** "$1200" or "$1200 + 30 Coins" (no thousands separators, the default economy's 0 when nothing sells). */
@@ -218,31 +241,59 @@ public final class ShopTransactions {
 
     /**
      * Sells everything it can from the /sell menu. Totals are added up per economy before rounding.
-     * With {@code giveBack} the unsold items go back to the player, otherwise they're returned (to stay in the menu).
+     * Shulker boxes with items inside have their sellable contents sold (the rest stays in its slot) and are kept;
+     * empty ones sell like any other item.
+     * With {@code giveBack} the unsold items go back to the player and an empty list is returned. Otherwise the
+     * returned list lines up with {@code items}: what's left of each stack, or null where it was sold.
      */
     public List<ItemStack> sellMenu(Player player, List<ItemStack> items, boolean giveBack) {
         if (items.isEmpty()) return List.of();
 
         boolean banned = shop.settings().bannedGameModes.contains(player.getGameMode());
         Map<ShopEconomy, Double> totals = new LinkedHashMap<>();
-        List<ItemStack> unsold = new ArrayList<>();
+        List<ItemStack> left = new ArrayList<>();
         StringJoiner soldNames = new StringJoiner(", ");
         int soldAmount = 0;
 
         for (ItemStack stack : items) {
-            ShopItem item = banned ? null : shop.findSellable(player, stack);
+            if (banned) {
+                left.add(stack);
+                continue;
+            }
+
+            if (ShulkerItems.hasContents(stack)) {
+                List<Inside> inside = sellableInside(player, stack);
+                if (!inside.isEmpty()) {
+                    ItemStack[] contents = ShulkerItems.contents(stack);
+                    for (Inside sold : inside) {
+                        contents[sold.slot()] = null;
+                        totals.merge(sold.item().section().economy(),
+                                shop.rawSellTotal(player, sold.item(), sold.amount()), Double::sum);
+                        soldAmount += sold.amount();
+                        soldNames.add(sold.amount() + "x " + shop.plainName(sold.item().template()) + " (from a shulker box)");
+                    }
+                    ShulkerItems.setContents(stack, contents);
+                }
+                left.add(stack);
+                continue;
+            }
+
+            ShopItem item = shop.findSellable(player, stack);
             if (item == null) {
-                unsold.add(stack);
+                left.add(stack);
                 continue;
             }
 
             totals.merge(item.section().economy(), shop.rawSellTotal(player, item, stack.getAmount()), Double::sum);
             soldAmount += stack.getAmount();
             soldNames.add(stack.getAmount() + "x " + shop.plainName(item.template()));
+            left.add(null);
         }
 
-        if (giveBack && !unsold.isEmpty()) {
-            MenuItems.giveOrDrop(player, unsold.toArray(new ItemStack[0]));
+        List<ItemStack> unsold = left;
+        if (giveBack) {
+            ItemStack[] back = left.stream().filter(stack -> stack != null).toArray(ItemStack[]::new);
+            if (back.length > 0) MenuItems.giveOrDrop(player, back);
             unsold = List.of();
         }
 

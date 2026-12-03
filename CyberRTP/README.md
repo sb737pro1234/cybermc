@@ -1,6 +1,6 @@
 # CyberRTP
 
-CyberRTP is a Paper 26.2 random teleport plugin for the Cyber network. Players pick the overworld, nether or end
+CyberRTP is a Paper 26.3 random teleport plugin for the Cyber network. Players pick the overworld, nether or end
 from a menu, wait out a short countdown (moving cancels it) and are teleported to a safe random spot inside that
 dimension's area. The safe-location search runs during the countdown, so the teleport is usually instant at 0.
 

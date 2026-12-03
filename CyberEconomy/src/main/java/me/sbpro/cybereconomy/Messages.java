@@ -480,13 +480,18 @@ public final class Messages {
     // Auction: search
     // =============================================================
 
-    /** Anvil title for the search box. */
+    /** Dialog title for the search box. */
     public static final Component AUCTION_SEARCH_TITLE = Component.text("Search Auctions");
 
-    public static final Material AUCTION_SEARCH_ICON = Material.OAK_SIGN;
+    /** Label above the search box. */
+    public static final Component AUCTION_SEARCH_LABEL = Component.text("Item name", NamedTextColor.WHITE);
 
-    /** Text already in the search box when nothing has been searched yet. */
-    public static final String AUCTION_SEARCH_PLACEHOLDER = "Item name";
+    // =============================================================
+    // Text input dialogs
+    // =============================================================
+
+    public static final Component TEXT_INPUT_CONFIRM = Component.text("Confirm", NamedTextColor.GREEN);
+    public static final Component TEXT_INPUT_CANCEL = Component.text("Cancel", NamedTextColor.RED);
 
     // =============================================================
     // Confirm menus (pay, listing, buying)

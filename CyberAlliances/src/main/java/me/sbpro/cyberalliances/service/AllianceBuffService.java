@@ -10,7 +10,6 @@ import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 
 public final class AllianceBuffService {
-    private static final int INFINITE_DURATION = Integer.MAX_VALUE;
     private final JavaPlugin plugin;
     private final AllianceStorage allianceStorage;
 
@@ -53,21 +52,24 @@ public final class AllianceBuffService {
         player.removePotionEffect(PotionEffectType.STRENGTH);
     }
 
+    /** Level 1 has no perks; Health Boost from 2, Speed from 4, Haste from 5, Strength from 6 (level 10 = II). */
     private void applyLevelEffects(Player player, int level) {
-        this.addEffect(player, PotionEffectType.HEALTH_BOOST, level >= 10 ? 1 : 0);
-        if (level >= 3) {
-            this.addEffect(player, PotionEffectType.SPEED, level >= 10 ? 1 : 0);
+        if (level >= 2) {
+            this.addEffect(player, PotionEffectType.HEALTH_BOOST, level >= 10 ? 1 : 0);
         }
         if (level >= 4) {
-            this.addEffect(player, PotionEffectType.HASTE, 0);
+            this.addEffect(player, PotionEffectType.SPEED, level >= 10 ? 1 : 0);
         }
         if (level >= 5) {
+            this.addEffect(player, PotionEffectType.HASTE, 0);
+        }
+        if (level >= 6) {
             this.addEffect(player, PotionEffectType.STRENGTH, level >= 10 ? 1 : 0);
         }
     }
 
     private void addEffect(Player player, PotionEffectType type, int amplifier) {
-        player.addPotionEffect(new PotionEffect(type, Integer.MAX_VALUE, amplifier, false, false, true));
+        player.addPotionEffect(new PotionEffect(type, PotionEffect.INFINITE_DURATION, amplifier, false, false, true));
     }
 }
 

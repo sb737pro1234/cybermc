@@ -1,7 +1,7 @@
 name: CyberRTP
 version: '1.0'
 main: me.sbpro.cyberrtp.CyberRTP
-api-version: '26.2'
+api-version: '26.3'
 author: SBPro
 description: Cyber random teleport menu for the overworld, nether and end.
 commands:

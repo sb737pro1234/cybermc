@@ -1,6 +1,6 @@
 # CyberKits
 
-CyberKits is a Paper 26.2 rank kit plugin for the Cyber network.
+CyberKits is a Paper 26.3 rank kit plugin for the Cyber network.
 
 ## Kits
 

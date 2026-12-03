@@ -1,6 +1,6 @@
 # CyberMastery
 
-CyberMastery is a progression plugin for Paper 26.2. Every "type" (a block, mob, crop, wood or fish) has its own level from 0 to 45, spread over five categories.
+CyberMastery is a progression plugin for Paper 26.3. Every "type" (a block, mob, crop, wood or fish) has its own level from 0 to 45, spread over five categories.
 
 ## Current functionality
 
@@ -33,7 +33,7 @@ CyberMastery is a progression plugin for Paper 26.2. Every "type" (a block, mob,
 | Blocks | Mining natural blocks. Placing gives 25% once per position, ever, with an hourly cap per type. |
 | Slaying | Killing adult mobs (spawner mobs count, babies and players don't). |
 | Farming | Breaking fully grown crops. Sugar cane, cactus, bamboo and kelp count every grown piece, never the placed base. Sweet berries count when picked or broken fully grown. |
-| Foraging | Mining natural logs, stems, wood and hyphae (trees from saplings count). Oak, spruce, birch, jungle, acacia, dark oak, mangrove, cherry, pale oak, crimson and warped. Wood Blocks (planks) cover the same woods plus bamboo. |
+| Foraging | Mining natural logs, stems, wood and hyphae (trees from saplings count). Oak, spruce, birch, jungle, acacia, dark oak, mangrove, cherry, pale oak, poplar, crimson and warped. Wood Blocks (planks) cover the same woods plus bamboo. |
 | Fishing | Catching cod, salmon, pufferfish and tropical fish. Treasure and junk don't count. |
 
 ### Anti-exploit
@@ -70,4 +70,4 @@ Rewards are not added yet ("Coming soon"). To add them, implement `RewardHook` (
 ## Build
 
 Open the project in IntelliJ IDEA and import the Maven project from `pom.xml`.
-The project targets Java 25 and Paper 26.2. `mvn test` runs the level table unit tests.
+The project targets Java 25 and Paper 26.3. `mvn test` runs the level table unit tests.

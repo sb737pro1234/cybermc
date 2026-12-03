@@ -1,7 +1,7 @@
 name: CyberTeleport
 version: 1.0.0
 main: me.sbpro.cyberteleport.CyberTeleport
-api-version: '26.2'
+api-version: '26.3'
 
 author: SBPro
 description: A complete teleportation system for Cyber.

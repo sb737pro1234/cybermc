@@ -1,0 +1,52 @@
+# CyberSurvival tab list and scoreboard. Reload with /cybersurvival reload.
+#
+# Colours: &a / &l codes, hex as &#00AAFF, {#00AAFF} or <#00AAFF>, and gradients as <#FF0000>text</#0000FF>.
+# Placeholders: any PlaceholderAPI placeholder, plus these built-in ones:
+#   %player%  the player's name        %ping%    their ping
+#   %prefix%  their LuckPerms prefix   %suffix%  their LuckPerms suffix
+# Everything refreshes every second.
+
+tab:
+  header:
+    - '<#FFFFFF>&m                                                </#FFFFFF>'
+    - '&#00AAFF&lCYBER MC'
+    - '&7ᴄʏʙᴇʀᴍᴄ.ᴍʏ.ᴘᴇʙʙʟᴇ.ʜᴏѕᴛ'
+    - ''
+  footer:
+    - ''
+    - '&fѕᴇʀᴠᴇʀ: &#00AAFFѕᴜʀᴠɪᴠᴀʟ   &fѕᴇᴀѕᴏɴ:&#00AAFF 1   &fᴏɴʟɪɴᴇ: &#00AAFF%server_online%   &fᴘɪɴɢ: &#00AAFF%ping%'
+    - '<#FFFFFF>&m                                                </#FFFFFF>'
+
+  # Players are listed highest number first, then A-Z by name.
+  sort-by: '%luckperms_highest_group_weight%'
+
+  # Three columns of 20: slots 1-20 are the first column, 21-40 the second, 41-60 the third.
+  # Each player goes in the first group they match (no permission = everyone left over).
+  # If a group is full, its last slot shows "... and X more". Off = a normal tab list.
+  layout:
+    enabled: true
+    groups:
+      staff:
+        permission: cyber.staff
+        slots: 1-20
+      players:
+        slots: 21-60
+
+scoreboard:
+  enabled: true
+  title: '&#00AAFF&lCYBER MC'
+  # Up to 15 lines. Players can hide it in /settings.
+  lines:
+    - ''
+    - '&#00AAFF%player%:'
+    - '&a$ &fʙᴀʟᴀɴᴄᴇ: &a%vault_eco_balance_formatted%'
+    - '&#FF0000🛡 &fᴀʟʟɪᴀɴᴄᴇ: &#FF0000%cyberalliances_name% &7(&#FF0000%cyberalliances_level%&7)'
+    - '&#FFD54A⛂ &fᴄᴏɪɴѕ: &#FFD54A%cybercoins_balance%'
+    - '&#00AAFF🛠 &fᴍᴀѕᴛᴇʀʏ: &#00AAFF%cybermastery_total%'
+    - ''
+    - '&#9D00FF🕒 &fᴘʟᴀʏᴛɪᴍᴇ: &#9D00FF%cyberplaytime_formatted%'
+    - '&#FF5F1F⚔ &fᴋɪʟʟѕ: &#FF5F1F%statistic_player_kills%'
+    - '&#FFFF00☠ &fᴅᴇᴀᴛʜѕ: &#FFFF00%statistic_deaths%'
+    - '&#00AAFF☺ &fᴏɴʟɪɴᴇ: &#00AAFF%server_online%'
+    - ''
+    - '&7EU West (&#00AAFF%ping%ms&7)'

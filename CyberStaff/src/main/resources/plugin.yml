@@ -1,9 +1,12 @@
 name: CyberStaff
 version: 1.0
 main: me.sbpro.cyberstaff.CyberStaff
-api-version: '26.2'
+api-version: '26.3'
 description: Cyber network-wide custom staff punishment system.
 author: SBPro
+# CyberTeleport: inventory rollback teleports use it when it is installed.
+softdepend:
+  - CyberTeleport
 
 commands:
 
@@ -132,6 +135,14 @@ commands:
     aliases:
       - anticheat
 
+  inventoryrollback:
+    description: Inventory rollback - restore inventories, ender chests, health and XP from backups.
+    usage: /inventoryrollback [player] | forcebackup <player|all> | reload
+    permission: cyber.staff.rollback
+    aliases:
+      - ir
+      - rollbackinventory
+
   staffguide:
     permission: cyber.staff
     description: Shows staff tutorial
@@ -238,3 +249,26 @@ permissions:
     default: op
     children:
       cyber.staff.freeze: true
+  # /inventoryrollback (/ir): view backups. Staff mode isn't needed.
+  cyber.staff.rollback:
+    default: op
+
+  # Restore buttons (inventory, ender chest, health and hunger, XP), export to shulkers and taking items out.
+  cyber.staff.rollback.restore:
+    default: op
+    children:
+      cyber.staff.rollback: true
+
+  # Teleport to where a backup was taken.
+  cyber.staff.rollback.teleport:
+    default: op
+    children:
+      cyber.staff.rollback: true
+
+  # /ir forcebackup <player|all>.
+  cyber.staff.rollback.forcebackup:
+    default: op
+
+  # /ir reload.
+  cyber.staff.rollback.reload:
+    default: op

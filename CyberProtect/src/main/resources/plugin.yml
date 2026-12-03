@@ -1,7 +1,7 @@
 name: CyberProtect
 version: 1.0.0
 main: me.sbpro.cyberprotect.CyberProtect
-api-version: '26.2'
+api-version: '26.3'
 author: SBPro
 description: Lightweight spawn and lobby protection plugin.
 

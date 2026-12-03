@@ -1,7 +1,7 @@
 name: CyberServerUtils
 version: '1.0'
 main: me.sbpro.cyberserverutils.CyberServerUtils
-api-version: '26.2'
+api-version: '26.3'
 author: SBPro
 description: Cyber server utilities - entity clearing, laggy chunk finder, /lag, /reboot and maintenance mode.
 commands:
@@ -11,9 +11,16 @@ commands:
     aliases:
       - csu
     permission: cyber.admin
+  server:
+    description: Opens the server menu.
+    usage: /server
+    aliases:
+      - servers
+      - serverselector
+    permission: cyber.server
   clearlag:
-    description: Shows the time until the next entity clear, starts a 10 second clear countdown, or shows the clear status.
-    usage: /clearlag [now|status]
+    description: Shows the time until the next entity clear, starts a 10 second clear countdown, shows the clear status, or lists the mobs that are never cleared.
+    usage: /clearlag [now|status|safemobs]
     aliases:
       - lagclear
     permission: cyber.clearlag
@@ -42,8 +49,11 @@ commands:
     usage: /lostitems [player]
     permission: cyber.lostitems
 permissions:
+  cyber.server:
+    description: Allows /server (server menu).
+    default: true
   cyber.clearlag:
-    description: Allows /clearlag (time until the next clear).
+    description: Allows /clearlag (time until the next clear) and /clearlag safemobs.
     default: true
   cyber.clearlag.admin:
     description: Allows /clearlag now and /clearlag status.

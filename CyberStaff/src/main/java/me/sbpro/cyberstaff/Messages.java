@@ -668,6 +668,11 @@ public final class Messages {
             .decoration(TextDecoration.ITALIC, false);
 
     public static final Component SUS_CUSTOM_TITLE = Component.text("Custom SUS Reason", CUSTOM);
+    public static final Component REASON_INPUT_LABEL = Component.text("Reason", NamedTextColor.WHITE);
+
+    // Text input dialogs
+    public static final Component TEXT_INPUT_CONFIRM = Component.text("Confirm", NamedTextColor.GREEN);
+    public static final Component TEXT_INPUT_CANCEL = Component.text("Cancel", NamedTextColor.RED);
 
     public static Component susReasonAddedByYou(int confidence) {
         return Component.text("You added this: ", NamedTextColor.WHITE)
@@ -1563,6 +1568,7 @@ public final class Messages {
             .decoration(TextDecoration.ITALIC, false);
 
     public static final Component OFFEND_OFFLINE_PLAYER_TITLE = Component.text("Player Name", CUSTOM);
+    public static final Component OFFEND_OFFLINE_PLAYER_LABEL = Component.text("Name", NamedTextColor.WHITE);
 
     public static Component offendReasonItem(String name) {
         return Component.text(name, CUSTOM, TextDecoration.BOLD).decoration(TextDecoration.ITALIC, false);
@@ -1610,6 +1616,208 @@ public final class Messages {
                 .append(Component.newline())
                 .append(Component.text("Punishment: ", NamedTextColor.WHITE)).append(Component.text(punishment, NamedTextColor.RED))
                 .build();
+    }
+
+    // ============================================================
+    // Inventory rollback (/inventoryrollback, /ir)
+    // ============================================================
+
+    public static final Component ROLLBACK_USAGE = usage("/inventoryrollback [player] | forcebackup <player|all> | reload");
+    public static final Component ROLLBACK_FORCE_USAGE = usage("/inventoryrollback forcebackup <player|all>");
+    public static final Component ROLLBACK_RELOADED = PREFIX.append(Component.text("Inventory rollback config reloaded.", NamedTextColor.GREEN));
+    public static final Component ROLLBACK_LOAD_ERROR = error("That backup could not be loaded. Check the console for details.");
+
+    private static Component info(String before, String highlighted, String after) {
+        return PREFIX.append(Component.text(before, NamedTextColor.WHITE))
+                .append(Component.text(highlighted, CUSTOM))
+                .append(Component.text(after, NamedTextColor.WHITE));
+    }
+
+    private static Component noItalic(Component component) {
+        return component.decoration(TextDecoration.ITALIC, false);
+    }
+
+    // Titles
+
+    public static Component rollbackPlayersTitle(int page) {
+        return Component.text("ROLLBACK ", CUSTOM, TextDecoration.BOLD)
+                .append(Component.text("» ", NamedTextColor.DARK_GRAY))
+                .append(Component.text(page, NamedTextColor.WHITE));
+    }
+
+    public static Component rollbackListTitle(String type, String player) {
+        return Component.text(type.toUpperCase(java.util.Locale.ROOT) + " ", CUSTOM, TextDecoration.BOLD)
+                .append(Component.text("» ", NamedTextColor.DARK_GRAY))
+                .append(Component.text(player, NamedTextColor.WHITE));
+    }
+
+    public static Component rollbackBackupTitle(String player) {
+        return rollbackListTitle("Backup", player);
+    }
+
+    public static Component rollbackEnderChestTitle(String player) {
+        return rollbackListTitle("Ender Chest", player);
+    }
+
+    public static Component rollbackTypesTitle(String player) {
+        return Component.text("Inventory Rollback: ", CUSTOM, TextDecoration.BOLD)
+                .append(Component.text(player, NamedTextColor.WHITE, TextDecoration.BOLD));
+    }
+
+    public static Component rollbackTypesBody(String player, boolean online, int total) {
+        return Component.text()
+                .append(Component.text("Backups of ", NamedTextColor.WHITE))
+                .append(Component.text(player, CUSTOM))
+                .append(Component.text("'s inventory, ender chest, health and XP. Pick which ones to look at.", NamedTextColor.WHITE))
+                .append(Component.newline()).append(Component.newline())
+                .append(Component.text("Online: ", NamedTextColor.WHITE))
+                .append(online ? Component.text("Yes", NamedTextColor.GREEN) : Component.text("No", NamedTextColor.RED))
+                .append(Component.text("   Backups: ", NamedTextColor.WHITE))
+                .append(Component.text(total, CUSTOM))
+                .build();
+    }
+
+    public static final Component ROLLBACK_FORCE_BUTTON = Component.text("Force Backup Now", CUSTOM);
+
+    // Player list
+
+    public static Component rollbackHeadBackups(int count) {
+        return noItalic(Component.text("Backups: ", NamedTextColor.WHITE).append(Component.text(count, CUSTOM)));
+    }
+
+    public static Component rollbackHeadLatest(String time) {
+        return noItalic(Component.text("Latest: ", NamedTextColor.WHITE).append(Component.text(time, CUSTOM)));
+    }
+
+    public static final Component ROLLBACK_HEAD_CLICK = noItalic(Component.text("Click to view their backups.", CUSTOM));
+
+    public static final Component ROLLBACK_SEARCH_ITEM = noItalic(Component.text("Find Player", CUSTOM, TextDecoration.BOLD));
+    public static final Component ROLLBACK_SEARCH_LORE = noItalic(Component.text("Open anyone's backups by name, even offline.", NamedTextColor.WHITE));
+    public static final Component ROLLBACK_SEARCH_TITLE = Component.text("Find Player", CUSTOM, TextDecoration.BOLD);
+    public static final Component ROLLBACK_SEARCH_LABEL = Component.text("Player name", NamedTextColor.WHITE);
+
+    // Backup list
+
+    public static Component rollbackEntryName(String time) {
+        return noItalic(Component.text(time, CUSTOM, TextDecoration.BOLD));
+    }
+
+    /** "World: world_nether" */
+    public static Component rollbackDetail(String label, String value) {
+        return noItalic(Component.text(label + ": ", NamedTextColor.WHITE).append(Component.text(value, CUSTOM)));
+    }
+
+    public static final Component ROLLBACK_ENTRY_CLICK = noItalic(Component.text("Click to open this backup.", CUSTOM));
+
+    public static Component rollbackBackupsCount(int count) {
+        return noItalic(Component.text("Backups: ", NamedTextColor.WHITE).append(Component.text(count, CUSTOM)));
+    }
+
+    public static Component rollbackNoBackups(String player, String type) {
+        return info("", player, " has no " + type.toLowerCase(java.util.Locale.ROOT) + " backups.");
+    }
+
+    // Backup buttons
+
+    public static final Component ROLLBACK_SHULKERS_ITEM = noItalic(Component.text("Export to Shulker Boxes", CUSTOM, TextDecoration.BOLD));
+    public static final List<Component> ROLLBACK_SHULKERS_LORE = List.of(
+            noItalic(Component.text("Gives you shulker boxes with every", NamedTextColor.WHITE)),
+            noItalic(Component.text("item in this backup.", NamedTextColor.WHITE)));
+
+    public static final Component ROLLBACK_OVERWRITE_ITEM = noItalic(Component.text("Overwrite Inventory", NamedTextColor.RED, TextDecoration.BOLD));
+    public static final List<Component> ROLLBACK_OVERWRITE_LORE = List.of(
+            noItalic(Component.text("Replaces their whole inventory, armour", NamedTextColor.WHITE)),
+            noItalic(Component.text("and off hand with this backup.", NamedTextColor.WHITE)));
+
+    public static final Component ROLLBACK_TELEPORT_ITEM = noItalic(Component.text("Teleport", CUSTOM, TextDecoration.BOLD));
+    public static final Component ROLLBACK_TELEPORT_LORE = noItalic(Component.text("Teleport to where this backup was taken.", CUSTOM));
+
+    public static final Component ROLLBACK_ENDER_CHEST_ITEM = noItalic(Component.text("Ender Chest", CUSTOM, TextDecoration.BOLD));
+    public static final Component ROLLBACK_ENDER_CHEST_LORE = noItalic(Component.text("View or restore their ender chest.", NamedTextColor.WHITE));
+
+    public static final Component ROLLBACK_RESTORE_ENDER_CHEST_ITEM = noItalic(Component.text("Restore Ender Chest", NamedTextColor.RED, TextDecoration.BOLD));
+    public static final Component ROLLBACK_RESTORE_ENDER_CHEST_LORE = noItalic(Component.text("Replaces their ender chest with this backup.", NamedTextColor.WHITE));
+
+    public static final Component ROLLBACK_HEALTH_ITEM = noItalic(Component.text("Restore Health & Hunger", CUSTOM, TextDecoration.BOLD));
+    public static final Component ROLLBACK_XP_ITEM = noItalic(Component.text("Restore XP", CUSTOM, TextDecoration.BOLD));
+
+    public static final Component ROLLBACK_NEEDS_ONLINE = noItalic(Component.text("They need to be online.", NamedTextColor.GRAY));
+
+    // Shulker boxes
+
+    public static Component rollbackShulkerName(String name) {
+        return noItalic(Component.text(name, CUSTOM, TextDecoration.BOLD));
+    }
+
+    public static Component rollbackShulkerLore(String text) {
+        return noItalic(Component.text(text, NamedTextColor.WHITE));
+    }
+
+    public static final Component ROLLBACK_EXPORTED = info("Exported this backup to ", "shulker boxes", ". Check your inventory!");
+    public static final Component ROLLBACK_EXPORTED_DROPPED = info("Your inventory was full, so some ", "shulker boxes", " were dropped at your feet.");
+    public static final Component ROLLBACK_NOTHING_TO_EXPORT = error("This backup has no items.");
+
+    // Confirm dialogs
+
+    public static final Component ROLLBACK_OVERWRITE_TITLE = Component.text("Overwrite Inventory", NamedTextColor.RED, TextDecoration.BOLD);
+    public static final Component ROLLBACK_ENDER_CHEST_TITLE = Component.text("Restore Ender Chest", NamedTextColor.RED, TextDecoration.BOLD);
+    public static final Component ROLLBACK_CONFIRM = Component.text("Restore", NamedTextColor.RED);
+    public static final Component ROLLBACK_CANCEL = Component.text("Cancel", NamedTextColor.WHITE);
+
+    public static Component rollbackConfirmBody(String what, String player, String time) {
+        return Component.text()
+                .append(Component.text("This replaces ", NamedTextColor.WHITE))
+                .append(Component.text(player, CUSTOM))
+                .append(Component.text("'s " + what + " with the backup from ", NamedTextColor.WHITE))
+                .append(Component.text(time, CUSTOM))
+                .append(Component.text(".", NamedTextColor.WHITE))
+                .append(Component.newline()).append(Component.newline())
+                .append(Component.text("What they have now is lost. Restore it?", NamedTextColor.RED))
+                .build();
+    }
+
+    // Results
+
+    public static Component rollbackRestored(String what, String player) {
+        return info("Restored ", player, "'s " + what + " from the backup.");
+    }
+
+    public static Component rollbackRestoredPlayer(String what, String staff) {
+        return info("Your " + what + " was restored from a backup by ", staff, ".");
+    }
+
+    public static Component rollbackXpRestored(String player, int level) {
+        return info("Set " + player + "'s XP to level ", String.valueOf(level), ".");
+    }
+
+    public static Component rollbackXpRestoredPlayer(String staff, int level) {
+        return info("Your XP was restored to level ", String.valueOf(level), " by " + staff + ".");
+    }
+
+    public static Component rollbackNotOnline(String player) {
+        return error(player + " needs to be online for that.");
+    }
+
+    public static Component rollbackInvalidWorld(String world) {
+        return error("The world " + world + " isn't loaded on this server.");
+    }
+
+    public static final Component ROLLBACK_TELEPORTED = info("Teleported to where this ", "backup", " was taken.");
+
+    // Force backup
+
+    public static Component rollbackForceSaved(String player) {
+        return info("Saved a backup of ", player, "'s inventory.");
+    }
+
+    public static final Component ROLLBACK_FORCE_SAVED_ALL = info("Saved a backup of every ", "online player", "'s inventory.");
+
+    public static Component rollbackForceFailed(String player) {
+        return error("Could not save a backup of " + player + "'s inventory.");
+    }
+
+    public static Component rollbackForceSkipped(String player) {
+        return error(player + "'s inventory is empty, so it wasn't saved (save-empty-inventories is off).");
     }
 
     private Messages() {

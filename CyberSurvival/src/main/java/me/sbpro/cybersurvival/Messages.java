@@ -34,6 +34,11 @@ public final class Messages {
             .append(Component.text("Hub", CUSTOM))
             .append(Component.text("...", NamedTextColor.WHITE));
 
+    // Tab layout: last slot of a full group
+    public static Component tabMorePlayers(int count) {
+        return Component.text("... and " + count + " more", NamedTextColor.WHITE);
+    }
+
     // Join title (shown on every join)
     public static final Component JOIN_TITLE = Component.text("CyberMC", CUSTOM, TextDecoration.BOLD);
 

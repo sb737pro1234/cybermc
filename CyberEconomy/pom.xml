@@ -62,17 +62,13 @@
             <id>jitpack.io</id>
             <url>https://jitpack.io</url>
         </repository>
-        <repository>
-            <id>mvn-wesjd-net</id>
-            <url>https://mvn.wesjd.net/</url>
-        </repository>
     </repositories>
 
     <dependencies>
         <dependency>
             <groupId>io.papermc.paper</groupId>
             <artifactId>paper-api</artifactId>
-            <version>26.2.build.124-stable</version>
+            <version>26.3.build.273-stable</version>
             <scope>provided</scope>
         </dependency>
         <dependency>
@@ -93,13 +89,6 @@
             <artifactId>CyberCoins</artifactId>
             <version>1.0</version>
             <scope>provided</scope>
-        </dependency>
-        <!-- Anvil text input (auction search), shaded into the jar like CyberHomes -->
-        <dependency>
-            <groupId>net.wesjd</groupId>
-            <artifactId>anvilgui</artifactId>
-            <version>1.10.13-SNAPSHOT</version>
-            <scope>compile</scope>
         </dependency>
         <!-- Auction storage (auctions.db), shaded into the jar like CyberStaff -->
         <dependency>

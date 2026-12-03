@@ -1,0 +1,20 @@
+# CyberStaff inventory rollback (/inventoryrollback, /ir). Reload with /ir reload.
+#
+# Backups are saved on join, quit, death, world change and /ir forcebackup, in
+# plugins/CyberStaff/backups/<type>/<player uuid>/<time>.yml (the same files InventoryRollbackPlus used,
+# so its old backups folder can be copied in here and still opens).
+
+# How many backups to keep per player for each type. The oldest are deleted first.
+max-saves:
+  join: 10
+  quit: 10
+  death: 50
+  world-change: 10
+  force: 10
+
+# Save a backup even when the player's inventory and armour are empty.
+save-empty-inventories: true
+
+# How backup times are shown in the menus.
+time-zone: 'Europe/London'
+time-format: 'dd/MM/yyyy hh:mm:ss a'

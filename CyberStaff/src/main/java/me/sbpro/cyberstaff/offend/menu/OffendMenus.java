@@ -10,6 +10,7 @@ import io.papermc.paper.registry.data.dialog.body.DialogBody;
 import io.papermc.paper.registry.data.dialog.type.DialogType;
 import me.sbpro.cyberstaff.CyberStaff;
 import me.sbpro.cyberstaff.Messages;
+import me.sbpro.cyberstaff.util.TextInput;
 import me.sbpro.cyberstaff.offend.PunishmentIssuer;
 import me.sbpro.cyberstaff.punishment.Punishment;
 import me.sbpro.cyberstaff.punishment.PunishmentManager;
@@ -19,8 +20,6 @@ import me.sbpro.cyberstaff.reason.ReasonManager;
 import me.sbpro.cyberstaff.util.PlayerLookup;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.ClickCallback;
-import net.kyori.adventure.text.serializer.gson.GsonComponentSerializer;
-import net.wesjd.anvilgui.AnvilGUI;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -92,36 +91,17 @@ public final class OffendMenus {
         viewer.openInventory(inventory);
     }
 
-    /** Anvil: type an offline player's name. */
+    /** Text input dialog: type an offline player's name (an invalid name reopens it). */
     public void openOfflinePlayer(Player viewer) {
-        java.util.concurrent.atomic.AtomicBoolean done = new java.util.concurrent.atomic.AtomicBoolean();
-        new AnvilGUI.Builder()
-                .plugin(plugin)
-                .jsonTitle(GsonComponentSerializer.gson().serialize(Messages.OFFEND_OFFLINE_PLAYER_TITLE))
-                .itemLeft(new ItemStack(Material.PLAYER_HEAD))
-                .text("Name")
-                .onClick((slot, snapshot) -> {
-                    if (slot != AnvilGUI.Slot.OUTPUT) {
-                        return Collections.emptyList();
-                    }
-                    String name = snapshot.getText().trim();
+        TextInput.open(plugin, viewer, Messages.OFFEND_OFFLINE_PLAYER_TITLE, Messages.OFFEND_OFFLINE_PLAYER_LABEL, "", 16,
+                name -> {
                     if (!name.matches("[A-Za-z0-9_]{1,16}")) {
-                        return List.of(AnvilGUI.ResponseAction.replaceInputText("Name"));
+                        openOfflinePlayer(viewer);
+                        return;
                     }
-                    return List.of(
-                            AnvilGUI.ResponseAction.close(),
-                            AnvilGUI.ResponseAction.run(() -> {
-                                done.set(true);
-                                openForName(viewer, name);
-                            })
-                    );
-                })
-                .onClose(state -> {
-                    if (!done.get()) {
-                        Bukkit.getScheduler().runTask(plugin, () -> openPlayers(viewer, 0));
-                    }
-                })
-                .open(viewer);
+                    openForName(viewer, name);
+                },
+                () -> openPlayers(viewer, 0));
     }
 
     /** Looks the name up (online, then the network player table) and opens its reasons. */
@@ -199,40 +179,19 @@ public final class OffendMenus {
         return reasons;
     }
 
-    /** Anvil: type a custom reason, then pick its tier. */
+    /** Text input dialog: type a custom reason, then pick its tier. */
     public void openCustomReason(Player viewer, UUID targetUuid, String targetName, Runnable back) {
-        java.util.concurrent.atomic.AtomicBoolean done = new java.util.concurrent.atomic.AtomicBoolean();
-        new AnvilGUI.Builder()
-                .plugin(plugin)
-                .jsonTitle(GsonComponentSerializer.gson().serialize(Messages.OFFEND_CUSTOM_REASON_TITLE))
-                .itemLeft(new ItemStack(Material.PAPER))
-                .text("Reason")
-                .onClick((slot, snapshot) -> {
-                    if (slot != AnvilGUI.Slot.OUTPUT) {
-                        return Collections.emptyList();
+        TextInput.open(plugin, viewer, Messages.OFFEND_CUSTOM_REASON_TITLE, Messages.REASON_INPUT_LABEL, "",
+                ReasonManager.MAX_CUSTOM_LENGTH,
+                text -> {
+                    String reason = COLOUR_CODES.matcher(text).replaceAll("").trim();
+                    if (reason.isBlank()) {
+                        openCustomReason(viewer, targetUuid, targetName, back);
+                        return;
                     }
-                    String text = COLOUR_CODES.matcher(snapshot.getText()).replaceAll("").trim();
-                    if (text.isBlank() || text.equalsIgnoreCase("Reason")) {
-                        return List.of(AnvilGUI.ResponseAction.replaceInputText("Reason"));
-                    }
-                    if (text.length() > ReasonManager.MAX_CUSTOM_LENGTH) {
-                        text = text.substring(0, ReasonManager.MAX_CUSTOM_LENGTH);
-                    }
-                    String reason = text;
-                    return List.of(
-                            AnvilGUI.ResponseAction.close(),
-                            AnvilGUI.ResponseAction.run(() -> {
-                                done.set(true);
-                                openTiers(viewer, targetUuid, targetName, reason, back);
-                            })
-                    );
-                })
-                .onClose(state -> {
-                    if (!done.get()) {
-                        Bukkit.getScheduler().runTask(plugin, () -> openReasons(viewer, targetUuid, targetName, 0, back));
-                    }
-                })
-                .open(viewer);
+                    openTiers(viewer, targetUuid, targetName, reason, back);
+                },
+                () -> openReasons(viewer, targetUuid, targetName, 0, back));
     }
 
     // ================================================================

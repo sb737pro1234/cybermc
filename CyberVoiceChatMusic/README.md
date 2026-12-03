@@ -1,6 +1,6 @@
 # CyberVoiceChatMusic
 
-CyberVoiceChatMusic is a Paper 26.2 plugin for the Cyber network that plays music to everyone in a
+CyberVoiceChatMusic is a Paper 26.3 plugin for the Cyber network that plays music to everyone in a
 [Simple Voice Chat](https://modrinth.com/plugin/simple-voice-chat) group. Players can paste Spotify, YouTube or
 SoundCloud links, search by song name (including searching Spotify), and control everything from a menu.
 

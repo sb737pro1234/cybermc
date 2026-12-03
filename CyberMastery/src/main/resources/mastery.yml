@@ -299,14 +299,14 @@ categories:
             name: Concrete
             icon: LIGHT_BLUE_CONCRETE
             points: 2
-            includes: All colours of concrete and concrete powder
-            match: ["*_CONCRETE", "*_CONCRETE_POWDER"]
+            includes: All colours of concrete, concrete powder, concrete slabs and stairs
+            match: ["*_CONCRETE", "*_CONCRETE_POWDER", "*_CONCRETE_SLAB", "*_CONCRETE_STAIRS"]
           wool:
             name: Wool
             icon: WHITE_WOOL
             points: 2
-            includes: All colours of wool
-            match: ["*_WOOL"]
+            includes: All colours of wool, wool slabs and stairs
+            match: ["*_WOOL", "*_WOOL_SLAB", "*_WOOL_STAIRS"]
           glass:
             name: Glass
             icon: GLASS
@@ -372,6 +372,12 @@ categories:
             points: 1
             includes: Pale oak stairs, slabs, fences and fence gates
             match: [PALE_OAK_PLANKS, PALE_OAK_STAIRS, PALE_OAK_SLAB, PALE_OAK_FENCE, PALE_OAK_FENCE_GATE]
+          poplar_planks:
+            name: Poplar Planks
+            icon: POPLAR_PLANKS
+            points: 1
+            includes: Poplar stairs, slabs, fences and fence gates
+            match: [POPLAR_PLANKS, POPLAR_STAIRS, POPLAR_SLAB, POPLAR_FENCE, POPLAR_FENCE_GATE]
           bamboo_planks:
             name: Bamboo Planks
             icon: BAMBOO_PLANKS
@@ -754,6 +760,12 @@ categories:
         points: 2
         includes: Pale oak logs and wood, stripped or not
         match: [PALE_OAK_LOG, PALE_OAK_WOOD, STRIPPED_PALE_OAK_LOG, STRIPPED_PALE_OAK_WOOD]
+      poplar:
+        name: Poplar
+        icon: POPLAR_LOG
+        points: 2
+        includes: Poplar logs and wood, stripped or not
+        match: [POPLAR_LOG, POPLAR_WOOD, STRIPPED_POPLAR_LOG, STRIPPED_POPLAR_WOOD]
       crimson:
         name: Crimson
         icon: CRIMSON_STEM

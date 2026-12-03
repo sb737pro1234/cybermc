@@ -1,7 +1,6 @@
 package me.sbpro.cybersurvival.settings;
 
 import me.sbpro.cybersurvival.CyberSurvival;
-import org.bukkit.Bukkit;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.entity.Player;
 
@@ -9,6 +8,7 @@ import java.io.File;
 import java.io.IOException;
 import java.util.UUID;
 
+/** Each player's scoreboard on/off choice (/settings). The sidebar itself is drawn by the tab package. */
 public class ScoreboardManager {
 
     private final CyberSurvival plugin;
@@ -37,21 +37,15 @@ public class ScoreboardManager {
     }
 
     public void enableScoreboard(Player player) {
-
         config.set("players." + player.getUniqueId() + ".scoreboard", "enabled");
-
-        Bukkit.dispatchCommand(player, "tab scoreboard on");
-
         save();
+        refresh();
     }
 
     public void disableScoreboard(Player player) {
-
         config.set("players." + player.getUniqueId() + ".scoreboard", "disabled");
-
-        Bukkit.dispatchCommand(player, "tab scoreboard off");
-
         save();
+        refresh();
     }
 
     public void toggleScoreboard(Player player) {
@@ -62,6 +56,12 @@ public class ScoreboardManager {
             enableScoreboard(player);
         }
 
+    }
+
+    private void refresh() {
+        if (plugin.getTabManager() != null) {
+            plugin.getTabManager().refreshSoon();
+        }
     }
 
     private void save() {

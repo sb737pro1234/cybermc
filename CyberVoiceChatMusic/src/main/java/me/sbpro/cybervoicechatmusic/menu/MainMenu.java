@@ -17,7 +17,7 @@ import me.sbpro.cybervoicechatmusic.audio.GroupSettings;
 import me.sbpro.cybervoicechatmusic.audio.QueueEntry;
 import me.sbpro.cybervoicechatmusic.music.MusicController;
 import me.sbpro.cybervoicechatmusic.music.MusicController.SearchProvider;
-import me.sbpro.cybervoicechatmusic.util.AnvilInput;
+import me.sbpro.cybervoicechatmusic.util.TextInput;
 
 /**
  * 45-slot /music menu.
@@ -144,9 +144,9 @@ public class MainMenu extends MusicMenu {
     }
 
     private void askSearch(Player player, SearchProvider provider) {
-        later(() -> AnvilInput.open(plugin, player,
+        later(() -> TextInput.open(plugin, player,
                 provider == SearchProvider.SPOTIFY ? Messages.ANVIL_SPOTIFY_TITLE : Messages.ANVIL_SEARCH_TITLE,
-                Material.PAPER, "",
+                null, "", 50,
                 text -> plugin.controller().search(player, text, provider),
                 () -> new MainMenu(plugin).open(player)));
     }

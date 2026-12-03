@@ -15,6 +15,7 @@ import me.sbpro.cyberstaff.anticheat.FlagManager;
 import me.sbpro.cyberstaff.anticheat.FlagSummary;
 import me.sbpro.cyberstaff.punishment.OffenceRecord;
 import me.sbpro.cyberstaff.report.Report;
+import me.sbpro.cyberstaff.rollback.menu.RollbackTarget;
 import me.sbpro.cyberstaff.sus.SusNote;
 import me.sbpro.cyberstaff.sus.SusNoteMenuHolder;
 import me.sbpro.cyberstaff.sus.SusPlayer;
@@ -43,7 +44,7 @@ import java.util.logging.Level;
  *     [Spectate]        [Freeze]
  *     [View Reports]    [View SUS Reasons]
  *     [View Flags]      [View Offences]
- *     [Punish]
+ *     [Punish]          [Inventory Rollback]
  *     [Back]
  *   Each "View" opens its own dialog with that list and its buttons.
  */
@@ -362,6 +363,11 @@ public final class PlayersMenus {
             if (staff.hasPermission("cyber.staff") && plugin.getStaffModeManager().require(staff)) {
                 plugin.getOffendMenus().openReasons(staff, uuid, targetName, 0, () -> openPlayer(staff, uuid, targetName));
             }
+        }));
+        buttons.add(button("Inventory Rollback", "Their inventory backups; restore items, health and XP.", staff -> {
+            staff.closeDialog();
+            plugin.getRollbackMenus().openTypes(staff,
+                    new RollbackTarget(uuid, targetName, () -> openPlayer(staff, uuid, targetName)));
         }));
 
         ActionButton back = ActionButton.create(Messages.SUS_DIALOG_BACK, null, BUTTON_WIDTH, click(staff -> {

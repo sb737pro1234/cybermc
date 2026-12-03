@@ -20,17 +20,21 @@
             <id>papermc</id>
             <url>https://repo.papermc.io/repository/maven-public/</url>
         </repository>
-        <repository>
-            <id>mvn-wesjd-net</id>
-            <url>https://mvn.wesjd.net/</url>
-        </repository>
     </repositories>
 
     <dependencies>
         <dependency>
             <groupId>io.papermc.paper</groupId>
             <artifactId>paper-api</artifactId>
-            <version>26.2.build.124-stable</version>
+            <version>26.3.build.273-stable</version>
+            <scope>provided</scope>
+        </dependency>
+
+        <!-- Inventory rollback teleports (optional at runtime: softdepend). Install it first: mvn install in its folder. -->
+        <dependency>
+            <groupId>me.sbpro</groupId>
+            <artifactId>CyberTeleport</artifactId>
+            <version>1.0</version>
             <scope>provided</scope>
         </dependency>
 
@@ -51,13 +55,6 @@
             <version>9.4.0</version>
         </dependency>
 
-        <!-- Anvil text input for custom SUS reasons (same version as CyberHomes) -->
-        <dependency>
-            <groupId>net.wesjd</groupId>
-            <artifactId>anvilgui</artifactId>
-            <version>1.10.13-SNAPSHOT</version>
-            <scope>compile</scope>
-        </dependency>
     </dependencies>
 
     <build>
@@ -90,10 +87,6 @@
                                 <relocation>
                                     <pattern>com.mysql</pattern>
                                     <shadedPattern>me.sbpro.cyberstaff.libs.mysql</shadedPattern>
-                                </relocation>
-                                <relocation>
-                                    <pattern>net.wesjd.anvilgui</pattern>
-                                    <shadedPattern>me.sbpro.cyberstaff.libs.anvilgui</shadedPattern>
                                 </relocation>
                             </relocations>
                         </configuration>

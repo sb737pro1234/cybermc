@@ -2,7 +2,7 @@ name: CyberProfiles
 version: '${version}'
 
 main: me.sbpro.cyberprofiles.CyberProfiles
-api-version: '26.2'
+api-version: '26.3'
 load: POSTWORLD
 
 authors: [ SBPro ]

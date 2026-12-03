@@ -38,6 +38,8 @@ public final class StaffCommand implements CommandExecutor, TabCompleter {
             sub("reports", List.of(), "reports", "", "Reported players (/players)."),
             sub("flags", List.of("anticheat", "ac"), "flags", "[player]", "Anticheat flags."),
             sub("invsee", List.of("inventorysee", "inv"), "invsee", "<player>", "View a player's inventory."),
+            sub("rollback", List.of("inventoryrollback", "ir", "rollbackinventory"), "inventoryrollback",
+                    "[player]", "Restore inventories from backups."),
             sub("freeze", List.of(), "freeze", "<player|@a>", "Freeze or unfreeze a player."),
             sub("freezeall", List.of(), "freezeall", "", "Freeze or unfreeze everyone."),
             sub("vanish", List.of("v"), "vanish", "[player|list]", "Vanish menu."),

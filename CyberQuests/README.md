@@ -1,10 +1,10 @@
 # CyberQuests
 
-CyberQuests is a Paper 26.2 quest plugin for the Cyber network.
+CyberQuests is a Paper 26.3 quest plugin for the Cyber network.
 
 ## Requirements
 
-- Paper 26.2
+- Paper 26.3
 - Java 25 on the server
 - CyberCoins installed (required dependency)
 

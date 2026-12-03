@@ -1,7 +1,7 @@
 name: CyberAnnouncements
 version: 1.0.0
 main: me.sbpro.cyberannouncements.CyberAnnouncements
-api-version: '26.2'
+api-version: '26.3'
 
 commands:
   announcements:

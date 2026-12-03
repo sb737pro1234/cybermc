@@ -1,7 +1,7 @@
 name: CyberEconomy
 version: '1.0'
 main: me.sbpro.cybereconomy.CyberEconomy
-api-version: '26.2'
+api-version: '26.3'
 author: SBPro
 description: Cyber shop, trading, auction house and money notes (Vault).
 depend:

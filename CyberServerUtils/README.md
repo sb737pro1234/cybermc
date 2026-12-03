@@ -1,6 +1,6 @@
 # CyberServerUtils
 
-CyberServerUtils is a Paper 26.2 server utilities plugin for the Cyber network. Right now it has two modules:
+CyberServerUtils is a Paper 26.3 server utilities plugin for the Cyber network. Right now it has two modules:
 
 - **Entity clearing**: clears unprotected entities on a timer. Players get chat warnings (60s, 15s), action bar
   warnings (60s, 30s) and a live action bar countdown from 15s, then an action bar message after the clear. Players

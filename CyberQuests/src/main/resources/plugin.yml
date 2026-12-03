@@ -1,7 +1,7 @@
 name: CyberQuests
 version: '1.0'
 main: me.sbpro.cyberquests.CyberQuests
-api-version: '26.2'
+api-version: '26.3'
 author: SBPro
 description: Cyber quest system with a progression Tutorial and a Quest Board of Normal and Easy quests.
 depend:

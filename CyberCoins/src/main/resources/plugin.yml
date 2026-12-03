@@ -3,7 +3,7 @@ version: 1.0
 main: me.sbpro.cybercoins.CyberCoins
 description: Cyber second currency plugin.
 author: SBPro
-api-version: '26.2'
+api-version: '26.3'
 softdepend:
   - PlaceholderAPI
 

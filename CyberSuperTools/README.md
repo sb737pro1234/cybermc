@@ -1,6 +1,6 @@
 # CyberSuperTools
 
-Paper 26.2 / Java 25 plugin.
+Paper 26.3 / Java 25 plugin.
 
 Command:
 `/supertools give [player] [tool]`

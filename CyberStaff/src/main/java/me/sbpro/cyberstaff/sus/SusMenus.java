@@ -8,13 +8,12 @@ import io.papermc.paper.registry.data.dialog.body.DialogBody;
 import io.papermc.paper.registry.data.dialog.type.DialogType;
 import me.sbpro.cyberstaff.CyberStaff;
 import me.sbpro.cyberstaff.Messages;
+import me.sbpro.cyberstaff.util.TextInput;
 import me.sbpro.cyberstaff.anticheat.FlagManager;
 import me.sbpro.cyberstaff.anticheat.FlagSummary;
 import me.sbpro.cyberstaff.reason.PunishmentReason;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.ClickCallback;
-import net.kyori.adventure.text.serializer.gson.GsonComponentSerializer;
-import net.wesjd.anvilgui.AnvilGUI;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -208,46 +207,18 @@ public final class SusMenus {
         openConfidenceMenu(viewer, target, own != null ? own.reason() : reason, own);
     }
 
-    /** "Other": type a custom reason in an anvil, then pick a confidence. */
+    /** "Other": type a custom reason in a text input dialog, then pick a confidence. */
     public void openCustomReason(Player viewer, SusPlayer target) {
-
-        java.util.concurrent.atomic.AtomicBoolean done = new java.util.concurrent.atomic.AtomicBoolean();
-        new AnvilGUI.Builder()
-                .plugin(plugin)
-                .jsonTitle(GsonComponentSerializer.gson().serialize(Messages.SUS_CUSTOM_TITLE))
-                .itemLeft(new ItemStack(Material.PAPER))
-                .text("Reason")
-                .onClick((slot, snapshot) -> {
-
-                    if (slot != AnvilGUI.Slot.OUTPUT) {
-                        return Collections.emptyList();
-                    }
-
-                    String reason = COLOUR_CODES.matcher(snapshot.getText()).replaceAll("").trim();
-
+        TextInput.open(plugin, viewer, Messages.SUS_CUSTOM_TITLE, Messages.REASON_INPUT_LABEL, "", MAX_REASON_LENGTH,
+                text -> {
+                    String reason = COLOUR_CODES.matcher(text).replaceAll("").trim();
                     if (reason.isBlank()) {
-                        return List.of(AnvilGUI.ResponseAction.replaceInputText("Reason"));
+                        openCustomReason(viewer, target);
+                        return;
                     }
-
-                    if (reason.length() > MAX_REASON_LENGTH) {
-                        return List.of(AnvilGUI.ResponseAction.replaceInputText(
-                                reason.substring(0, MAX_REASON_LENGTH)));
-                    }
-
-                    return List.of(
-                            AnvilGUI.ResponseAction.close(),
-                            AnvilGUI.ResponseAction.run(() -> {
-                                done.set(true);
-                                pickReason(viewer, target, reason);
-                            })
-                    );
-                })
-                .onClose(state -> {
-                    if (!done.get()) {
-                        org.bukkit.Bukkit.getScheduler().runTask(plugin, () -> openAddReasonMenu(viewer, target));
-                    }
-                })
-                .open(viewer);
+                    pickReason(viewer, target, reason);
+                },
+                () -> openAddReasonMenu(viewer, target));
     }
 
     // ================================================================

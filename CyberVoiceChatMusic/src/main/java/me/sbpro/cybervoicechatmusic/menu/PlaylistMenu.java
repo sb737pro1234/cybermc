@@ -13,7 +13,7 @@ import me.sbpro.cybervoicechatmusic.Messages;
 import me.sbpro.cybervoicechatmusic.playlist.Playlist;
 import me.sbpro.cybervoicechatmusic.playlist.PlaylistService;
 import me.sbpro.cybervoicechatmusic.playlist.SavedSong;
-import me.sbpro.cybervoicechatmusic.util.AnvilInput;
+import me.sbpro.cybervoicechatmusic.util.TextInput;
 
 /**
  * 54-slot view of one playlist: 45 songs per page. Bottom row: back, play all, shuffle, pages, info and
@@ -120,7 +120,7 @@ public class PlaylistMenu extends MusicMenu {
             }
             case RENAME -> {
                 if (!editable) return;
-                later(() -> AnvilInput.open(plugin, player, Messages.ANVIL_RENAME_TITLE, Material.NAME_TAG, playlist.name(),
+                later(() -> TextInput.open(plugin, player, Messages.ANVIL_RENAME_TITLE, null, playlist.name(), 50,
                         name -> {
                             service.rename(player, playlist, name.trim());
                             new PlaylistMenu(plugin, playlist, page).open(player);

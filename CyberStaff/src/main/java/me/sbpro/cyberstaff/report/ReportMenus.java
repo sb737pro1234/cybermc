@@ -2,10 +2,9 @@ package me.sbpro.cyberstaff.report;
 
 import me.sbpro.cyberstaff.CyberStaff;
 import me.sbpro.cyberstaff.Messages;
+import me.sbpro.cyberstaff.util.TextInput;
 import me.sbpro.cyberstaff.reason.PunishmentReason;
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.serializer.gson.GsonComponentSerializer;
-import net.wesjd.anvilgui.AnvilGUI;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -103,44 +102,18 @@ public final class ReportMenus {
         reporter.openInventory(inventory);
     }
 
-    /** "Other": type your own reason in an anvil. */
+    /** "Other": type your own reason in a text input dialog. */
     public void openCustom(Player reporter, UUID targetUuid, String targetName) {
-
-        java.util.concurrent.atomic.AtomicBoolean done = new java.util.concurrent.atomic.AtomicBoolean();
-        new AnvilGUI.Builder()
-                .plugin(plugin)
-                .jsonTitle(GsonComponentSerializer.gson().serialize(Messages.REPORT_CUSTOM_TITLE))
-                .itemLeft(new ItemStack(Material.PAPER))
-                .text("Reason")
-                .onClick((slot, snapshot) -> {
-
-                    if (slot != AnvilGUI.Slot.OUTPUT) {
-                        return Collections.emptyList();
-                    }
-
-                    String reason = COLOUR_CODES.matcher(snapshot.getText()).replaceAll("").trim();
-
+        TextInput.open(plugin, reporter, Messages.REPORT_CUSTOM_TITLE, Messages.REASON_INPUT_LABEL, "", MAX_REASON_LENGTH,
+                text -> {
+                    String reason = COLOUR_CODES.matcher(text).replaceAll("").trim();
                     if (reason.isBlank()) {
-                        return List.of(AnvilGUI.ResponseAction.replaceInputText("Reason"));
+                        openCustom(reporter, targetUuid, targetName);
+                        return;
                     }
-                    if (reason.length() > MAX_REASON_LENGTH) {
-                        return List.of(AnvilGUI.ResponseAction.replaceInputText(reason.substring(0, MAX_REASON_LENGTH)));
-                    }
-
-                    return List.of(
-                            AnvilGUI.ResponseAction.close(),
-                            AnvilGUI.ResponseAction.run(() -> {
-                                done.set(true);
-                                submit(reporter, targetUuid, targetName, reason);
-                            })
-                    );
-                })
-                .onClose(state -> {
-                    if (!done.get()) {
-                        org.bukkit.Bukkit.getScheduler().runTask(plugin, () -> openReasons(reporter, targetUuid, targetName));
-                    }
-                })
-                .open(reporter);
+                    submit(reporter, targetUuid, targetName, reason);
+                },
+                () -> openReasons(reporter, targetUuid, targetName));
     }
 
     // ================================================================

@@ -1,7 +1,7 @@
 name: CyberFastPlace
 version: 1.0.0
 main: me.sbpro.cyberfastplace.CyberFastPlace
-api-version: '26.2'
+api-version: '26.3'
 authors:
   - SBPro
 contributors:

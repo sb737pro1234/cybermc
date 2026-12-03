@@ -98,7 +98,7 @@ public final class AllianceLevelGuiListener implements Listener {
                 AllianceInfoGui.open(plugin, player, alliance);
                 return;
             }
-            if (event.getSlot() == 26 && event.getCurrentItem().getType() == Material.CHEST) {
+            if (event.getSlot() == AllianceLevelGui.XP_SOURCES_SLOT && event.getCurrentItem().getType() == Material.CHEST) {
                 AllianceLevelGui.openXpValues(plugin, player, alliance, 0);
             }
             return;

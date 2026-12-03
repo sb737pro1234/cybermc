@@ -1,7 +1,7 @@
 name: CyberChat
 version: 1.0
 main: me.sbpro.cyberchat.CyberChat
-api-version: '26.2'
+api-version: '26.3'
 
 commands:
   chatcolor:

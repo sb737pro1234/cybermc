@@ -16,6 +16,7 @@ import me.sbpro.cybereconomy.shop.ShopTransactions;
 
 /**
  * /sell: players drop items in and everything sellable is sold when the menu closes (the rest is given back).
+ * Shulker boxes with items inside have their sellable contents sold and are kept; empty ones are sold.
  * The last slot is the sell button: it shows the live total and sells straight away without closing.
  */
 public final class SellMenu implements ShopMenu {
@@ -114,10 +115,10 @@ public final class SellMenu implements ShopMenu {
             return;
         }
 
-        // Unsold items go back into the first slots they came from
-        List<ItemStack> unsold = shop.transactions().sellMenu(player, items, false);
-        for (int i = 0; i < unsold.size(); i++) {
-            inventory.setItem(slots.get(i), unsold.get(i));
+        // Unsold items (and shulker boxes that still hold items) go back into the slot they came from
+        List<ItemStack> left = shop.transactions().sellMenu(player, items, false);
+        for (int i = 0; i < left.size(); i++) {
+            inventory.setItem(slots.get(i), left.get(i));
         }
         renderButton();
     }

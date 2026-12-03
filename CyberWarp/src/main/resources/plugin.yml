@@ -1,7 +1,7 @@
 name: CyberWarp
 version: 1.0
 main: me.sbpro.cyberwarp.CyberWarp
-api-version: '26.2'
+api-version: '26.3'
 
 commands:
 

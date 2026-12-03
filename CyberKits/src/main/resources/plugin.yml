@@ -1,7 +1,7 @@
 name: CyberKits
 version: '1.0'
 main: me.sbpro.cyberkits.CyberKits
-api-version: '26.2'
+api-version: '26.3'
 author: SBPro
 description: Cyber rank kits with per-kit cooldowns, an in-game item editor and a first-join Starter kit.
 commands:

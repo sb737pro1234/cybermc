@@ -463,6 +463,8 @@ public final class ShopManager {
     /** Whether a stack can be sold as this shop item. */
     public boolean matches(ShopItem item, ItemStack stack) {
         if (stack == null || stack.isEmpty()) return false;
+        // A shulker box with items inside is never bought/sold as itself
+        if (ShulkerItems.hasContents(stack)) return false;
 
         ItemStack template = item.template();
         if (stack.getType() != template.getType()) return false;
@@ -470,9 +472,13 @@ public final class ShopManager {
         return stack.matchesWithoutData(template, ignoredForMatching, true);
     }
 
-    /** The shop item this stack sells as for this player, or null. */
+    /** The shop item this stack sells as for this player, or null. Empty shulker boxes of any colour sell as a plain one. */
     public ShopItem findSellable(Player player, ItemStack stack) {
         if (stack == null || stack.isEmpty()) return null;
+        if (ShulkerItems.isShulker(stack)) {
+            if (ShulkerItems.hasContents(stack)) return null;
+            stack = ShulkerItems.asPlain(stack);
+        }
 
         for (ShopItem item : sellIndex.getOrDefault(stack.getType(), List.of())) {
             if (matches(item, stack) && canAccess(player, item.section())) return item;

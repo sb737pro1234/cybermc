@@ -13,9 +13,9 @@ import org.bukkit.event.player.PlayerQuitEvent;
 
 import me.sbpro.cybereconomy.CyberEconomy;
 import me.sbpro.cybereconomy.Messages;
-import me.sbpro.cybereconomy.util.AnvilInput;
 import me.sbpro.cybereconomy.util.ConfirmMenu;
 import me.sbpro.cybereconomy.util.MenuItems;
+import me.sbpro.cybereconomy.util.TextInput;
 
 public final class AuctionListener implements Listener {
 
@@ -154,13 +154,14 @@ public final class AuctionListener implements Listener {
                 });
     }
 
-    /** Search box: an anvil menu. Searching or closing it goes back to the auction house. */
+    /** Search box: a text input dialog. Searching or cancelling goes back to the auction house. */
     private void promptSearch(Player player, AuctionSession session, AuctionManager auctions) {
         player.playSound(Messages.SOUND_CLICK);
-        AnvilInput.open(plugin, player,
+        TextInput.open(plugin, player,
                 Messages.AUCTION_SEARCH_TITLE,
-                Messages.AUCTION_SEARCH_ICON,
-                session.search.isEmpty() ? Messages.AUCTION_SEARCH_PLACEHOLDER : session.search,
+                Messages.AUCTION_SEARCH_LABEL,
+                session.search,
+                50,
                 text -> {
                     session.search = text;
                     session.page = 0;

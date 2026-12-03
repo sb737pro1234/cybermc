@@ -52,6 +52,10 @@ import me.sbpro.cyberstaff.sus.SusManager;
 import me.sbpro.cyberstaff.sus.SusMenuListener;
 import me.sbpro.cyberstaff.sus.SusMenus;
 import me.sbpro.cyberstaff.report.ReportCommand;
+import me.sbpro.cyberstaff.rollback.RollbackCommand;
+import me.sbpro.cyberstaff.rollback.RollbackManager;
+import me.sbpro.cyberstaff.rollback.menu.RollbackMenuListener;
+import me.sbpro.cyberstaff.rollback.menu.RollbackMenus;
 import me.sbpro.cyberstaff.report.ReportListener;
 import me.sbpro.cyberstaff.report.ReportManager;
 import me.sbpro.cyberstaff.report.ReportMenus;
@@ -94,6 +98,8 @@ public final class CyberStaff extends JavaPlugin {
     private AnticheatConfig anticheatConfig;
     private FlagRepository flagRepository;
     private FlagManager flagManager;
+    private RollbackManager rollbackManager;
+    private RollbackMenus rollbackMenus;
 
     @Override
     public void onEnable() {
@@ -581,6 +587,21 @@ public final class CyberStaff extends JavaPlugin {
 
         /*
          * ============================================================
+         *            INVENTORY ROLLBACK (/inventoryrollback, /ir)
+         * ============================================================
+         */
+
+        this.rollbackManager = new RollbackManager(this);
+        this.rollbackMenus = new RollbackMenus(this, rollbackManager);
+        getServer().getPluginManager().registerEvents(rollbackManager, this);
+        getServer().getPluginManager().registerEvents(new RollbackMenuListener(rollbackMenus), this);
+
+        RollbackCommand rollbackCommand = new RollbackCommand(this, rollbackManager, rollbackMenus);
+        getCommand("inventoryrollback").setExecutor(rollbackCommand);
+        getCommand("inventoryrollback").setTabCompleter(rollbackCommand);
+
+        /*
+         * ============================================================
          *                       STAFF MODE
          * ============================================================
          */
@@ -698,6 +719,11 @@ public final class CyberStaff extends JavaPlugin {
             freezeManager.shutdown();
         }
 
+        // Lets queued inventory backups (e.g. from players quitting) finish writing.
+        if (rollbackManager != null) {
+            rollbackManager.shutdown();
+        }
+
         if (invseeListener != null) {
             invseeListener.shutdown();
         }
@@ -714,6 +740,14 @@ public final class CyberStaff extends JavaPlugin {
 
     public VanishMenu getVanishMenu() {
         return vanishMenu;
+    }
+
+    public RollbackManager getRollbackManager() {
+        return rollbackManager;
+    }
+
+    public RollbackMenus getRollbackMenus() {
+        return rollbackMenus;
     }
 
     public PlayersMenus getPlayersMenus() {

@@ -1,6 +1,6 @@
 # CyberCoins
 
-CyberCoins is a second currency plugin for Paper 26.2.
+CyberCoins is a second currency plugin for Paper 26.3.
 
 ## Current functionality
 
@@ -27,7 +27,7 @@ CyberCoins is a second currency plugin for Paper 26.2.
 ## Build
 
 Open the project in IntelliJ IDEA and import the Maven project from `pom.xml`.
-The project targets Java 25 and Paper 26.2.
+The project targets Java 25 and Paper 26.3.
 
 ## PlaceholderAPI
 

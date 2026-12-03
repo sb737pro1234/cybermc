@@ -130,6 +130,21 @@ pages:
         buy: 1000
         sell: -1
 
+      orange_poplar_leaves:
+        material: ORANGE_POPLAR_LEAVES
+        buy: 1000
+        sell: -1
+
+      red_poplar_leaves:
+        material: RED_POPLAR_LEAVES
+        buy: 1000
+        sell: -1
+
+      yellow_poplar_leaves:
+        material: YELLOW_POPLAR_LEAVES
+        buy: 1000
+        sell: -1
+
       azalea_leaves:
         material: AZALEA_LEAVES
         buy: 1000

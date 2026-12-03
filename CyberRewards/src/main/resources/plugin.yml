@@ -1,7 +1,7 @@
 name: CyberRewards
 version: '1.0'
 main: me.sbpro.cyberrewards.CyberRewards
-api-version: '26.2'
+api-version: '26.3'
 author: SBPro
 description: Cyber rewards (daily login calendar).
 commands:

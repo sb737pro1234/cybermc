@@ -3,7 +3,7 @@ version: '1.0'
 description: Official base plugin of the Cyber network.
 
 main: me.sbpro.cyber.Cyber
-api-version: '26.2'
+api-version: '26.3'
 load: POSTWORLD
 
 authors: [ SBPro ]

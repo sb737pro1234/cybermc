@@ -8,6 +8,12 @@ import me.sbpro.cyberserverutils.clearing.BreedingListener;
 import me.sbpro.cyberserverutils.clearing.ClearLockListener;
 import me.sbpro.cyberserverutils.clearing.ClearManager;
 import me.sbpro.cyberserverutils.commands.clearlag.ClearLagCommand;
+import me.sbpro.cyberserverutils.commands.clearlag.SafeMobsMenuHolder;
+import me.sbpro.cyberserverutils.commands.clearlag.SafeMobsMenuListener;
+import me.sbpro.cyberserverutils.commands.server.ServerCommand;
+import me.sbpro.cyberserverutils.commands.server.ServerConnector;
+import me.sbpro.cyberserverutils.commands.server.ServerMenuHolder;
+import me.sbpro.cyberserverutils.commands.server.ServerMenuListener;
 import me.sbpro.cyberserverutils.commands.lag.LagCommand;
 import me.sbpro.cyberserverutils.commands.reboot.RebootCommand;
 import me.sbpro.cyberserverutils.commands.laggychunks.LagAlertTask;
@@ -88,6 +94,12 @@ public final class CyberServerUtils extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new DeathDropListener(this), this);
         getServer().getPluginManager().registerEvents(new LostItemsListener(this), this);
         getServer().getPluginManager().registerEvents(new LaggyChunksMenuListener(), this);
+        getServer().getPluginManager().registerEvents(new SafeMobsMenuListener(), this);
+        getServer().getPluginManager().registerEvents(new ServerMenuListener(this), this);
+
+        // /server menu (sends players through the proxy)
+        ServerConnector.register(this);
+        getCommand("server").setExecutor(new ServerCommand());
     }
 
     @Override
@@ -98,11 +110,13 @@ public final class CyberServerUtils extends JavaPlugin {
         if (lagAlerts != null) {
             lagAlerts.stop();
         }
+        ServerConnector.unregister(this);
 
         // Close open menus so nothing can be clicked while the plugin is gone
         for (Player player : getServer().getOnlinePlayers()) {
             InventoryHolder holder = player.getOpenInventory().getTopInventory().getHolder(false);
-            if (holder instanceof LostItemsMenuHolder || holder instanceof LaggyChunksMenuHolder) {
+            if (holder instanceof LostItemsMenuHolder || holder instanceof LaggyChunksMenuHolder
+                    || holder instanceof SafeMobsMenuHolder || holder instanceof ServerMenuHolder) {
                 player.closeInventory();
             }
         }

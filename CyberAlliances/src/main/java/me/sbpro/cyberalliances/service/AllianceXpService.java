@@ -78,6 +78,7 @@ public final class AllianceXpService {
         addEntry("woodcutting", Material.DARK_OAK_LOG, Component.text("Dark Oak Log", NamedTextColor.GOLD), 5, null, null);
         addEntry("woodcutting", Material.MANGROVE_LOG, Component.text("Mangrove Log", NamedTextColor.GOLD), 5, null, null);
         addEntry("woodcutting", Material.CHERRY_LOG, Component.text("Cherry Log", NamedTextColor.LIGHT_PURPLE), 5, null, null);
+        addEntry("woodcutting", Material.POPLAR_LOG, Component.text("Poplar Log", NamedTextColor.YELLOW), 5, null, null);
         addEntry("woodcutting", Material.CRIMSON_STEM, Component.text("Crimson Stem", NamedTextColor.RED), 6, null, null);
         addEntry("woodcutting", Material.WARPED_STEM, Component.text("Warped Stem", NamedTextColor.AQUA), 6, null, null);
         // Farming
@@ -178,10 +179,10 @@ public final class AllianceXpService {
 
     public double getXpMultiplier(int level) {
         return switch (level) {
-            case 2, 3, 4, 5 -> 1.05;
-            case 6 -> 1.1;
-            case 7 -> 1.15;
-            case 8, 9 -> 1.175;
+            case 3, 4, 5, 6 -> 1.05;
+            case 7 -> 1.1;
+            case 8 -> 1.15;
+            case 9 -> 1.175;
             case 10 -> 1.2;
             default -> 1.0;
         };

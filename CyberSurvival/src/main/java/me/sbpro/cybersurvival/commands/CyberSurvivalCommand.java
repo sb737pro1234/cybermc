@@ -34,6 +34,10 @@ public class CyberSurvivalCommand implements CommandExecutor, TabCompleter {
             gameRules.load();
             int worlds = gameRules.applyAll();
 
+            if (plugin.getTabManager() != null) {
+                plugin.getTabManager().reload();
+            }
+
             sender.sendMessage(Messages.CONFIG_RELOADED);
             sender.sendMessage(gameRules.isEnabled()
                     ? Messages.gameRulesApplied(worlds)

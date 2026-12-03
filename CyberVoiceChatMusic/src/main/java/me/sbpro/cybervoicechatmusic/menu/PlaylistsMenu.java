@@ -12,7 +12,7 @@ import me.sbpro.cybervoicechatmusic.CyberVoiceChatMusic;
 import me.sbpro.cybervoicechatmusic.Messages;
 import me.sbpro.cybervoicechatmusic.playlist.Playlist;
 import me.sbpro.cybervoicechatmusic.playlist.PlaylistService;
-import me.sbpro.cybervoicechatmusic.util.AnvilInput;
+import me.sbpro.cybervoicechatmusic.util.TextInput;
 
 /** 54-slot list of every playlist: 45 per page, controls on the bottom row. */
 public class PlaylistsMenu extends MusicMenu {
@@ -98,10 +98,10 @@ public class PlaylistsMenu extends MusicMenu {
         player.playSound(Messages.SOUND_CLICK);
     }
 
-    /** Anvil for a new playlist's name. {@code onCreated} gets the playlist; otherwise {@code back} runs. */
+    /** Text input dialog for a new playlist's name. {@code onCreated} gets the playlist; otherwise {@code back} runs. */
     static void askCreate(CyberVoiceChatMusic plugin, Player player, java.util.function.Consumer<Playlist> onCreated, Runnable back) {
-        org.bukkit.Bukkit.getScheduler().runTask(plugin, () -> AnvilInput.open(plugin, player, Messages.ANVIL_PLAYLIST_NAME,
-                Material.WRITABLE_BOOK, "",
+        org.bukkit.Bukkit.getScheduler().runTask(plugin, () -> TextInput.open(plugin, player, Messages.ANVIL_PLAYLIST_NAME,
+                null, "", 50,
                 name -> {
                     Playlist created = plugin.playlistService().create(player, name.trim());
                     if (created != null) onCreated.accept(created);

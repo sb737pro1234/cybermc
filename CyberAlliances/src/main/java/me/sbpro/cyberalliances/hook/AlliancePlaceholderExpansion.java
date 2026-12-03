@@ -51,6 +51,12 @@ extends PlaceholderExpansion {
                     .map(alliance -> String.valueOf(alliance.getMembers().size()))
                     .orElse("0");
         }
+        // %cyberalliances_level% (0 when not in an alliance)
+        if (params.equalsIgnoreCase("level")) {
+            return this.allianceStorage.getAllianceByPlayer(player.getUniqueId())
+                    .map(alliance -> String.valueOf(alliance.getLevel()))
+                    .orElse("0");
+        }
         // %cyberalliances_members_max%
         if (params.equalsIgnoreCase("members_max")) {
             return String.valueOf(Alliance.MAX_MEMBERS);

@@ -123,7 +123,7 @@ public final class Messages {
     // ---------------------------------------------------------------
 
     public static Component usageClearLag(String label, boolean admin) {
-        return Component.text(admin ? "Usage: /" + label + " [now|status]" : "Usage: /" + label, NamedTextColor.RED);
+        return Component.text(admin ? "Usage: /" + label + " [now|status|safemobs]" : "Usage: /" + label + " [safemobs]", NamedTextColor.RED);
     }
 
     public static final Component CLEAR_DISABLED = CLEAR_PREFIX.append(Component.text("Automatic entity clearing is disabled.", NamedTextColor.RED));
@@ -575,6 +575,49 @@ public final class Messages {
     public static Component lostItemOwnerFull(String owner) {
         return CLEAR_PREFIX.append(Component.text(owner + "'s inventory is full.", NamedTextColor.RED));
     }
+
+    // ---------------------------------------------------------------
+    // /server menu (copied from CyberHub's server selector)
+    // ---------------------------------------------------------------
+
+    public static final Component SERVER_PREFIX = prefix("SERVER");
+
+    public static final Component SERVER_MENU_TITLE = item("Server Selector", CUSTOM).decorate(TextDecoration.BOLD);
+
+    public static final Component SERVER_MENU_SURVIVAL_NAME = item("Survival", CUSTOM).decorate(TextDecoration.BOLD);
+    public static final List<Component> SERVER_MENU_SURVIVAL_LORE = List.of(
+            item("Click here to join Cyber Survival.", NamedTextColor.WHITE)
+    );
+
+    public static final Component SERVER_MENU_HUB_NAME = item("Hub", NamedTextColor.WHITE).decorate(TextDecoration.BOLD);
+    public static final List<Component> SERVER_MENU_HUB_LORE = List.of(
+            item("Click to go to the lobby.", NamedTextColor.WHITE)
+    );
+
+    public static final Component SERVER_MENU_UNAVAILABLE_NAME = item("UNAVAILABLE", NamedTextColor.RED).decorate(TextDecoration.BOLD);
+
+    public static Component serverConnecting(String server) {
+        return SERVER_PREFIX
+                .append(white("Sending you to "))
+                .append(value(server))
+                .append(white("..."));
+    }
+
+    // ---------------------------------------------------------------
+    // /clearlag safemobs menu
+    // ---------------------------------------------------------------
+
+    public static final Component SAFE_MOBS_TITLE = Component.text("Safe Mobs", CUSTOM);
+
+    public static Component safeMobName(EntityType type) {
+        return Component.translatable(type.translationKey(), CUSTOM).decoration(TextDecoration.ITALIC, false);
+    }
+
+    public static final List<Component> SAFE_MOB_LORE = List.of(
+            item("Never removed by entity clears.", NamedTextColor.WHITE)
+    );
+
+    public static final Component SAFE_MOBS_NONE = CLEAR_PREFIX.append(white("No mobs are safe from entity clears."));
 
     private static Component item(String text, TextColor color) {
         return Component.text(text, color).decoration(TextDecoration.ITALIC, false);

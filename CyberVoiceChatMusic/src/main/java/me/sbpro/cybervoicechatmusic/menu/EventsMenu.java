@@ -15,7 +15,7 @@ import me.sbpro.cybervoicechatmusic.CyberVoiceChatMusic;
 import me.sbpro.cybervoicechatmusic.Messages;
 import me.sbpro.cybervoicechatmusic.events.EventService;
 import me.sbpro.cybervoicechatmusic.events.VoiceEvent;
-import me.sbpro.cybervoicechatmusic.util.AnvilInput;
+import me.sbpro.cybervoicechatmusic.util.TextInput;
 
 /** 54-slot list of running events: click to join; managers can start and end events. */
 public class EventsMenu extends MusicMenu {
@@ -86,7 +86,7 @@ public class EventsMenu extends MusicMenu {
             case BACK -> later(() -> new MainMenu(plugin).open(player));
             case CREATE -> {
                 if (!service.canManage(player)) return;
-                later(() -> AnvilInput.open(plugin, player, Messages.ANVIL_EVENT_NAME, Material.NOTE_BLOCK, "",
+                later(() -> TextInput.open(plugin, player, Messages.ANVIL_EVENT_NAME, null, "", 50,
                         name -> {
                             service.create(player, name.trim(), null);
                             new EventsMenu(plugin).open(player);

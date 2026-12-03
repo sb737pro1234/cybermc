@@ -345,6 +345,10 @@ public final class Messages {
     public static final Component ANVIL_SEARCH_TITLE = Component.text("Song name", CUSTOM);
     public static final Component ANVIL_SPOTIFY_TITLE = Component.text("Search Spotify", SPOTIFY);
 
+    // Text input dialogs
+    public static final Component TEXT_INPUT_CONFIRM = Component.text("Confirm", NamedTextColor.GREEN);
+    public static final Component TEXT_INPUT_CANCEL = Component.text("Cancel", NamedTextColor.RED);
+
     public static Component queueTitle(int page, int pages) {
         return Component.text("Queue" + (pages > 1 ? " (" + (page + 1) + "/" + pages + ")" : ""), CUSTOM);
     }

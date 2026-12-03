@@ -23,11 +23,8 @@ public class PlayerSettingsListener implements Listener {
             plugin.getNightVisionManager().enableNightVision(player);
         }
 
-        if (plugin.getScoreboardManager().isScoreboardEnabled(player.getUniqueId())) {
-            plugin.getScoreboardManager().enableScoreboard(player);
-        } else {
-            plugin.getScoreboardManager().disableScoreboard(player);
-        }
+        // The scoreboard is shown/hidden by TabManager from the saved choice
+
         if (plugin.getGlowManager().isGlowEnabled(player.getUniqueId())) {
             plugin.getGlowManager().enableGlow(player);
         } else {

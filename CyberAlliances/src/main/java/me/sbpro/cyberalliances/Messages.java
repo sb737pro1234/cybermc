@@ -437,15 +437,15 @@ public final class Messages {
 
     public static List<Component> levelPerksLore() {
         return List.of(
-                perk(1, "Health Boost I"),
-                perk(2, "+5% Alliance XP"),
-                perk(3, "Speed I"),
-                perk(4, "Haste I"),
-                perk(5, "Strength I"),
-                perk(6, "+10% Alliance XP"),
-                perk(7, "+15% Alliance XP"),
-                perk(8, "+17.5% Alliance XP"),
-                perk(9, "No extra perk"),
+                perk(1, "No perks"),
+                perk(2, "Health Boost I"),
+                perk(3, "+5% Alliance XP"),
+                perk(4, "Speed I"),
+                perk(5, "Haste I"),
+                perk(6, "Strength I"),
+                perk(7, "+10% Alliance XP"),
+                perk(8, "+15% Alliance XP"),
+                perk(9, "+17.5% Alliance XP"),
                 perk(10, "+20% XP, Strength II, Speed II, Health Boost II")
         );
     }

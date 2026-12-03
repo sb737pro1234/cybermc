@@ -10,6 +10,7 @@ import me.sbpro.cyberstaff.CyberStaff;
 import me.sbpro.cyberstaff.Messages;
 import me.sbpro.cyberstaff.commands.chatlock.ChatLockCommand;
 import me.sbpro.cyberstaff.commands.staffguide.StaffGuideMenus;
+import me.sbpro.cyberstaff.rollback.menu.RollbackMenus;
 import me.sbpro.cyberstaff.util.MenuReturn;
 import net.kyori.adventure.text.event.ClickCallback;
 import org.bukkit.Bukkit;
@@ -26,8 +27,9 @@ import java.util.function.Consumer;
  *   [Vanish...]            [Manage Players]     <- needs staff mode
  *   [Punish a Player]      [Freeze All]         <- need staff mode
  *   [Clear Chat]           [Chat: Locked/Open]
- *   [Laggy Chunks]         [Lost Items]         <- CyberServerUtils, if you have them
- *   [Online Staff]         [Staff Guide]
+ *   [Inventory Rollback]   [Lost Items]         <- Lost Items and Laggy Chunks are CyberServerUtils,
+ *   [Laggy Chunks]         [Online Staff]          shown if you have them
+ *   [Staff Guide]
  *   [Close]
  *
  * Toggles re-open the hub so the labels show the new state. Each button runs the real
@@ -83,14 +85,18 @@ public final class StaffHub {
         buttons.add(button(Messages.hubChatLock(ChatLockCommand.chatLocked), "Lock or unlock the public chat.",
                 refreshing(p -> p.performCommand("chatlock"))));
 
-        // Row 5: lag tools (CyberServerUtils)
-        if (Bukkit.getPluginCommand("laggychunks") != null && player.hasPermission("cyber.laggychunks")) {
-            buttons.add(button(Messages.hubButton("Laggy Chunks", true), "Chunks with the most entities.",
-                    run(p -> MenuReturn.open(p, () -> p.performCommand("laggychunks"), () -> open(p)))));
-        }
+        // Row 5: getting items back (Lost Items is CyberServerUtils), then its lag tool
+        boolean rollback = player.hasPermission(RollbackMenus.PERMISSION);
+        buttons.add(button(Messages.hubButton("Inventory Rollback", rollback),
+                rollback ? "Restore inventories from backups (/ir)." : "You don't have permission.",
+                run(p -> plugin.getRollbackMenus().openPlayers(p, 0, () -> open(p)))));
         if (Bukkit.getPluginCommand("lostitems") != null && player.hasPermission("cyber.lostitems")) {
             buttons.add(button(Messages.hubButton("Lost Items", true), "Find and give back lost items.",
                     click(p -> p.showDialog(lostItems()))));
+        }
+        if (Bukkit.getPluginCommand("laggychunks") != null && player.hasPermission("cyber.laggychunks")) {
+            buttons.add(button(Messages.hubButton("Laggy Chunks", true), "Chunks with the most entities.",
+                    run(p -> MenuReturn.open(p, () -> p.performCommand("laggychunks"), () -> open(p)))));
         }
 
         // Row 6

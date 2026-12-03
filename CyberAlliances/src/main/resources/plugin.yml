@@ -1,7 +1,7 @@
 name: CyberAlliances
 version: 1.0.0
 main: me.sbpro.cyberalliances.CyberAlliances
-api-version: '26.2'
+api-version: '26.3'
 authors:
   - SBPro
 contributors:

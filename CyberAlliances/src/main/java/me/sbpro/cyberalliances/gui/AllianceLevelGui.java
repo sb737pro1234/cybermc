@@ -17,6 +17,9 @@ public final class AllianceLevelGui {
 
     private static final int PAGE_SIZE = 45;
 
+    /** Level menu: info item 13, XP sources 15, back 22. */
+    public static final int XP_SOURCES_SLOT = 15;
+
     private AllianceLevelGui() {
     }
 
@@ -45,9 +48,9 @@ public final class AllianceLevelGui {
                 )
         );
 
-        // Alliance XP Sources button
+        // Alliance XP Sources button (next to the info item)
         inventory.setItem(
-                26,
+                XP_SOURCES_SLOT,
                 createSimpleItem(
                         Material.CHEST,
                         Messages.XP_VALUES_BUTTON,

@@ -1,6 +1,6 @@
 # CyberEconomy
 
-CyberEconomy is a Paper 26.2 economy add-on for the Cyber network with four parts: a **shop**, **trading**, an
+CyberEconomy is a Paper 26.3 economy add-on for the Cyber network with four parts: a **shop**, **trading**, an
 **auction house** and **money notes**. Everything uses the server's Vault economy (Vault is required); shop
 sections can use CyberCoins instead.
 

@@ -1,6 +1,6 @@
 # CyberRewards
 
-CyberRewards is a Paper 26.2 rewards plugin for the Cyber network. It is split into sections; the first is the
+CyberRewards is a Paper 26.3 rewards plugin for the Cyber network. It is split into sections; the first is the
 **daily login calendar**.
 
 ## Daily login
