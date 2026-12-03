@@ -16,7 +16,7 @@ public final class DeleteAllianceGui {
     }
 
     public static void open(CyberAlliances plugin, Player player, String allianceName) {
-        Inventory inventory = Bukkit.createInventory((InventoryHolder)new DeleteGuiHolder(allianceName), (int)27, Messages.DELETE_TITLE);
+        Inventory inventory = Bukkit.createInventory(new DeleteGuiHolder(allianceName), 27, Messages.DELETE_TITLE);
         inventory.setItem(10, DeleteAllianceGui.createButton(Material.RED_STAINED_GLASS_PANE, Messages.DELETE_CANCEL_BUTTON));
         inventory.setItem(13, DeleteAllianceGui.createButton(Material.GRASS_BLOCK, Messages.deleteAllianceName(allianceName)));
         inventory.setItem(16, DeleteAllianceGui.createButton(Material.GREEN_STAINED_GLASS_PANE, Messages.DELETE_CONFIRM_BUTTON));

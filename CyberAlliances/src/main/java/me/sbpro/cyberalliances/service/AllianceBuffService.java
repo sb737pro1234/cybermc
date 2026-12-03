@@ -31,7 +31,7 @@ public final class AllianceBuffService {
 
     public void refreshAlliance(Alliance alliance) {
         for (UUID memberId : alliance.getMembers()) {
-            Player player = Bukkit.getPlayer((UUID)memberId);
+            Player player = Bukkit.getPlayer(memberId);
             if (player == null) continue;
             this.refreshPlayer(player);
         }
@@ -39,7 +39,7 @@ public final class AllianceBuffService {
 
     public void clearAlliance(Alliance alliance) {
         for (UUID memberId : alliance.getMembers()) {
-            Player player = Bukkit.getPlayer((UUID)memberId);
+            Player player = Bukkit.getPlayer(memberId);
             if (player == null) continue;
             this.clearPlayer(player);
         }

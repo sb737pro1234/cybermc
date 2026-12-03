@@ -220,7 +220,7 @@ public final class AllianceXpService {
         if (newLevel != oldLevel) {
             this.buffService.refreshAlliance(alliance);
             for (UUID memberId : alliance.getMembers()) {
-                Player member = Bukkit.getPlayer((UUID)memberId);
+                Player member = Bukkit.getPlayer(memberId);
                 if (member == null) continue;
                 member.sendMessage(Messages.levelUp(newLevel));
             }

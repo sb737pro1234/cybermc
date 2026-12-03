@@ -2,6 +2,7 @@ package me.sbpro.cyberhomes.listener;
 
 import me.sbpro.cyberhomes.Messages;
 import me.sbpro.cyberhomes.CyberHomes;
+import me.sbpro.cyberhomes.manager.HomesManager;
 import me.sbpro.cyberhomes.manager.TeleportManager;
 import me.sbpro.cyberhomes.menu.DeleteHomeMenu;
 import me.sbpro.cyberhomes.menu.HomesMenu;
@@ -11,7 +12,6 @@ import me.sbpro.cyberhomes.model.Home;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.Sound;
-import org.bukkit.World;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -21,7 +21,6 @@ import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.inventory.ItemStack;
 
-import java.util.List;
 
 public class HomesListener implements Listener {
 
@@ -121,7 +120,7 @@ public class HomesListener implements Listener {
     }
 
     private void handleBedClick(Player viewer, Player target, int number) {
-        if (getHomeLimit(target) < number) {
+        if (plugin.getHomesManager().getMaxHomes(target) < number) {
             viewer.sendMessage(Messages.NO_PERMISSION_SLOT);
             return;
         }
@@ -144,7 +143,7 @@ public class HomesListener implements Listener {
             return;
         }
 
-        if (getHomeLimit(target) < number) {
+        if (plugin.getHomesManager().getMaxHomes(target) < number) {
             viewer.sendMessage(Messages.NO_PERMISSION_SLOT);
             return;
         }
@@ -163,7 +162,7 @@ public class HomesListener implements Listener {
 
         Location location = viewer.getLocation();
 
-        if (!isAllowedWorld(location.getWorld())) {
+        if (!HomesManager.isAllowedWorld(location.getWorld())) {
             viewer.sendMessage(Messages.CANNOT_SET_HOME_HERE);
             return;
         }
@@ -172,21 +171,6 @@ public class HomesListener implements Listener {
         viewer.sendMessage(Messages.HOME_CREATED);
 
         new HomesMenu(plugin, viewer, target).open();
-    }
-
-    private boolean isAllowedWorld(World world) {
-        return world != null
-                && List.of("world", "world_nether", "world_the_end").contains(world.getName());
-    }
-
-    private int getHomeLimit(Player player) {
-        for (int i = 7; i >= 1; i--) {
-            if (player.hasPermission("cyber.homes." + i)) {
-                return i;
-            }
-        }
-
-        return 0;
     }
 
     /** Teleport movement cancellation. */

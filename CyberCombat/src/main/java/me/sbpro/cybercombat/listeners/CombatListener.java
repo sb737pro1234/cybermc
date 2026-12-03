@@ -3,6 +3,7 @@ package me.sbpro.cybercombat.listeners;
 import me.sbpro.cybercombat.manager.CombatManager;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
+import org.bukkit.entity.Projectile;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
@@ -49,7 +50,7 @@ public class CombatListener implements Listener {
             return player;
         }
 
-        if (damager instanceof org.bukkit.entity.Projectile projectile) {
+        if (damager instanceof Projectile projectile) {
 
             if (projectile.getShooter() instanceof Player player) {
                 return player;

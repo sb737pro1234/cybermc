@@ -1,13 +1,12 @@
 package me.sbpro.cyberwarp.warp;
 
-import me.sbpro.cyberwarp.Messages;
 import me.sbpro.cyberwarp.CyberWarp;
+import me.sbpro.cyberwarp.Messages;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Location;
 import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
-import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.scheduler.BukkitRunnable;
@@ -16,203 +15,98 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
-public class WarpHelper implements Listener {
+/**
+ * Warp locations (stored in config.yml under the warp name) and the countdown teleport.
+ * One countdown per player; moving to another block cancels it.
+ */
+public final class WarpHelper implements Listener {
+
+    private static final int COUNTDOWN_SECONDS = 5;
 
     private final CyberWarp plugin;
-
-    private final Map<UUID, Listener> movementListeners = new HashMap<>();
     private final Map<UUID, BukkitRunnable> teleportTasks = new HashMap<>();
 
     public WarpHelper(CyberWarp plugin) {
         this.plugin = plugin;
     }
 
-    /**
-     * Teleports a player to a configured warp.
-     *
-     * @param player Player being teleported
-     * @param warpName Config key of the warp
-     */
+    /** Starts the countdown teleport to a configured warp, replacing any running one. */
     public void teleport(Player player, String warpName) {
-
         Location location = plugin.getConfig().getLocation(warpName);
-
         if (location == null) {
-
-            player.sendMessage(
-                    Messages.warpLocationNotSet(warpName)
-            );
-
+            player.sendMessage(Messages.warpLocationNotSet(warpName));
             return;
         }
 
-        // Cancel any existing teleport.
         cancelTeleport(player);
-
-        player.sendMessage(
-                Messages.teleportingToWarp(warpName)
-        );
-
-        Listener moveListener = new Listener() {
-
-            @EventHandler
-            public void onPlayerMove(PlayerMoveEvent event) {
-
-                if (!event.getPlayer().equals(player)) {
-                    return;
-                }
-
-                if (event.getTo() == null) {
-                    return;
-                }
-
-                // Looking around does not count as movement.
-                if (event.getFrom().getBlockX() == event.getTo().getBlockX()
-                        && event.getFrom().getBlockZ() == event.getTo().getBlockZ()) {
-                    return;
-                }
-
-                player.sendActionBar(Component.empty());
-
-                player.sendMessage(
-                        Messages.TELEPORT_CANCELLED_MOVED
-                );
-
-                player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 1f, 1f);
-
-                cancelTeleport(player);
-            }
-        };
-
-        movementListeners.put(
-                player.getUniqueId(),
-                moveListener
-        );
-
-        plugin.getServer()
-                .getPluginManager()
-                .registerEvents(moveListener, plugin);
+        player.sendMessage(Messages.teleportingToWarp(warpName));
 
         BukkitRunnable task = new BukkitRunnable() {
-
-            int countdown = 4;
+            int countdown = COUNTDOWN_SECONDS;
 
             @Override
             public void run() {
-
                 if (!player.isOnline()) {
                     cancelTeleport(player);
-                    cancel();
                     return;
                 }
-
-                if (!movementListeners.containsKey(player.getUniqueId())) {
-                    cancel();
-                    return;
-                }
-
                 if (countdown <= 0) {
-
-                    Listener listener =
-                            movementListeners.remove(
-                                    player.getUniqueId()
-                            );
-
-                    if (listener != null) {
-                        HandlerList.unregisterAll(listener);
-                    }
-
                     teleportTasks.remove(player.getUniqueId());
-
-                    player.teleport(location);
-
-                    player.playSound(
-                            player.getLocation(),
-                            Sound.ENTITY_ENDERMAN_TELEPORT,
-                            1.0f,
-                            1.0f
-                    );
-
-                    player.sendActionBar(Component.empty());
-
-                    player.sendMessage(
-                            Messages.teleportedToWarp(warpName)
-                    );
-
                     cancel();
+                    finishTeleport(player, location, warpName);
                     return;
                 }
-
-                player.playSound(
-                        player.getLocation(),
-                        Sound.BLOCK_NOTE_BLOCK_HAT,
-                        1.0f,
-                        1.0f
-                );
-
-                Component actionBar = Messages.teleportCountdown(countdown);
-
-                player.sendActionBar(actionBar);
-
+                player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_HAT, 1.0f, 1.0f);
+                player.sendActionBar(Messages.teleportCountdown(countdown));
                 countdown--;
             }
         };
 
-        teleportTasks.put(
-                player.getUniqueId(),
-                task
-        );
-
-        task.runTaskTimer(
-                plugin,
-                0L,
-                20L
-        );
+        teleportTasks.put(player.getUniqueId(), task);
+        task.runTaskTimer(plugin, 0L, 20L);
     }
 
-    /**
-     * Cancels an active teleport for a player.
-     */
-    public void cancelTeleport(Player player) {
+    private void finishTeleport(Player player, Location location, String warpName) {
+        player.teleport(location);
+        player.playSound(player.getLocation(), Sound.ENTITY_ENDERMAN_TELEPORT, 1.0f, 1.0f);
+        player.sendActionBar(Component.empty());
+        player.sendMessage(Messages.teleportedToWarp(warpName));
+    }
 
-        UUID uuid = player.getUniqueId();
-
-        BukkitRunnable task =
-                teleportTasks.remove(uuid);
-
-        if (task != null) {
-            task.cancel();
+    /** Moving to another block (looking around does not count) cancels a running countdown. */
+    @EventHandler
+    public void onPlayerMove(PlayerMoveEvent event) {
+        Player player = event.getPlayer();
+        if (!teleportTasks.containsKey(player.getUniqueId())) {
+            return;
         }
-
-        Listener listener =
-                movementListeners.remove(uuid);
-
-        if (listener != null) {
-            HandlerList.unregisterAll(listener);
+        if (event.getFrom().getBlockX() == event.getTo().getBlockX()
+                && event.getFrom().getBlockZ() == event.getTo().getBlockZ()) {
+            return;
         }
 
         player.sendActionBar(Component.empty());
+        player.sendMessage(Messages.TELEPORT_CANCELLED_MOVED);
+        player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 1f, 1f);
+        cancelTeleport(player);
     }
 
-    /**
-     * Cancels all active teleports when the plugin shuts down.
-     */
-    public void shutdown() {
-
-        for (BukkitRunnable task : teleportTasks.values()) {
+    /** Cancels a player's running countdown, if any, and clears the action bar. */
+    public void cancelTeleport(Player player) {
+        BukkitRunnable task = teleportTasks.remove(player.getUniqueId());
+        if (task != null) {
             task.cancel();
         }
+        player.sendActionBar(Component.empty());
+    }
 
-        for (Listener listener : movementListeners.values()) {
-            HandlerList.unregisterAll(listener);
-        }
-
+    /** Cancels every running countdown (plugin disable). */
+    public void shutdown() {
+        teleportTasks.values().forEach(BukkitRunnable::cancel);
         teleportTasks.clear();
-        movementListeners.clear();
     }
 
     public void setWarp(String warpName, Location location) {
-
         plugin.getConfig().set(warpName, location);
         plugin.saveConfig();
     }

@@ -8,25 +8,30 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
-public class FPCommand implements CommandExecutor {
+/**
+ * /fp            -> turn fastplace off
+ * /fp <amount>   -> turn it on, up to the player's tier (cyber.fastplace.use.16/32/64/128; plain .use = 16)
+ */
+public final class FPCommand implements CommandExecutor {
+
+    private static final int[] TIERS = {16, 32, 64, 128};
+
     private final FastPlaceManager manager;
-    private static final int[] VALID_TIERS = {16, 32, 64, 128};
 
     public FPCommand(FastPlaceManager manager) {
         this.manager = manager;
     }
 
     @Override
-    public boolean onCommand(@NotNull CommandSender sender, @NotNull Command command, @NotNull String label, @NotNull String[] args) {
-        if (!(sender instanceof Player)) {
+    public boolean onCommand(@NotNull CommandSender sender, @NotNull Command command,
+                             @NotNull String label, @NotNull String[] args) {
+        if (!(sender instanceof Player player)) {
             sender.sendMessage(Messages.PLAYER_ONLY);
             return true;
         }
 
-        Player player = (Player) sender;
-
         if (args.length == 0) {
-            this.manager.disable(player.getUniqueId());
+            manager.disable(player.getUniqueId());
             player.sendMessage(Messages.FASTPLACE_DISABLED);
             return true;
         }
@@ -34,37 +39,33 @@ public class FPCommand implements CommandExecutor {
         int amount;
         try {
             amount = Integer.parseInt(args[0]);
-        } catch (NumberFormatException e) {
+        } catch (NumberFormatException exception) {
             player.sendMessage(Messages.USAGE);
             return true;
         }
 
-        int maxAllowed = this.getMaxAmountForPlayer(player);
-        if (maxAllowed <= 0) {
+        int max = maxAmount(player);
+        if (max <= 0) {
             player.sendMessage(Messages.NO_PERMISSION);
             return true;
         }
-
-        if (amount < 1 || amount > maxAllowed) {
-            player.sendMessage(Messages.usageMax(maxAllowed));
+        if (amount < 1 || amount > max) {
+            player.sendMessage(Messages.usageMax(max));
             return true;
         }
 
-        this.manager.enable(player.getUniqueId(), amount);
+        manager.enable(player.getUniqueId(), amount);
         player.sendMessage(Messages.fastplaceEnabled(amount));
         return true;
     }
 
-    private int getMaxAmountForPlayer(Player player) {
-        for (int i = VALID_TIERS.length - 1; i >= 0; i--) {
-            int tier = VALID_TIERS[i];
-            if (player.hasPermission("cyber.fastplace.use." + tier)) {
-                return tier;
+    /** The highest tier they have, 16 for plain cyber.fastplace.use, otherwise 0. */
+    private static int maxAmount(Player player) {
+        for (int i = TIERS.length - 1; i >= 0; i--) {
+            if (player.hasPermission("cyber.fastplace.use." + TIERS[i])) {
+                return TIERS[i];
             }
         }
-        if (player.hasPermission("cyber.fastplace.use")) {
-            return 16;
-        }
-        return 0;
+        return player.hasPermission("cyber.fastplace.use") ? 16 : 0;
     }
 }

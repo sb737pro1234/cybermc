@@ -25,7 +25,7 @@ public final class AllianceInfoGui {
 
     public static void open(CyberAlliances plugin, Player player, Alliance alliance) {
         Inventory inventory = Bukkit.createInventory(
-                (InventoryHolder) new AllianceInfoGuiHolder(alliance.getName()),
+                new AllianceInfoGuiHolder(alliance.getName()),
                 45,
                 Messages.INFO_GUI_TITLE
         );
@@ -54,7 +54,7 @@ public final class AllianceInfoGui {
 
     public static void openMembers(CyberAlliances plugin, Player player, Alliance alliance) {
         Inventory inventory = Bukkit.createInventory(
-                (InventoryHolder) new AllianceMembersGuiHolder(alliance.getName()),
+                new AllianceMembersGuiHolder(alliance.getName()),
                 27,
                 Messages.MEMBERS_GUI_TITLE
         );

@@ -1,5 +1,6 @@
 package me.sbpro.cyberprofiles.friends;
 
+import java.util.logging.Level;
 import me.sbpro.cyberprofiles.CyberProfiles;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -62,8 +63,7 @@ public class FriendSettingsManager {
             try {
                 file.createNewFile();
             } catch (IOException e) {
-                plugin.getLogger().severe("Could not create friendsettings.yml!");
-                e.printStackTrace();
+                plugin.getLogger().log(Level.SEVERE, "Could not create friendsettings.yml!", e);
             }
         }
 
@@ -84,8 +84,7 @@ public class FriendSettingsManager {
         try {
             config.save(file);
         } catch (IOException e) {
-            plugin.getLogger().severe("Could not save friendsettings.yml!");
-            e.printStackTrace();
+            plugin.getLogger().log(Level.SEVERE, "Could not save friendsettings.yml!", e);
         }
 
         return enabled;

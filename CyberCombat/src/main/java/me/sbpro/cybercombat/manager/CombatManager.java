@@ -10,6 +10,7 @@ import org.bukkit.scheduler.BukkitTask;
 
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Iterator;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -107,45 +108,31 @@ public class CombatManager {
     }
 
     public void startTimer() {
-        timerTask = Bukkit.getScheduler().runTaskTimer(
-                plugin,
-                () -> {
+        timerTask = Bukkit.getScheduler().runTaskTimer(plugin, this::tick, 20L, 20L);
+    }
 
-                    Map<UUID, Integer> expired = new HashMap<>();
+    /** Every second: count each tag down; untag (with a message) at 0, drop offline players silently. */
+    private void tick() {
+        Iterator<Map.Entry<UUID, Integer>> it = combatTimers.entrySet().iterator();
+        while (it.hasNext()) {
+            Map.Entry<UUID, Integer> entry = it.next();
+            Player player = Bukkit.getPlayer(entry.getKey());
+            if (player == null) {
+                it.remove();
+                continue;
+            }
 
-                    for (Map.Entry<UUID, Integer> entry : combatTimers.entrySet()) {
+            int time = entry.getValue() - 1;
+            if (time <= 0) {
+                it.remove();
+                player.sendActionBar(Component.empty());
+                sendLeftCombatMessage(player);
+                continue;
+            }
 
-                        UUID uuid = entry.getKey();
-                        int time = entry.getValue();
-
-                        Player player = Bukkit.getPlayer(uuid);
-
-                        if (player == null) {
-                            expired.put(uuid, 0);
-                            continue;
-                        }
-
-                        time--;
-
-                        if (time <= 0) {
-                            expired.put(uuid, 0);
-                            player.sendActionBar(Component.empty());
-                            sendLeftCombatMessage(player);
-                            continue;
-                        }
-
-                        combatTimers.put(uuid, time);
-                        updateActionBar(player);
-                    }
-
-                    for (UUID uuid : expired.keySet()) {
-                        combatTimers.remove(uuid);
-                    }
-
-                },
-                20L,
-                20L
-        );
+            entry.setValue(time);
+            updateActionBar(player);
+        }
     }
 
     public void stopTimer() {

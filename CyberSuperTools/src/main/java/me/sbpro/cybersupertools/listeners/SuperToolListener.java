@@ -31,9 +31,9 @@ public final class SuperToolListener implements Listener {
     private final Set<UUID> processing = new HashSet<>();
     private final NamespacedKey durabilityRemainderKey;
 
-    public SuperToolListener(CyberSuperTools plugin) {
+    public SuperToolListener(CyberSuperTools plugin, SuperToolManager toolManager) {
         this.plugin = plugin;
-        this.toolManager = new SuperToolManager(plugin);
+        this.toolManager = toolManager;
         this.durabilityRemainderKey = new NamespacedKey(plugin, "durability_remainder");
     }
 
@@ -69,33 +69,27 @@ public final class SuperToolListener implements Listener {
         }
     }
 
+    /**
+     * Breaks the 3x3 square around the centre block, on the plane facing the player's look axis
+     * (looking up/down = horizontal square, along X = Y/Z square, along Z = X/Y square).
+     */
     private int breakArea(Block center, Player player, ItemStack tool) {
-        int broken = 0;
         Vector face = player.getEyeLocation().getDirection();
         double dx = Math.abs(face.getX());
         double dy = Math.abs(face.getY());
         double dz = Math.abs(face.getZ());
 
-        if (dy >= dx && dy >= dz) {
-            for (int x = -1; x <= 1; x++) {
-                for (int z = -1; z <= 1; z++) {
-                    if (x == 0 && z == 0) continue;
-                    if (tryBreakExtra(center.getRelative(x, 0, z), player, tool)) broken++;
-                }
-            }
-        } else if (dx >= dz) {
-            for (int y = -1; y <= 1; y++) {
-                for (int z = -1; z <= 1; z++) {
-                    if (y == 0 && z == 0) continue;
-                    if (tryBreakExtra(center.getRelative(0, y, z), player, tool)) broken++;
-                }
-            }
-        } else {
-            for (int x = -1; x <= 1; x++) {
-                for (int y = -1; y <= 1; y++) {
-                    if (x == 0 && y == 0) continue;
-                    if (tryBreakExtra(center.getRelative(x, y, 0), player, tool)) broken++;
-                }
+        boolean vertical = dy >= dx && dy >= dz;
+        boolean alongX = !vertical && dx >= dz;
+
+        int broken = 0;
+        for (int a = -1; a <= 1; a++) {
+            for (int b = -1; b <= 1; b++) {
+                if (a == 0 && b == 0) continue;
+                Block block = vertical ? center.getRelative(a, 0, b)
+                        : alongX ? center.getRelative(0, a, b)
+                        : center.getRelative(a, b, 0);
+                if (tryBreakExtra(block, player, tool)) broken++;
             }
         }
 
@@ -111,7 +105,8 @@ public final class SuperToolListener implements Listener {
             return false;
         }
 
-        org.bukkit.event.block.BlockBreakEvent extraEvent = new org.bukkit.event.block.BlockBreakEvent(block, player);
+        // Let protection plugins veto each extra block (the processing set stops recursion).
+        BlockBreakEvent extraEvent = new BlockBreakEvent(block, player);
         Bukkit.getPluginManager().callEvent(extraEvent);
 
         if (extraEvent.isCancelled()) {

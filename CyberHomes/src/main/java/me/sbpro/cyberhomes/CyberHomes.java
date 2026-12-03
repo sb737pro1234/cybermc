@@ -1,15 +1,16 @@
 package me.sbpro.cyberhomes;
 
-import me.sbpro.cyberhomes.manager.HomesManager;
-import me.sbpro.cyberhomes.listener.HomesListener;
-
-import me.sbpro.cyberhomes.homes.HomesCommand;
-import me.sbpro.cyberhomes.homes.HomeTabCompleter;
-import me.sbpro.cyberhomes.sethome.SetHomeCommand;
-import me.sbpro.cyberhomes.sethome.SetHomeTabCompleter;
 import me.sbpro.cyberhomes.delhome.DelHomeCommand;
 import me.sbpro.cyberhomes.delhome.DelHomeTabCompleter;
-
+import me.sbpro.cyberhomes.homes.HomeTabCompleter;
+import me.sbpro.cyberhomes.homes.HomesCommand;
+import me.sbpro.cyberhomes.listener.HomesListener;
+import me.sbpro.cyberhomes.manager.HomesManager;
+import me.sbpro.cyberhomes.sethome.SetHomeCommand;
+import me.sbpro.cyberhomes.sethome.SetHomeTabCompleter;
+import org.bukkit.command.CommandExecutor;
+import org.bukkit.command.PluginCommand;
+import org.bukkit.command.TabCompleter;
 import org.bukkit.plugin.java.JavaPlugin;
 
 public final class CyberHomes extends JavaPlugin {
@@ -22,90 +23,37 @@ public final class CyberHomes extends JavaPlugin {
 
     @Override
     public void onEnable() {
-
-        /*
-         * Config
-         */
         getConfig().options().copyDefaults();
         saveDefaultConfig();
 
-        /*
-         * Startup message
-         */
         getLogger().info("Cyber Homes » Enabled.");
 
-        /*
-         * Homes Manager
-         */
+        // Loads homes.yml straight away.
         homesManager = new HomesManager(this);
-        homesManager.loadHomes();
 
-        /*
-         * /homes
-         *
-         * /home is registered as an alias
-         * in plugin.yml.
-         */
-        if (getCommand("homes") != null) {
+        // /homes (alias /home in plugin.yml), /sethome, /delhome
+        register("homes", new HomesCommand(this), new HomeTabCompleter(this));
+        register("sethome", new SetHomeCommand(this), new SetHomeTabCompleter());
+        register("delhome", new DelHomeCommand(this), new DelHomeTabCompleter(this));
 
-            getCommand("homes").setExecutor(
-                    new HomesCommand(this)
-            );
-
-            getCommand("homes").setTabCompleter(
-                    new HomeTabCompleter(this)
-            );
-        }
-
-        /*
-         * /sethome
-         */
-        if (getCommand("sethome") != null) {
-
-            getCommand("sethome").setExecutor(
-                    new SetHomeCommand(this)
-            );
-
-            getCommand("sethome").setTabCompleter(
-                    new SetHomeTabCompleter()
-            );
-        }
-
-        /*
-         * /delhome
-         */
-        if (getCommand("delhome") != null) {
-
-            getCommand("delhome").setExecutor(
-                    new DelHomeCommand(this)
-            );
-
-            getCommand("delhome").setTabCompleter(
-                    new DelHomeTabCompleter(this)
-            );
-        }
-
-        /*
-         * Event listeners
-         */
-        getServer()
-                .getPluginManager()
-                .registerEvents(
-                        new HomesListener(this),
-                        this
-                );
+        getServer().getPluginManager().registerEvents(new HomesListener(this), this);
 
         getLogger().info("Cyber Homes » Loaded successfully.");
     }
 
+    private void register(String name, CommandExecutor executor, TabCompleter completer) {
+        PluginCommand command = getCommand(name);
+        if (command != null) {
+            command.setExecutor(executor);
+            command.setTabCompleter(completer);
+        }
+    }
+
     @Override
     public void onDisable() {
-
         if (homesManager != null) {
-
             homesManager.saveHomes();
         }
-
         getLogger().info("Cyber Homes » Disabled.");
     }
 }

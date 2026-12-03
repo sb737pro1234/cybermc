@@ -4,20 +4,16 @@ import me.sbpro.cyberalliances.Messages;
 import java.util.Optional;
 import me.sbpro.cyberalliances.ChatToggleService;
 import me.sbpro.cyberalliances.data.AllianceStorage;
-import me.sbpro.cyberalliances.gui.DeleteGuiHolder;
 import me.sbpro.cyberalliances.model.Alliance;
 import me.sbpro.cyberalliances.service.AllianceBuffService;
 import org.bukkit.Material;
-import org.bukkit.entity.HumanEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryDragEvent;
-import org.bukkit.inventory.InventoryHolder;
 
-public final class DeleteAllianceListener
-implements Listener {
+public final class DeleteAllianceListener implements Listener {
     private final AllianceStorage allianceStorage;
     private final ChatToggleService chatToggleService;
     private final AllianceBuffService buffService;
@@ -30,16 +26,12 @@ implements Listener {
 
     @EventHandler
     public void onInventoryClick(InventoryClickEvent event) {
-        HumanEntity humanEntity = event.getWhoClicked();
-        if (!(humanEntity instanceof Player)) {
+        if (!(event.getWhoClicked() instanceof Player player)) {
             return;
         }
-        Player player = (Player)humanEntity;
-        InventoryHolder inventoryHolder = event.getInventory().getHolder();
-        if (!(inventoryHolder instanceof DeleteGuiHolder)) {
+        if (!(event.getInventory().getHolder() instanceof DeleteGuiHolder holder)) {
             return;
         }
-        DeleteGuiHolder holder = (DeleteGuiHolder)inventoryHolder;
         event.setCancelled(true);
         if (event.getClickedInventory() != event.getView().getTopInventory()) {
             return;

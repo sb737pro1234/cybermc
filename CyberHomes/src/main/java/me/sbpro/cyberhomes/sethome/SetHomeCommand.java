@@ -2,15 +2,14 @@ package me.sbpro.cyberhomes.sethome;
 
 import me.sbpro.cyberhomes.CyberHomes;
 import me.sbpro.cyberhomes.Messages;
+import me.sbpro.cyberhomes.manager.HomesManager;
 import me.sbpro.cyberhomes.model.Home;
 import org.bukkit.Location;
-import org.bukkit.World;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
-import java.util.List;
 
 public class SetHomeCommand implements CommandExecutor {
 
@@ -66,7 +65,7 @@ public class SetHomeCommand implements CommandExecutor {
             return true;
         }
 
-        int maxHomes = getHomeLimit(player);
+        int maxHomes = plugin.getHomesManager().getMaxHomes(player);
 
         if (maxHomes == 0) {
 
@@ -90,7 +89,7 @@ public class SetHomeCommand implements CommandExecutor {
 
         Location location = player.getLocation();
 
-        if (!isAllowedWorld(location.getWorld())) {
+        if (!HomesManager.isAllowedWorld(location.getWorld())) {
 
             player.sendMessage(Messages.CANNOT_SET_HOME_HERE);
 
@@ -117,30 +116,5 @@ public class SetHomeCommand implements CommandExecutor {
         player.sendMessage(Messages.homeCreatedNamed(name));
 
         return true;
-    }
-
-    private int getHomeLimit(Player player) {
-
-        for (int i = 7; i >= 1; i--) {
-
-            if (player.hasPermission(
-                    "cyber.homes." + i
-            )) {
-
-                return i;
-            }
-        }
-
-        return 0;
-    }
-
-    private boolean isAllowedWorld(World world) {
-
-        return world != null
-                && List.of(
-                "world",
-                "world_nether",
-                "world_the_end"
-        ).contains(world.getName());
     }
 }

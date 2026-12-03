@@ -8,8 +8,7 @@ import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerRespawnEvent;
 import org.bukkit.plugin.Plugin;
 
-public final class AlliancePlayerListener
-implements Listener {
+public final class AlliancePlayerListener implements Listener {
     private final CyberAlliances plugin;
     private final AllianceBuffService buffService;
 
@@ -25,7 +24,7 @@ implements Listener {
 
     @EventHandler
     public void onRespawn(PlayerRespawnEvent event) {
-        this.plugin.getServer().getScheduler().runTask((Plugin)this.plugin, () -> this.buffService.refreshPlayer(event.getPlayer()));
+        this.plugin.getServer().getScheduler().runTask(this.plugin, () -> this.buffService.refreshPlayer(event.getPlayer()));
     }
 }
 

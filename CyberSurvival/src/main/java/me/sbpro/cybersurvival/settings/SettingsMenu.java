@@ -223,38 +223,11 @@ public class SettingsMenu {
                 "Manage your general settings."
         );
 
-        ActionButton chatVisibilityButton = ActionButton.create(
-                SettingsMessages.SETTINGS_CHAT_VISIBILITY
-                        .append(
-                                plugin.getChatToggleManager()
-                                        .isChatDisabled(
-                                                player.getUniqueId()
-                                        )
-                                        ? Component.text(
-                                        "Disabled",
-                                        NamedTextColor.RED
-                                )
-                                        : Component.text(
-                                        "Enabled",
-                                        NamedTextColor.GREEN
-                                )
-                        ),
+        ActionButton chatVisibilityButton = toggleButton(plugin, SettingsMessages.SETTINGS_CHAT_VISIBILITY,
+                !plugin.getChatToggleManager().isChatDisabled(player.getUniqueId()),
                 SettingsMessages.SETTINGS_TOGGLE_YOUR_CHAT_VISIBILITY,
-                BUTTON_WIDTH,
-                categoryToggleAction(
-                        plugin,
-                        clickedPlayer ->
-                                plugin.getChatToggleManager()
-                                        .toggleChat(
-                                                clickedPlayer.getUniqueId()
-                                        ),
-                        clickedPlayer ->
-                                createGeneralDialog(
-                                        plugin,
-                                        clickedPlayer
-                                )
-                )
-        );
+                clicked -> plugin.getChatToggleManager().toggleChat(clicked.getUniqueId()),
+                clicked -> createGeneralDialog(plugin, clicked));
 
         List<ActionButton> buttons = new ArrayList<>();
         buttons.add(chatVisibilityButton);
@@ -350,158 +323,28 @@ public class SettingsMenu {
                 "Manage your visual and display settings."
         );
 
-        ActionButton nightVisionButton = ActionButton.create(
-                SettingsMessages.SETTINGS_NIGHT_VISION
-                        .append(
-                                plugin.getNightVisionManager()
-                                        .isNightVisionEnabled(
-                                                player.getUniqueId()
-                                        )
-                                        ? Component.text(
-                                        "Enabled",
-                                        NamedTextColor.GREEN
-                                )
-                                        : Component.text(
-                                        "Disabled",
-                                        NamedTextColor.RED
-                                )
-                        ),
-                SettingsMessages.SETTINGS_TOGGLE_YOUR_NIGHT_VISION,
-                BUTTON_WIDTH,
-                categoryToggleAction(
-                        plugin,
-                        clickedPlayer ->
-                                plugin.getNightVisionManager()
-                                        .toggleNightVision(
-                                                clickedPlayer
-                                        ),
-                        clickedPlayer ->
-                                createVisualsDialog(
-                                        plugin,
-                                        clickedPlayer
-                                )
-                )
-        );
+        Function<Player, Dialog> reopen = clicked -> createVisualsDialog(plugin, clicked);
+        UUID uuid = player.getUniqueId();
 
-        ActionButton scoreboardButton = ActionButton.create(
-                SettingsMessages.SETTINGS_SCOREBOARD
-                        .append(
-                                plugin.getScoreboardManager()
-                                        .isScoreboardEnabled(
-                                                player.getUniqueId()
-                                        )
-                                        ? Component.text(
-                                        "Enabled",
-                                        NamedTextColor.GREEN
-                                )
-                                        : Component.text(
-                                        "Disabled",
-                                        NamedTextColor.RED
-                                )
-                        ),
-                SettingsMessages.SETTINGS_TOGGLE_YOUR_SCOREBOARD,
-                BUTTON_WIDTH,
-                categoryToggleAction(
-                        plugin,
-                        clickedPlayer ->
-                                plugin.getScoreboardManager()
-                                        .toggleScoreboard(
-                                                clickedPlayer
-                                        ),
-                        clickedPlayer ->
-                                createVisualsDialog(
-                                        plugin,
-                                        clickedPlayer
-                                )
-                )
-        );
+        ActionButton nightVisionButton = toggleButton(plugin, SettingsMessages.SETTINGS_NIGHT_VISION,
+                plugin.getNightVisionManager().isNightVisionEnabled(uuid), SettingsMessages.SETTINGS_TOGGLE_YOUR_NIGHT_VISION,
+                clicked -> plugin.getNightVisionManager().toggleNightVision(clicked), reopen);
 
-        ActionButton glowButton = ActionButton.create(
-                SettingsMessages.SETTINGS_GLOW
-                        .append(
-                                plugin.getGlowManager()
-                                        .isGlowEnabled(
-                                                player.getUniqueId()
-                                        )
-                                        ? Component.text(
-                                        "Enabled",
-                                        NamedTextColor.GREEN
-                                )
-                                        : Component.text(
-                                        "Disabled",
-                                        NamedTextColor.RED
-                                )
-                        ),
-                SettingsMessages.SETTINGS_TOGGLE_YOUR_PLAYER_GLOW,
-                BUTTON_WIDTH,
-                categoryToggleAction(
-                        plugin,
-                        clickedPlayer ->
-                                plugin.getGlowManager()
-                                        .toggleGlow(
-                                                clickedPlayer
-                                        ),
-                        clickedPlayer ->
-                                createVisualsDialog(
-                                        plugin,
-                                        clickedPlayer
-                                )
-                )
-        );
+        ActionButton scoreboardButton = toggleButton(plugin, SettingsMessages.SETTINGS_SCOREBOARD,
+                plugin.getScoreboardManager().isScoreboardEnabled(uuid), SettingsMessages.SETTINGS_TOGGLE_YOUR_SCOREBOARD,
+                clicked -> plugin.getScoreboardManager().toggleScoreboard(clicked), reopen);
 
-        ActionButton bossBarButton = ActionButton.create(
-                SettingsMessages.SETTINGS_BOSSBAR
-                        .append(
-                                plugin.getBossBarManager()
-                                        .isBossBarEnabled(
-                                                player.getUniqueId()
-                                        )
-                                        ? Component.text(
-                                        "Enabled",
-                                        NamedTextColor.GREEN
-                                )
-                                        : Component.text(
-                                        "Disabled",
-                                        NamedTextColor.RED
-                                )
-                        ),
-                SettingsMessages.SETTINGS_TOGGLE_YOUR_BOSSBAR,
-                BUTTON_WIDTH,
-                categoryToggleAction(
-                        plugin,
-                        clickedPlayer ->
-                                plugin.getBossBarManager()
-                                        .toggleBossBar(
-                                                clickedPlayer
-                                        ),
-                        clickedPlayer ->
-                                createVisualsDialog(
-                                        plugin,
-                                        clickedPlayer
-                                )
-                )
-        );
+        ActionButton glowButton = toggleButton(plugin, SettingsMessages.SETTINGS_GLOW,
+                plugin.getGlowManager().isGlowEnabled(uuid), SettingsMessages.SETTINGS_TOGGLE_YOUR_PLAYER_GLOW,
+                clicked -> plugin.getGlowManager().toggleGlow(clicked), reopen);
 
-        ActionButton joinTitleButton = ActionButton.create(
-                SettingsMessages.SETTINGS_JOIN_TITLE.append(
-                        stateOf(plugin.getJoinTitleManager().isJoinTitleEnabled(player.getUniqueId()))
-                ),
-                SettingsMessages.SETTINGS_TOGGLE_YOUR_JOIN_TITLE,
-                BUTTON_WIDTH,
-                categoryToggleAction(
-                        plugin,
-                        clickedPlayer ->
-                                plugin.getJoinTitleManager()
-                                        .toggleJoinTitle(
-                                                clickedPlayer.getUniqueId()
-                                        ),
-                        clickedPlayer ->
-                                createVisualsDialog(
-                                        plugin,
-                                        clickedPlayer
-                                )
-                )
-        );
+        ActionButton bossBarButton = toggleButton(plugin, SettingsMessages.SETTINGS_BOSSBAR,
+                plugin.getBossBarManager().isBossBarEnabled(uuid), SettingsMessages.SETTINGS_TOGGLE_YOUR_BOSSBAR,
+                clicked -> plugin.getBossBarManager().toggleBossBar(clicked), reopen);
+
+        ActionButton joinTitleButton = toggleButton(plugin, SettingsMessages.SETTINGS_JOIN_TITLE,
+                plugin.getJoinTitleManager().isJoinTitleEnabled(uuid), SettingsMessages.SETTINGS_TOGGLE_YOUR_JOIN_TITLE,
+                clicked -> plugin.getJoinTitleManager().toggleJoinTitle(clicked.getUniqueId()), reopen);
 
         List<ActionButton> buttons = new ArrayList<>(List.of(
                 nightVisionButton,
@@ -747,6 +590,13 @@ public class SettingsMenu {
      * ACTIONS
      * ============================================================
      */
+
+    /** "&lt;label&gt;Enabled/Disabled" button that runs the toggle, then reopens the dialog. */
+    private static ActionButton toggleButton(CyberSurvival plugin, Component label, boolean enabled, Component hint,
+                                             Consumer<Player> toggle, Function<Player, Dialog> reopen) {
+        return ActionButton.create(label.append(stateOf(enabled)), hint, BUTTON_WIDTH,
+                categoryToggleAction(plugin, toggle, reopen));
+    }
 
     private static DialogAction categoryToggleAction(
             CyberSurvival plugin,

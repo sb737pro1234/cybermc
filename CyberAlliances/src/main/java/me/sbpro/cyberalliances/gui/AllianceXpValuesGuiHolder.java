@@ -3,8 +3,7 @@ package me.sbpro.cyberalliances.gui;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryHolder;
 
-public final class AllianceXpValuesGuiHolder
-implements InventoryHolder {
+public final class AllianceXpValuesGuiHolder implements InventoryHolder {
     private final String allianceName;
     private final int page;
 
@@ -21,6 +20,7 @@ implements InventoryHolder {
         return this.page;
     }
 
+    @Override
     public Inventory getInventory() {
         return null;
     }

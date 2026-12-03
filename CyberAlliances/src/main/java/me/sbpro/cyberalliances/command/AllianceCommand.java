@@ -26,8 +26,7 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabCompleter;
 import org.bukkit.entity.Player;
 
-public final class AllianceCommand
-implements CommandExecutor,
+public final class AllianceCommand implements CommandExecutor,
 TabCompleter {
     private static final Pattern HEX_PATTERN = Pattern.compile("(?i)(#[0-9a-f]{6}|&x(&[0-9a-f]){6})");
     private static final Pattern AMPERSAND_COLOR_PATTERN = Pattern.compile("(?i)&[0-9a-fk-or]");
@@ -48,12 +47,12 @@ TabCompleter {
         this.xpService = xpService;
     }
 
+    @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
-        if (!(sender instanceof Player)) {
+        if (!(sender instanceof Player player)) {
             sender.sendMessage(Messages.PLAYER_ONLY);
             return true;
         }
-        Player player = (Player)sender;
         if (args.length == 0) {
             this.openAllianceInfo(player);
             return true;
@@ -115,7 +114,7 @@ TabCompleter {
             player.sendMessage(Messages.ALREADY_IN_ALLIANCE);
             return;
         }
-        String name = String.join((CharSequence)" ", Arrays.copyOfRange(args, 1, args.length)).trim();
+        String name = String.join(" ", Arrays.copyOfRange(args, 1, args.length)).trim();
         if (name.length() < 3 || name.length() > 24) {
             player.sendMessage(Messages.NAME_LENGTH);
             return;
@@ -139,14 +138,14 @@ TabCompleter {
             this.openAllianceInfo(player);
             return;
         }
-        String input = String.join((CharSequence)" ", Arrays.copyOfRange(args, 1, args.length)).trim();
+        String input = String.join(" ", Arrays.copyOfRange(args, 1, args.length)).trim();
         Optional<Alliance> allianceOptional = this.findAlliance(input);
         if (allianceOptional.isEmpty()) {
             player.sendMessage(Messages.notFound(input));
             return;
         }
         Alliance alliance = allianceOptional.get();
-        OfflinePlayer owner = Bukkit.getOfflinePlayer((UUID)alliance.getOwner());
+        OfflinePlayer owner = Bukkit.getOfflinePlayer(alliance.getOwner());
         String ownerName = owner.getName() == null ? alliance.getOwner().toString() : owner.getName();
         String members = alliance.getMembers().stream().map(Bukkit::getOfflinePlayer).map(offline -> offline.getName() == null ? offline.getUniqueId().toString() : offline.getName()).sorted(String.CASE_INSENSITIVE_ORDER).reduce((left, right) -> left + ", " + right).orElse(ownerName);
         for (Component line : Messages.allianceInfo(alliance.getName(), ownerName, members)) {
@@ -168,11 +167,11 @@ TabCompleter {
         if (byName.isPresent()) {
             return byName;
         }
-        Player online = Bukkit.getPlayerExact((String)input);
+        Player online = Bukkit.getPlayerExact(input);
         if (online != null) {
             return this.allianceStorage.getAllianceByPlayer(online.getUniqueId());
         }
-        OfflinePlayer cached = Bukkit.getOfflinePlayerIfCached((String)input);
+        OfflinePlayer cached = Bukkit.getOfflinePlayerIfCached(input);
         if (cached != null && (cached.getName() != null || cached.hasPlayedBefore())) {
             return this.allianceStorage.getAllianceByPlayer(cached.getUniqueId());
         }
@@ -222,7 +221,7 @@ TabCompleter {
             player.sendMessage(Messages.ALLIANCE_FULL);
             return;
         }
-        Player target = Bukkit.getPlayerExact((String)args[1]);
+        Player target = Bukkit.getPlayerExact(args[1]);
         if (target == null) {
             player.sendMessage(Messages.TARGET_NOT_ONLINE);
             return;
@@ -264,7 +263,7 @@ TabCompleter {
             this.buffService.refreshPlayer(player);
             player.sendMessage(Messages.joined(alliance.getName()));
             for (UUID memberId : this.allianceStorage.getAllianceByName(alliance.getName()).orElse(alliance).getMembers()) {
-                Player member = Bukkit.getPlayer((UUID)memberId);
+                Player member = Bukkit.getPlayer(memberId);
                 if (member == null || member.getUniqueId().equals(player.getUniqueId())) continue;
                 member.sendMessage(Messages.memberJoined(player.getName()));
             }
@@ -288,7 +287,7 @@ TabCompleter {
             player.sendMessage(Messages.OWNER_ONLY_KICK);
             return;
         }
-        Player target = Bukkit.getPlayerExact((String)args[1]);
+        Player target = Bukkit.getPlayerExact(args[1]);
         if (target == null) {
             player.sendMessage(Messages.TARGET_NOT_ONLINE);
             return;
@@ -312,7 +311,7 @@ TabCompleter {
             target.sendMessage(Messages.kickedTarget(alliance.getName()));
             player.sendMessage(Messages.kickedByOwner(target.getName()));
             for (UUID memberId : this.allianceStorage.getAllianceByName(alliance.getName()).orElse(alliance).getMembers()) {
-                Player member = Bukkit.getPlayer((UUID)memberId);
+                Player member = Bukkit.getPlayer(memberId);
                 if (member == null || member.getUniqueId().equals(player.getUniqueId())) continue;
                 member.sendMessage(Messages.kickedBroadcast(target.getName()));
             }

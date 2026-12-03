@@ -1,8 +1,7 @@
 package me.sbpro.cyberfastplace.listeners;
 
-import java.util.Arrays;
-import me.sbpro.cyberfastplace.Messages;
 import me.sbpro.cyberfastplace.CyberFastPlace;
+import me.sbpro.cyberfastplace.Messages;
 import me.sbpro.cyberfastplace.manager.FastPlaceManager;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -18,9 +17,24 @@ import org.bukkit.event.block.Action;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.PlayerInventory;
 import org.bukkit.util.Vector;
 
-public class FastPlaceListener implements Listener {
+import java.util.Set;
+
+/**
+ * Right-clicking a block with fastplace on places a line of the held block from the clicked face
+ * (crops: along the direction of the click on farmland), up to the player's amount and what they carry.
+ *
+ * The line stops at the world height, the world border, a block that can't be replaced, or (saplings/crops)
+ * ground they can't grow on. Only the blocks actually placed are taken from the inventory.
+ */
+public final class FastPlaceListener implements Listener {
+
+    private static final int MAX_DISTANCE = 256;
+    private static final Set<Material> SAPLING_GROUND = Set.of(
+            Material.DIRT, Material.GRASS_BLOCK, Material.PODZOL, Material.COARSE_DIRT);
+
     private final FastPlaceManager manager;
     private final CyberFastPlace plugin;
 
@@ -34,150 +48,126 @@ public class FastPlaceListener implements Listener {
         if (event.getAction() != Action.RIGHT_CLICK_BLOCK) {
             return;
         }
-
         Player player = event.getPlayer();
-        Block clickedBlock = event.getClickedBlock();
-        if (clickedBlock == null || clickedBlock.getType() == Material.AIR) {
+        Block clicked = event.getClickedBlock();
+        if (clicked == null || clicked.getType() == Material.AIR || !manager.isEnabled(player.getUniqueId())) {
             return;
         }
 
-        if (!this.manager.isEnabled(player.getUniqueId())) {
+        ItemStack hand = player.getInventory().getItemInMainHand();
+        if (hand.getType().isAir()) {
             return;
         }
+        Material item = hand.getType();
 
-        ItemStack handItem = player.getInventory().getItemInMainHand();
-        if (handItem == null || handItem.getType().isAir()) {
-            return;
-        }
-
-        Material material = handItem.getType();
-
-        if (material == Material.SPAWNER) {
+        if (item == Material.SPAWNER) {
             event.setCancelled(true);
             player.sendMessage(Messages.CANNOT_PLACE_SPAWNERS);
             return;
         }
 
-        Material placementMaterial = this.getPlacementMaterial(material);
-        boolean isCrop = placementMaterial != null;
-
-        if (!(isCrop || (material.isBlock() && material.isItem()))) {
+        Material crop = cropFor(item);
+        boolean isCrop = crop != null;
+        if (!isCrop && !(item.isBlock() && item.isItem())) {
             return;
         }
+        Material placing = isCrop ? crop : item;
 
-        if (!isCrop) {
-            placementMaterial = material;
-        }
-
-        int fpAmount = this.manager.getAmount(player.getUniqueId());
-        if (fpAmount <= 0) {
+        int amount = manager.getAmount(player.getUniqueId());
+        int available = count(player.getInventory(), item);
+        if (amount <= 0 || available == 0) {
             return;
         }
+        int toPlace = Math.min(amount, available);
 
-        ItemStack[] contents = player.getInventory().getContents();
-        int totalAvailable = (int) Arrays.stream(contents)
-                .filter(i -> i != null && i.getType() == material)
-                .mapToLong(ItemStack::getAmount)
-                .sum();
-
-        if (totalAvailable == 0) {
-            return;
-        }
-
-        int toPlace = Math.min(fpAmount, totalAvailable);
-        BlockFace blockFace = event.getBlockFace();
-
-        if (this.plugin.isDebugMode()) {
-            this.plugin.getLogger().info("Starting placement - Item: " + material.name() + ", Block: " + placementMaterial.name() + ", To Place: " + toPlace + ", Total Available: " + totalAvailable);
-            this.plugin.getLogger().info("Is Crop: " + isCrop + ", Is Sapling: " + this.isSapling(material));
-        }
+        plugin.debug("Starting placement - Item: " + item.name() + ", Block: " + placing.name()
+                + ", To Place: " + toPlace + ", Total Available: " + available);
+        plugin.debug("Is Crop: " + isCrop + ", Is Sapling: " + isSapling(item));
 
         event.setCancelled(true);
 
-        int placed = 0;
-        Block currentBlock = clickedBlock.getRelative(blockFace);
-        BlockFace placementDirection = isCrop ? this.getCropPlacementDirection(event, player) : blockFace;
-        int distanceTraveled = 0;
-        final int maxDistance = 256;
+        BlockFace direction = isCrop ? cropDirection(event, player) : event.getBlockFace();
+        plugin.debug("Placement direction: " + direction.name()
+                + (isCrop ? ", Clicked position: " + relativeClick(event) : ""));
 
-        if (this.plugin.isDebugMode()) {
-            this.plugin.getLogger().info("Placement direction: " + placementDirection.name()
-                    + (isCrop ? ", Clicked position: " + this.getRelativeClickPosition(event) : ""));
-        }
-
-        while (placed < toPlace && distanceTraveled < maxDistance) {
-            if (this.plugin.isDebugMode()) {
-                this.plugin.getLogger().info("Placement loop - Placed: " + placed + ", Distance: " + distanceTraveled
-                        + ", Block: " + currentBlock.getType().name() + " @ " + currentBlock.getX() + "," + currentBlock.getY() + "," + currentBlock.getZ());
-            }
-
-            if (currentBlock.getY() >= currentBlock.getWorld().getMaxHeight() || currentBlock.getY() < currentBlock.getWorld().getMinHeight()) {
-                if (this.plugin.isDebugMode()) {
-                    this.plugin.getLogger().info("Stopped: World height boundary");
-                }
-                break;
-            }
-
-            WorldBorder border = player.getWorldBorder();
-            if (border != null && !border.isInside(currentBlock.getLocation().add(0.5, 0.5, 0.5))) {
-                player.sendMessage(Messages.STOPPED_AT_BORDER);
-                break;
-            }
-
-            if (!currentBlock.getType().isAir() && !currentBlock.isReplaceable()) {
-                if (this.plugin.isDebugMode()) {
-                    this.plugin.getLogger().info("Stopped: Block not replaceable - " + currentBlock.getType().name());
-                }
-                break;
-            }
-
-            if (this.isSapling(material)) {
-                Block below = currentBlock.getRelative(0, -1, 0);
-                if (below.getType() != Material.DIRT && below.getType() != Material.GRASS_BLOCK
-                        && below.getType() != Material.PODZOL && below.getType() != Material.COARSE_DIRT) {
-                    if (this.plugin.isDebugMode()) {
-                        this.plugin.getLogger().info("Stopped: Sapling - Invalid ground below: " + below.getType().name());
-                    }
-                    break;
-                }
-            } else if (isCrop) {
-                Block below = currentBlock.getRelative(0, -1, 0);
-                if (this.plugin.isDebugMode()) {
-                    this.plugin.getLogger().info("Checking crop - Below block type: " + below.getType().name() + ", Block data: " + below.getBlockData().getClass().getSimpleName());
-                }
-                if (!(below.getBlockData() instanceof Farmland)) {
-                    if (this.plugin.isDebugMode()) {
-                        this.plugin.getLogger().info("Stopped: Crop - Not on farmland, block below is: " + below.getType().name());
-                    }
-                    break;
-                }
-            }
-
-            currentBlock.setType(placementMaterial);
-            placed++;
-
-            if (this.plugin.isDebugMode()) {
-                this.plugin.getLogger().info("Placed block " + placed + " at " + currentBlock.getX() + "," + currentBlock.getY() + "," + currentBlock.getZ());
-            }
-
-            currentBlock = currentBlock.getRelative(placementDirection);
-            distanceTraveled++;
-        }
-
-        if (this.plugin.isDebugMode()) {
-            this.plugin.getLogger().info("Placement finished - Total placed: " + placed);
-        }
+        int placed = placeLine(player, clicked.getRelative(event.getBlockFace()), direction, placing, item, isCrop, toPlace);
+        plugin.debug("Placement finished - Total placed: " + placed);
 
         if (placed > 0) {
-            this.removeItemsFromInventory(player, material, placed);
+            take(player.getInventory(), item, placed);
         }
     }
 
-    private boolean isSapling(Material material) {
+    @EventHandler
+    public void onPlayerQuit(PlayerQuitEvent event) {
+        manager.disable(event.getPlayer().getUniqueId());
+    }
+
+    // ================================================================
+    //                           PLACING
+    // ================================================================
+
+    /** Places up to {@code toPlace} blocks from {@code start} going {@code direction}. @return how many were placed */
+    private int placeLine(Player player, Block start, BlockFace direction, Material placing, Material item,
+                          boolean isCrop, int toPlace) {
+        int placed = 0;
+        Block block = start;
+        for (int distance = 0; placed < toPlace && distance < MAX_DISTANCE; distance++) {
+            plugin.debug("Placement loop - Placed: " + placed + ", Distance: " + distance
+                    + ", Block: " + block.getType().name() + " @ " + block.getX() + "," + block.getY() + "," + block.getZ());
+
+            if (!canPlace(player, block, item, isCrop)) {
+                break;
+            }
+            block.setType(placing);
+            placed++;
+            plugin.debug("Placed block " + placed + " at " + block.getX() + "," + block.getY() + "," + block.getZ());
+            block = block.getRelative(direction);
+        }
+        return placed;
+    }
+
+    /** Whether the line can carry on into this block (tells the player when the border stops it). */
+    private boolean canPlace(Player player, Block block, Material item, boolean isCrop) {
+        if (block.getY() >= block.getWorld().getMaxHeight() || block.getY() < block.getWorld().getMinHeight()) {
+            plugin.debug("Stopped: World height boundary");
+            return false;
+        }
+
+        WorldBorder border = player.getWorldBorder();
+        if (border != null && !border.isInside(block.getLocation().add(0.5, 0.5, 0.5))) {
+            player.sendMessage(Messages.STOPPED_AT_BORDER);
+            return false;
+        }
+
+        if (!block.getType().isAir() && !block.isReplaceable()) {
+            plugin.debug("Stopped: Block not replaceable - " + block.getType().name());
+            return false;
+        }
+
+        Block below = block.getRelative(0, -1, 0);
+        if (isSapling(item)) {
+            if (!SAPLING_GROUND.contains(below.getType())) {
+                plugin.debug("Stopped: Sapling - Invalid ground below: " + below.getType().name());
+                return false;
+            }
+        } else if (isCrop) {
+            plugin.debug("Checking crop - Below block type: " + below.getType().name()
+                    + ", Block data: " + below.getBlockData().getClass().getSimpleName());
+            if (!(below.getBlockData() instanceof Farmland)) {
+                plugin.debug("Stopped: Crop - Not on farmland, block below is: " + below.getType().name());
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static boolean isSapling(Material material) {
         return material.name().endsWith("_SAPLING");
     }
 
-    private Material getPlacementMaterial(Material material) {
+    /** Seeds/vegetables -> the crop block they plant, otherwise null. */
+    private static Material cropFor(Material material) {
         return switch (material) {
             case WHEAT_SEEDS -> Material.WHEAT;
             case BEETROOT_SEEDS -> Material.BEETROOTS;
@@ -189,8 +179,12 @@ public class FastPlaceListener implements Listener {
         };
     }
 
-    /** Click position relative to the clicked block (0.0 - 1.0), equivalent to the old getClickedPosition(). */
-    private Vector getRelativeClickPosition(PlayerInteractEvent event) {
+    // ================================================================
+    //                       CROP DIRECTION
+    // ================================================================
+
+    /** Where on the clicked block they clicked (0-1 on each axis), or null. */
+    private static Vector relativeClick(PlayerInteractEvent event) {
         Location point = event.getInteractionPoint();
         Block block = event.getClickedBlock();
         if (point == null || block == null) {
@@ -199,74 +193,66 @@ public class FastPlaceListener implements Listener {
         return point.toVector().subtract(block.getLocation().toVector());
     }
 
-    private BlockFace getCropPlacementDirection(PlayerInteractEvent event, Player player) {
-        Vector clickedPosition = this.getRelativeClickPosition(event);
-        if (clickedPosition == null) {
+    /** Towards the edge of the block they clicked nearest; the way they face when they clicked the middle. */
+    private static BlockFace cropDirection(PlayerInteractEvent event, Player player) {
+        Vector click = relativeClick(event);
+        if (click == null) {
             return player.getFacing();
         }
-
-        double offsetX = clickedPosition.getX() - 0.5;
-        double offsetZ = clickedPosition.getZ() - 0.5;
-
+        double offsetX = click.getX() - 0.5;
+        double offsetZ = click.getZ() - 0.5;
         if (Math.abs(offsetX) < 0.1 && Math.abs(offsetZ) < 0.1) {
             return player.getFacing();
         }
-
         if (Math.abs(offsetX) > Math.abs(offsetZ)) {
             return offsetX > 0.0 ? BlockFace.EAST : BlockFace.WEST;
         }
         return offsetZ > 0.0 ? BlockFace.SOUTH : BlockFace.NORTH;
     }
 
-    private void removeItemsFromInventory(Player player, Material material, int amount) {
-        ItemStack[] contents = player.getInventory().getContents();
+    // ================================================================
+    //                          INVENTORY
+    // ================================================================
+
+    private static int count(PlayerInventory inventory, Material material) {
+        int total = 0;
+        for (ItemStack stack : inventory.getContents()) {
+            if (stack != null && stack.getType() == material) {
+                total += stack.getAmount();
+            }
+        }
+        return total;
+    }
+
+    /** Takes from the main inventory first, then the hotbar, and the held stack last. */
+    private static void take(PlayerInventory inventory, Material material, int amount) {
         int remaining = amount;
-        int heldSlot = player.getInventory().getHeldItemSlot();
-
-        for (int i = 9; i < 36 && remaining > 0; i++) {
-            ItemStack stack = contents[i];
-            if (stack == null || stack.getType() != material) continue;
-
-            int stackAmount = stack.getAmount();
-            if (stackAmount <= remaining) {
-                player.getInventory().setItem(i, null);
-                remaining -= stackAmount;
-            } else {
-                stack.setAmount(stackAmount - remaining);
-                remaining = 0;
+        int held = inventory.getHeldItemSlot();
+        for (int slot = 9; slot < 36 && remaining > 0; slot++) {
+            remaining = takeFrom(inventory, slot, material, remaining);
+        }
+        for (int slot = 0; slot < 9 && remaining > 0; slot++) {
+            if (slot != held) {
+                remaining = takeFrom(inventory, slot, material, remaining);
             }
         }
-
-        for (int i = 0; i < 9 && remaining > 0; i++) {
-            if (i == heldSlot) continue;
-            ItemStack stack = contents[i];
-            if (stack == null || stack.getType() != material) continue;
-
-            int stackAmount = stack.getAmount();
-            if (stackAmount <= remaining) {
-                player.getInventory().setItem(i, null);
-                remaining -= stackAmount;
-            } else {
-                stack.setAmount(stackAmount - remaining);
-                remaining = 0;
-            }
-        }
-
         if (remaining > 0) {
-            ItemStack handItem = player.getInventory().getItemInMainHand();
-            if (handItem != null && handItem.getType() == material) {
-                int stackAmount = handItem.getAmount();
-                if (stackAmount <= remaining) {
-                    player.getInventory().setItemInMainHand(null);
-                } else {
-                    handItem.setAmount(stackAmount - remaining);
-                }
-            }
+            takeFrom(inventory, held, material, remaining);
         }
     }
 
-    @EventHandler
-    public void onPlayerQuit(PlayerQuitEvent event) {
-        this.manager.disable(event.getPlayer().getUniqueId());
+    /** @return how many are still left to take */
+    private static int takeFrom(PlayerInventory inventory, int slot, Material material, int remaining) {
+        ItemStack stack = inventory.getItem(slot);
+        if (stack == null || stack.getType() != material) {
+            return remaining;
+        }
+        if (stack.getAmount() <= remaining) {
+            inventory.setItem(slot, null);
+            return remaining - stack.getAmount();
+        }
+        stack.setAmount(stack.getAmount() - remaining);
+        inventory.setItem(slot, stack);
+        return 0;
     }
 }

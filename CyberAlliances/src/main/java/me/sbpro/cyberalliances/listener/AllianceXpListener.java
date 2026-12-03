@@ -4,8 +4,6 @@ import me.sbpro.cyberalliances.service.AllianceXpService;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.block.data.Ageable;
-import org.bukkit.block.data.BlockData;
-import org.bukkit.entity.Entity;
 import org.bukkit.entity.Item;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -14,8 +12,7 @@ import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.event.player.PlayerFishEvent;
 
-public final class AllianceXpListener
-implements Listener {
+public final class AllianceXpListener implements Listener {
     private final AllianceXpService xpService;
 
     public AllianceXpListener(AllianceXpService xpService) {
@@ -33,11 +30,9 @@ implements Listener {
         if (event.getState() != PlayerFishEvent.State.CAUGHT_FISH) {
             return;
         }
-        Entity entity = event.getCaught();
-        if (!(entity instanceof Item)) {
+        if (!(event.getCaught() instanceof Item item)) {
             return;
         }
-        Item item = (Item)entity;
         this.xpService.getFishingEntry(item.getItemStack().getType()).ifPresent(entry -> this.xpService.awardXp(event.getPlayer(), entry.xp()));
     }
 
@@ -50,9 +45,7 @@ implements Listener {
     }
 
     private boolean isEligible(Block block) {
-        BlockData blockData = block.getBlockData();
-        if (blockData instanceof Ageable) {
-            Ageable ageable = (Ageable)blockData;
+        if (block.getBlockData() instanceof Ageable ageable) {
             return ageable.getAge() >= ageable.getMaximumAge();
         }
         Material type = block.getType();

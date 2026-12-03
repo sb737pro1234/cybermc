@@ -55,13 +55,16 @@ public class CombatRestartListener implements Listener {
         }
     }
 
+    private static String commandName(String command) {
+        return command.trim().split(" ", 2)[0].toLowerCase(Locale.ROOT);
+    }
+
     private static boolean isShutdownCommand(String command) {
-        String name = command.trim().split(" ", 2)[0].toLowerCase(Locale.ROOT);
-        return SHUTDOWN_COMMANDS.contains(name);
+        return SHUTDOWN_COMMANDS.contains(commandName(command));
     }
 
     private static String permissionFor(String command) {
-        String name = command.trim().split(" ", 2)[0].toLowerCase(Locale.ROOT);
+        String name = commandName(command);
         return name.endsWith("stop") ? "minecraft.command.stop" : "bukkit.command.restart";
     }
 }

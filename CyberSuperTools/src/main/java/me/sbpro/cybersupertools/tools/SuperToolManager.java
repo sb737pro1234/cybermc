@@ -55,16 +55,6 @@ public final class SuperToolManager {
         String id = item.getItemMeta().getPersistentDataContainer()
                 .get(toolKey, PersistentDataType.STRING);
 
-        if (id == null) {
-            return null;
-        }
-
-        for (SuperToolType type : SuperToolType.values()) {
-            if (type.getId().equals(id)) {
-                return type;
-            }
-        }
-
-        return null;
+        return id == null ? null : SuperToolType.fromId(id);
     }
 }

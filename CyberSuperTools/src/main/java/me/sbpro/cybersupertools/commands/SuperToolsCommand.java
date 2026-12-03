@@ -1,6 +1,5 @@
 package me.sbpro.cybersupertools.commands;
 
-import me.sbpro.cybersupertools.CyberSuperTools;
 import me.sbpro.cybersupertools.Messages;
 import me.sbpro.cybersupertools.tools.SuperToolManager;
 import me.sbpro.cybersupertools.tools.SuperToolType;
@@ -18,12 +17,10 @@ import java.util.List;
 
 public final class SuperToolsCommand implements CommandExecutor, TabCompleter {
 
-    private final CyberSuperTools plugin;
     private final SuperToolManager toolManager;
 
-    public SuperToolsCommand(CyberSuperTools plugin) {
-        this.plugin = plugin;
-        this.toolManager = new SuperToolManager(plugin);
+    public SuperToolsCommand(SuperToolManager toolManager) {
+        this.toolManager = toolManager;
     }
 
     @Override
@@ -44,7 +41,7 @@ public final class SuperToolsCommand implements CommandExecutor, TabCompleter {
             return true;
         }
 
-        SuperToolType type = parseTool(args[2]);
+        SuperToolType type = SuperToolType.fromId(args[2]);
         if (type == null) {
             sender.sendMessage(Messages.UNKNOWN_TOOL);
             return true;
@@ -55,15 +52,6 @@ public final class SuperToolsCommand implements CommandExecutor, TabCompleter {
 
         sender.sendMessage(Messages.playerGiven(target.getName(), "Super " + type.getShortName()));
         return true;
-    }
-
-    private SuperToolType parseTool(String input) {
-        for (SuperToolType type : SuperToolType.values()) {
-            if (type.getId().equalsIgnoreCase(input)) {
-                return type;
-            }
-        }
-        return null;
     }
 
     @Override

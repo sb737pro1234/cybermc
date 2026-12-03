@@ -32,29 +32,21 @@ public class AnnouncementManager {
 
     private BukkitTask task;
 
-    private File announcementsFile;
-    private FileConfiguration announcementsConfig;
+    private final File announcementsFile;
 
     public AnnouncementManager(CyberAnnouncements plugin) {
         this.plugin = plugin;
-
-        createAnnouncementsFile();
-        load();
-    }
-
-    private void createAnnouncementsFile() {
-        announcementsFile = new File(plugin.getDataFolder(), "announcements.yml");
+        this.announcementsFile = new File(plugin.getDataFolder(), "announcements.yml");
 
         if (!announcementsFile.exists()) {
             plugin.saveResource("announcements.yml", false);
         }
-
-        announcementsConfig = YamlConfiguration.loadConfiguration(announcementsFile);
+        load();
     }
 
+    /** Reads interval + announcement list from announcements.yml and restarts the rotation at the first one. */
     public void load() {
-        announcementsConfig =
-                YamlConfiguration.loadConfiguration(announcementsFile);
+        FileConfiguration announcementsConfig = YamlConfiguration.loadConfiguration(announcementsFile);
 
         interval = announcementsConfig.getInt("interval", 900);
 
@@ -141,19 +133,12 @@ public class AnnouncementManager {
             currentAnnouncement = 0;
         }
 
-        String message = announcements.get(currentAnnouncement);
-
-        Component component = serializer.deserialize(message);
-
+        Component component = serializer.deserialize(announcements.get(currentAnnouncement));
         for (Player player : Bukkit.getOnlinePlayers()) {
             player.sendMessage(component);
         }
 
-        currentAnnouncement++;
-
-        if (currentAnnouncement >= announcements.size()) {
-            currentAnnouncement = 0;
-        }
+        currentAnnouncement = (currentAnnouncement + 1) % announcements.size();
     }
 
     public int getInterval() {

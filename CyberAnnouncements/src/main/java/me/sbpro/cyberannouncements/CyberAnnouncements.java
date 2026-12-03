@@ -2,8 +2,7 @@ package me.sbpro.cyberannouncements;
 
 import me.sbpro.cyberannouncements.command.AnnounceCommand;
 import me.sbpro.cyberannouncements.command.AnnouncementsCommand;
-import me.sbpro.cyberannouncements.command.ContentCommand;
-import me.sbpro.cyberannouncements.command.LivestreamCommand;
+import me.sbpro.cyberannouncements.command.MediaCommand;
 import me.sbpro.cyberannouncements.listener.ChatLockListener;
 import me.sbpro.cyberannouncements.manager.AnnouncementManager;
 import me.sbpro.cyberannouncements.manager.ChatLockManager;
@@ -21,8 +20,8 @@ public final class CyberAnnouncements extends JavaPlugin {
 
         getCommand("announcements").setExecutor(new AnnouncementsCommand(this));
         getCommand("announce").setExecutor(new AnnounceCommand(chatLockManager));
-        getCommand("livestream").setExecutor(new LivestreamCommand(chatLockManager));
-        getCommand("content").setExecutor(new ContentCommand(chatLockManager));
+        getCommand("livestream").setExecutor(new MediaCommand(chatLockManager, MediaCommand.Kind.LIVESTREAM));
+        getCommand("content").setExecutor(new MediaCommand(chatLockManager, MediaCommand.Kind.CONTENT));
 
         getServer().getPluginManager().registerEvents(
                 new ChatLockListener(chatLockManager),

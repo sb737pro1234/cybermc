@@ -11,28 +11,12 @@ public class CyberChat extends JavaPlugin {
 
     @Override
     public void onEnable() {
+        chatColorManager = new ChatColorManager(this);
 
-        chatColorManager =
-                new ChatColorManager(this);
+        getCommand("chatcolor").setExecutor(new ChatColorCommand(chatColorManager));
+        getServer().getPluginManager().registerEvents(new ChatColorListener(chatColorManager), this);
 
-        getCommand("chatcolor").setExecutor(
-                new ChatColorCommand(
-                        chatColorManager
-                )
-        );
-
-        getServer()
-                .getPluginManager()
-                .registerEvents(
-                        new ChatColorListener(
-                                chatColorManager
-                        ),
-                        this
-                );
-
-        getLogger().info(
-                "CyberChat enabled!"
-        );
+        getLogger().info("CyberChat enabled!");
     }
 
     public ChatColorManager getChatColorManager() {

@@ -43,4 +43,14 @@ public enum SuperToolType {
     public String getInformation() {
         return information;
     }
+
+    /** The tool with this id, ignoring case, or null. */
+    public static SuperToolType fromId(String id) {
+        for (SuperToolType type : values()) {
+            if (type.id.equalsIgnoreCase(id)) {
+                return type;
+            }
+        }
+        return null;
+    }
 }

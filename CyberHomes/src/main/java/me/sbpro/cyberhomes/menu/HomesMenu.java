@@ -44,7 +44,7 @@ public class HomesMenu {
     }
 
     private ItemStack createBed(int number) {
-        boolean hasPermission = getHomeLimit(target) >= number;
+        boolean hasPermission = plugin.getHomesManager().getMaxHomes(target) >= number;
         Home home = plugin.getHomesManager().getHome(target.getUniqueId(), number);
 
         if (!hasPermission) {
@@ -57,7 +57,7 @@ public class HomesMenu {
     }
 
     private ItemStack createButton(int number) {
-        boolean hasPermission = getHomeLimit(target) >= number;
+        boolean hasPermission = plugin.getHomesManager().getMaxHomes(target) >= number;
         Home home = plugin.getHomesManager().getHome(target.getUniqueId(), number);
 
         if (!hasPermission) {
@@ -74,15 +74,6 @@ public class HomesMenu {
             return "Home " + number;
         }
         return home.getName();
-    }
-
-    private int getHomeLimit(Player player) {
-        for (int i = 7; i >= 1; i--) {
-            if (player.hasPermission("cyber.homes." + i)) {
-                return i;
-            }
-        }
-        return 0;
     }
 
     public void open() {

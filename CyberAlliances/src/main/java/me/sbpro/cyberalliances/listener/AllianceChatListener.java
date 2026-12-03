@@ -14,8 +14,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 
-public final class AllianceChatListener
-implements Listener {
+public final class AllianceChatListener implements Listener {
     private final AllianceStorage allianceStorage;
     private final ChatToggleService chatToggleService;
 
@@ -40,7 +39,7 @@ implements Listener {
         String plainMessage = PlainTextComponentSerializer.plainText().serialize(event.message());
         Component formatted = Messages.allianceChat(alliance.getName(), player.getName(), plainMessage);
         for (UUID member : alliance.getMembers()) {
-            Player target = Bukkit.getPlayer((UUID)member);
+            Player target = Bukkit.getPlayer(member);
             if (target == null) continue;
             target.sendMessage(formatted);
         }

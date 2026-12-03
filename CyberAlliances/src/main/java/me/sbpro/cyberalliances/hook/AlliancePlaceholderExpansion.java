@@ -8,8 +8,7 @@ import me.sbpro.cyberalliances.model.Alliance;
 import org.bukkit.OfflinePlayer;
 import org.jetbrains.annotations.NotNull;
 
-public final class AlliancePlaceholderExpansion
-extends PlaceholderExpansion {
+public final class AlliancePlaceholderExpansion extends PlaceholderExpansion {
     private final CyberAlliances plugin;
     private final AllianceStorage allianceStorage;
 
@@ -19,23 +18,30 @@ extends PlaceholderExpansion {
     }
 
     @NotNull
+    @Override
     public String getIdentifier() {
         return "cyberalliances";
     }
 
     @NotNull
+    @Override
     public String getAuthor() {
         return "Cyber";
     }
 
     @NotNull
+    @Override
     public String getVersion() {
         return this.plugin.getPluginMeta().getVersion();
     }
 
+    @Override
+
     public boolean persist() {
         return true;
     }
+
+    @Override
 
     public String onRequest(OfflinePlayer player, @NotNull String params) {
         if (player == null) {

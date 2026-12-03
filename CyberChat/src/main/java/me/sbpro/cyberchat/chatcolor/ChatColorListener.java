@@ -9,64 +9,32 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerQuitEvent;
 
+import java.util.UUID;
+
+/** Colours (and optionally bolds) every chat message with the sender's chosen colour. */
 public class ChatColorListener implements Listener {
 
     private final ChatColorManager manager;
 
-    public ChatColorListener(
-            ChatColorManager manager
-    ) {
+    public ChatColorListener(ChatColorManager manager) {
         this.manager = manager;
     }
 
     @EventHandler(priority = EventPriority.HIGH)
-    public void onChat(
-            AsyncChatEvent event
-    ) {
+    public void onChat(AsyncChatEvent event) {
+        Player player = event.getPlayer();
+        UUID uuid = player.getUniqueId();
 
-        Player player =
-                event.getPlayer();
-
-        PlayerChatColor color =
-                manager.getColor(
-                        player.getUniqueId()
-                );
-
-        TextColor textColor =
-                color.getColor();
-
-        /*
-         * A custom hex colour overrides the preset,
-         * as long as they still have the permission.
-         */
-        TextColor custom =
-                manager.getCustomColor(
-                        player.getUniqueId()
-                );
-
-        if (custom != null
-                && player.hasPermission(
-                        ChatColorMenu.CUSTOM_PERMISSION
-                )) {
-
+        // A custom hex colour overrides the preset, as long as they still have the permission.
+        TextColor textColor = manager.getColor(uuid).getColor();
+        TextColor custom = manager.getCustomColor(uuid);
+        if (custom != null && player.hasPermission(ChatColorMenu.CUSTOM_PERMISSION)) {
             textColor = custom;
         }
 
-        boolean bold =
-                manager.isBold(
-                        player.getUniqueId()
-                );
-
-        event.message(
-                event.message()
-                        .color(
-                                textColor
-                        )
-                        .decoration(
-                                TextDecoration.BOLD,
-                                bold
-                        )
-        );
+        event.message(event.message()
+                .color(textColor)
+                .decoration(TextDecoration.BOLD, manager.isBold(uuid)));
     }
 
     @EventHandler

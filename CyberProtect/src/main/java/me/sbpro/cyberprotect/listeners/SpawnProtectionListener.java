@@ -1,17 +1,18 @@
 package me.sbpro.cyberprotect.listeners;
 
-import me.sbpro.cyberprotect.Messages;
-import me.sbpro.cyberprotect.CyberProtect;
-
 import io.papermc.paper.datacomponent.DataComponentTypes;
+import me.sbpro.cyberprotect.CyberProtect;
+import me.sbpro.cyberprotect.Messages;
 import me.sbpro.cyberprotect.region.RegionFlag;
 import net.kyori.adventure.text.Component;
+import org.bukkit.Location;
 import org.bukkit.Material;
-import org.bukkit.block.data.BlockData;
+import org.bukkit.block.Block;
 import org.bukkit.block.data.type.Door;
 import org.bukkit.block.data.type.TrapDoor;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Projectile;
+import org.bukkit.event.Cancellable;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
@@ -37,6 +38,11 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
+/**
+ * Applies the region flags from regions.yml. Players with cyber.builder bypass every player check;
+ * world events (explosions, burning, weather, mob spawns) are never bypassed.
+ * Every handler runs at HIGHEST and skips already-cancelled events.
+ */
 public class SpawnProtectionListener implements Listener {
 
     private static final long WARNING_COOLDOWN = 3000L;
@@ -48,282 +54,148 @@ public class SpawnProtectionListener implements Listener {
         this.plugin = plugin;
     }
 
-    /*
-     * ==========================================
-     * HELPERS
-     * ==========================================
-     */
+    // ==========================================
+    // Helpers
+    // ==========================================
 
     private boolean isAdmin(Player player) {
         return player.hasPermission("cyber.builder");
     }
 
-    private void sendWarning(Player player, Component message) {
+    private boolean denied(Location location, RegionFlag flag) {
+        return !plugin.getRegionManager().isAllowed(location, flag);
+    }
 
+    /**
+     * Cancels a player's action if the flag denies it at the location, warning them
+     * (rate limited) when a warning is given. Admins are never stopped.
+     *
+     * @param warning message to send, or null to cancel silently
+     */
+    private void protect(Cancellable event, Player player, Location location, RegionFlag flag, Component warning) {
+        if (isAdmin(player) || !denied(location, flag)) {
+            return;
+        }
+        event.setCancelled(true);
+        if (warning != null) {
+            sendWarning(player, warning);
+        }
+    }
+
+    private void sendWarning(Player player, Component message) {
         long now = System.currentTimeMillis();
         Long lastWarning = warningCooldowns.get(player.getUniqueId());
-
         if (lastWarning != null && now - lastWarning < WARNING_COOLDOWN) {
             return;
         }
-
         warningCooldowns.put(player.getUniqueId(), now);
         player.sendMessage(message);
     }
 
-    private boolean isConsumable(ItemStack item) {
-        return item != null
-                && !item.isEmpty()
-                && item.hasData(DataComponentTypes.CONSUMABLE);
+    private static boolean isEmpty(ItemStack item) {
+        return item == null || item.isEmpty();
     }
 
-    private boolean isSpawnEgg(ItemStack item) {
-        return item != null
-                && !item.isEmpty()
-                && item.getType().name().endsWith("_SPAWN_EGG");
+    private static boolean isConsumable(ItemStack item) {
+        return !isEmpty(item) && item.hasData(DataComponentTypes.CONSUMABLE);
     }
 
-    private boolean isDoor(BlockData blockData) {
-        return blockData instanceof Door;
+    private static boolean isSpawnEgg(ItemStack item) {
+        return !isEmpty(item) && item.getType().name().endsWith("_SPAWN_EGG");
     }
 
-    private boolean isTrapdoor(BlockData blockData) {
-        return blockData instanceof TrapDoor;
-    }
-
-    /*
-     * ==========================================
-     * BLOCK BREAK
-     * ==========================================
-     */
+    // ==========================================
+    // Blocks
+    // ==========================================
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onBlockBreak(BlockBreakEvent event) {
-
-        Player player = event.getPlayer();
-
-        if (isAdmin(player)) {
-            return;
-        }
-
-        if (!plugin.getRegionManager().isAllowed(
-                event.getBlock().getLocation(),
-                RegionFlag.BLOCK_BREAK
-        )) {
-            event.setCancelled(true);
-            sendWarning(player, Messages.BLOCK_BREAK);
-        }
+        protect(event, event.getPlayer(), event.getBlock().getLocation(), RegionFlag.BLOCK_BREAK, Messages.BLOCK_BREAK);
     }
-
-    /*
-     * ==========================================
-     * BLOCK PLACE
-     * ==========================================
-     */
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onBlockPlace(BlockPlaceEvent event) {
-
-        Player player = event.getPlayer();
-
-        if (isAdmin(player)) {
-            return;
-        }
-
-        if (!plugin.getRegionManager().isAllowed(
-                event.getBlock().getLocation(),
-                RegionFlag.BLOCK_PLACE
-        )) {
-            event.setCancelled(true);
-            sendWarning(player, Messages.BLOCK_PLACE);
-        }
+        protect(event, event.getPlayer(), event.getBlock().getLocation(), RegionFlag.BLOCK_PLACE, Messages.BLOCK_PLACE);
     }
 
-    /*
-     * ==========================================
-     * BLOCK / ITEM INTERACTION
-     * ==========================================
-     */
+    // ==========================================
+    // Right-click interaction
+    // ==========================================
 
+    /**
+     * Right clicks, checked in this order (the first match decides, so each has its own flag):
+     * wind charge (player's location) -> door -> trapdoor -> any other block -> held item (player's location).
+     * Consumables and spawn eggs are left to the eat / mob spawn flags.
+     */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onPlayerInteract(PlayerInteractEvent event) {
-
         Player player = event.getPlayer();
-
         if (isAdmin(player)) {
             return;
         }
 
         Action action = event.getAction();
-
         if (action != Action.RIGHT_CLICK_AIR && action != Action.RIGHT_CLICK_BLOCK) {
             return;
         }
 
         ItemStack item = event.getItem();
+        Block block = event.getClickedBlock();
 
-        /*
-         * Wind charges have their own flag and are deliberately
-         * not controlled by item_interact.
-         */
         if (item != null && item.getType() == Material.WIND_CHARGE) {
-
-            if (!plugin.getRegionManager().isAllowed(
-                    player.getLocation(),
-                    RegionFlag.WINDCHARGES
-            )) {
-                event.setCancelled(true);
-                sendWarning(player, Messages.WINDCHARGES);
-            }
-
+            protect(event, player, player.getLocation(), RegionFlag.WINDCHARGES, Messages.WINDCHARGES);
             return;
         }
 
-        /*
-         * Doors and trapdoors have their own flag and are deliberately
-         * not controlled by block_interact.
-         */
-        /*
-         * Doors have their own flag and are deliberately
-         * not controlled by block_interact.
-         */
-        if (event.getClickedBlock() != null
-                && isDoor(event.getClickedBlock().getBlockData())) {
-
-            if (!plugin.getRegionManager().isAllowed(
-                    event.getClickedBlock().getLocation(),
-                    RegionFlag.DOORS
-            )) {
-                event.setCancelled(true);
-                sendWarning(player, Messages.DOORS);
-            }
-
+        if (block != null && block.getBlockData() instanceof Door) {
+            protect(event, player, block.getLocation(), RegionFlag.DOORS, Messages.DOORS);
             return;
         }
 
-        /*
-         * Trapdoors have their own flag and are deliberately
-         * not controlled by block_interact.
-         */
-        if (event.getClickedBlock() != null
-                && isTrapdoor(event.getClickedBlock().getBlockData())) {
-
-            if (!plugin.getRegionManager().isAllowed(
-                    event.getClickedBlock().getLocation(),
-                    RegionFlag.TRAPDOORS
-            )) {
-                event.setCancelled(true);
-                sendWarning(player, Messages.TRAPDOORS);
-            }
-
+        if (block != null && block.getBlockData() instanceof TrapDoor) {
+            protect(event, player, block.getLocation(), RegionFlag.TRAPDOORS, Messages.TRAPDOORS);
             return;
         }
 
-        /*
-         * Normal block interaction.
-         */
-        if (event.getClickedBlock() != null) {
-
-            if (!plugin.getRegionManager().isAllowed(
-                    event.getClickedBlock().getLocation(),
-                    RegionFlag.BLOCK_INTERACT
-            )) {
-                event.setCancelled(true);
-
-                // Keep empty-hand block interaction silent, matching the old behaviour.
-                if (item != null && !item.isEmpty()) {
-                    sendWarning(player, Messages.BLOCK_INTERACT);
-                }
-
-                return;
-            }
-        }
-
-        /*
-         * Normal item interaction.
-         *
-         * Eating, wind charges and spawn eggs are excluded because
-         * they each have their own independent protection flag.
-         */
-        if (item == null
-                || item.isEmpty()
-                || isConsumable(item)
-                || isSpawnEgg(item)) {
-            return;
-        }
-
-        if (!plugin.getRegionManager().isAllowed(
-                player.getLocation(),
-                RegionFlag.ITEM_INTERACT
-        )) {
+        if (block != null && denied(block.getLocation(), RegionFlag.BLOCK_INTERACT)) {
             event.setCancelled(true);
-            sendWarning(player, Messages.ITEM_INTERACT);
+            // Empty-hand block clicks are cancelled silently.
+            if (!isEmpty(item)) {
+                sendWarning(player, Messages.BLOCK_INTERACT);
+            }
+            return;
         }
-    }
 
-    /*
-     * ==========================================
-     * EATING / CONSUMING
-     * ==========================================
-     */
+        if (isEmpty(item) || isConsumable(item) || isSpawnEgg(item)) {
+            return;
+        }
+        protect(event, player, player.getLocation(), RegionFlag.ITEM_INTERACT, Messages.ITEM_INTERACT);
+    }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onPlayerConsume(PlayerItemConsumeEvent event) {
-
         Player player = event.getPlayer();
-
-        if (isAdmin(player)) {
-            return;
-        }
-
-        if (!plugin.getRegionManager().isAllowed(
-                player.getLocation(),
-                RegionFlag.EAT
-        )) {
-            event.setCancelled(true);
-            sendWarning(player, Messages.EAT);
-        }
+        protect(event, player, player.getLocation(), RegionFlag.EAT, Messages.EAT);
     }
-
-    /*
-     * ==========================================
-     * ENTITY INTERACTION
-     * ==========================================
-     */
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onPlayerInteractEntity(PlayerInteractEntityEvent event) {
-
         Player player = event.getPlayer();
-
-        if (isAdmin(player)) {
-            return;
-        }
-
-        if (!plugin.getRegionManager().isAllowed(
-                player.getLocation(),
-                RegionFlag.ENTITY_INTERACT
-        )) {
-            event.setCancelled(true);
-            sendWarning(player, Messages.ENTITY_INTERACT);
-        }
+        protect(event, player, player.getLocation(), RegionFlag.ENTITY_INTERACT, Messages.ENTITY_INTERACT);
     }
 
-    /*
-     * ==========================================
-     * PVP
-     * ==========================================
-     */
+    // ==========================================
+    // Damage and hunger
+    // ==========================================
 
+    /** PvP (melee or projectile): checked at the victim, the attacker gets the warning. */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onPlayerDamage(EntityDamageByEntityEvent event) {
-
         if (!(event.getEntity() instanceof Player victim)) {
             return;
         }
 
         Player attacker = null;
-
         if (event.getDamager() instanceof Player player) {
             attacker = player;
         } else if (event.getDamager() instanceof Projectile projectile
@@ -331,49 +203,24 @@ public class SpawnProtectionListener implements Listener {
             attacker = player;
         }
 
-        if (attacker == null || isAdmin(attacker)) {
-            return;
-        }
-
-        if (!plugin.getRegionManager().isAllowed(
-                victim.getLocation(),
-                RegionFlag.PVP
-        )) {
-            event.setCancelled(true);
-            sendWarning(attacker, Messages.PVP);
+        if (attacker != null) {
+            protect(event, attacker, victim.getLocation(), RegionFlag.PVP, Messages.PVP);
         }
     }
 
-    /*
-     * ==========================================
-     * ENVIRONMENTAL DAMAGE
-     * ==========================================
-     */
-
+    /** Environmental damage to players (silent). */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onEntityDamage(EntityDamageEvent event) {
-
         if (!(event.getEntity() instanceof Player player)) {
             return;
         }
-
-        if (isAdmin(player)) {
-            return;
-        }
-
         RegionFlag flag = getDamageFlag(event.getCause());
-
-        if (flag == null) {
-            return;
-        }
-
-        if (!plugin.getRegionManager().isAllowed(player.getLocation(), flag)) {
-            event.setCancelled(true);
+        if (flag != null) {
+            protect(event, player, player.getLocation(), flag, null);
         }
     }
 
     private RegionFlag getDamageFlag(EntityDamageEvent.DamageCause cause) {
-
         return switch (cause) {
             case FALL -> RegionFlag.FALL_DAMAGE;
             case FIRE, FIRE_TICK -> RegionFlag.FIRE_DAMAGE;
@@ -386,157 +233,73 @@ public class SpawnProtectionListener implements Listener {
         };
     }
 
-    /*
-     * ==========================================
-     * HUNGER
-     * ==========================================
-     */
-
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onFoodLevelChange(FoodLevelChangeEvent event) {
-
-        if (!(event.getEntity() instanceof Player player)) {
-            return;
-        }
-
-        if (isAdmin(player)) {
-            return;
-        }
-
-        if (!plugin.getRegionManager().isAllowed(
-                player.getLocation(),
-                RegionFlag.HUNGER
-        )) {
-            event.setCancelled(true);
+        if (event.getEntity() instanceof Player player) {
+            protect(event, player, player.getLocation(), RegionFlag.HUNGER, null);
         }
     }
 
-    /*
-     * ==========================================
-     * ITEM DROP / PICKUP
-     * ==========================================
-     */
+    // ==========================================
+    // Items
+    // ==========================================
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onPlayerDropItem(PlayerDropItemEvent event) {
-
         Player player = event.getPlayer();
-
-        if (isAdmin(player)) {
-            return;
-        }
-
-        if (!plugin.getRegionManager().isAllowed(
-                player.getLocation(),
-                RegionFlag.ITEM_DROP
-        )) {
-            event.setCancelled(true);
-            sendWarning(player, Messages.ITEM_DROP);
-        }
+        protect(event, player, player.getLocation(), RegionFlag.ITEM_DROP, Messages.ITEM_DROP);
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onItemPickup(EntityPickupItemEvent event) {
-
-        if (!(event.getEntity() instanceof Player player)) {
-            return;
-        }
-
-        if (isAdmin(player)) {
-            return;
-        }
-
-        if (!plugin.getRegionManager().isAllowed(
-                player.getLocation(),
-                RegionFlag.ITEM_PICKUP
-        )) {
-            event.setCancelled(true);
-            sendWarning(player, Messages.ITEM_PICKUP);
+        if (event.getEntity() instanceof Player player) {
+            protect(event, player, player.getLocation(), RegionFlag.ITEM_PICKUP, Messages.ITEM_PICKUP);
         }
     }
 
-    /*
-     * ==========================================
-     * EXPLOSIONS
-     * ==========================================
-     */
+    // ==========================================
+    // World (no bypass)
+    // ==========================================
 
+    /** Explosions still happen, they just break no blocks. */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onEntityExplode(EntityExplodeEvent event) {
-
-        if (!plugin.getRegionManager().isAllowed(
-                event.getLocation(),
-                RegionFlag.EXPLOSIONS
-        )) {
+        if (denied(event.getLocation(), RegionFlag.EXPLOSIONS)) {
             event.blockList().clear();
         }
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onBlockExplode(BlockExplodeEvent event) {
-
-        if (!plugin.getRegionManager().isAllowed(
-                event.getBlock().getLocation(),
-                RegionFlag.EXPLOSIONS
-        )) {
+        if (denied(event.getBlock().getLocation(), RegionFlag.EXPLOSIONS)) {
             event.blockList().clear();
         }
     }
 
-    /*
-     * ==========================================
-     * BLOCK BURN
-     * ==========================================
-     */
-
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onBlockBurn(BlockBurnEvent event) {
-
-        if (!plugin.getRegionManager().isAllowed(
-                event.getBlock().getLocation(),
-                RegionFlag.BLOCK_BURN
-        )) {
+        if (denied(event.getBlock().getLocation(), RegionFlag.BLOCK_BURN)) {
             event.setCancelled(true);
         }
     }
 
-    /*
-     * ==========================================
-     * WEATHER
-     * ==========================================
-     */
-
+    /** Weather is checked at the world's spawn point. */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onWeatherChange(WeatherChangeEvent event) {
-
-        if (!plugin.getRegionManager().isAllowed(
-                event.getWorld().getSpawnLocation(),
-                RegionFlag.WEATHER
-        )) {
+        if (denied(event.getWorld().getSpawnLocation(), RegionFlag.WEATHER)) {
             event.setCancelled(true);
         }
     }
 
-    /*
-     * ==========================================
-     * MOB SPAWNING
-     * ==========================================
-     *
-     * SPAWNER_EGG = spawn egg
-     * COMMAND     = /summon and command-based creature spawning
-     * Everything else is treated as natural/world-driven spawning.
-     */
-
+    /** SPAWNER_EGG = spawn egg, COMMAND = /summon etc., everything else counts as natural. */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onCreatureSpawn(CreatureSpawnEvent event) {
-
         RegionFlag flag = switch (event.getSpawnReason()) {
             case SPAWNER_EGG -> RegionFlag.MOB_SPAWN_EGG;
             case COMMAND -> RegionFlag.MOB_SPAWN_COMMAND;
             default -> RegionFlag.MOB_SPAWN_NATURAL;
         };
-
-        if (!plugin.getRegionManager().isAllowed(event.getLocation(), flag)) {
+        if (denied(event.getLocation(), flag)) {
             event.setCancelled(true);
         }
     }

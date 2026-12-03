@@ -1,73 +1,40 @@
 package me.sbpro.cybersurvival.settings;
 
 import me.sbpro.cybersurvival.CyberSurvival;
-import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.entity.Player;
 
-import java.io.File;
-import java.io.IOException;
 import java.util.UUID;
 
+/** Whether a player glows. Disabled by default. */
 public class GlowManager {
 
-    private final CyberSurvival plugin;
+    private static final String KEY = "glow";
 
-    private final File file;
-    private final FileConfiguration config;
+    private final SettingsStorage storage;
 
     public GlowManager(CyberSurvival plugin) {
-        this.plugin = plugin;
-
-        file = plugin.getSettingsStorage().getFile();
-        config = plugin.getSettingsStorage().getConfig();
+        this.storage = plugin.getSettingsStorage();
     }
 
     public boolean isGlowEnabled(UUID uuid) {
-
-        String path = "players." + uuid + ".glow";
-
-        if (!config.contains(path)) {
-            config.set(path, "disabled");
-            save();
-            return false;
-        }
-
-        return config.getString(path).equalsIgnoreCase("enabled");
+        return storage.isEnabled(uuid, KEY, false);
     }
 
     public void enableGlow(Player player) {
-
-        config.set("players." + player.getUniqueId() + ".glow", "enabled");
-
         player.setGlowing(true);
-
-        save();
+        storage.setEnabled(player.getUniqueId(), KEY, true);
     }
 
     public void disableGlow(Player player) {
-
-        config.set("players." + player.getUniqueId() + ".glow", "disabled");
-
         player.setGlowing(false);
-
-        save();
+        storage.setEnabled(player.getUniqueId(), KEY, false);
     }
 
     public void toggleGlow(Player player) {
-
         if (isGlowEnabled(player.getUniqueId())) {
             disableGlow(player);
         } else {
             enableGlow(player);
-        }
-
-    }
-
-    private void save() {
-        try {
-            config.save(file);
-        } catch (IOException e) {
-            e.printStackTrace();
         }
     }
 }

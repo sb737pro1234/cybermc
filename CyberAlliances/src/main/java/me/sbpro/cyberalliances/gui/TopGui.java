@@ -43,7 +43,7 @@ public final class TopGui {
         int safePage = Math.max(0, Math.min(page, totalPages - 1));
 
         Inventory inventory = Bukkit.createInventory(
-                (InventoryHolder) new TopGuiHolder(safePage),
+                new TopGuiHolder(safePage),
                 54,
                 Messages.topTitle(safePage, totalPages)
         );

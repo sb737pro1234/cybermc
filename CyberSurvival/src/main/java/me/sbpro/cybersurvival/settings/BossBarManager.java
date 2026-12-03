@@ -4,79 +4,50 @@ import me.sbpro.cybersurvival.CyberSurvival;
 import net.kyori.adventure.bossbar.BossBar;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
-import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.entity.Player;
 
-import java.io.File;
-import java.io.IOException;
 import java.util.UUID;
 
+/** The server-address bossbar. Enabled by default. */
 public class BossBarManager {
 
+    private static final String KEY = "bossbar";
     private static final String TITLE = "ᴄʏʙᴇʀᴍᴄ.ᴍʏ.ᴘᴇʙʙʟᴇ.ʜᴏѕᴛ";
 
-    private final File file;
-    private final FileConfiguration config;
+    private final SettingsStorage storage;
 
     // One bossbar instance shared by every viewer.
     private final BossBar bossBar = BossBar.bossBar(
-            Component.text(TITLE),
-            1.0f,
-            BossBar.Color.BLUE,
-            BossBar.Overlay.PROGRESS
-    );
+            Component.text(TITLE), 1.0f, BossBar.Color.BLUE, BossBar.Overlay.PROGRESS);
 
     public BossBarManager(CyberSurvival plugin) {
-
-        file = plugin.getSettingsStorage().getFile();
-        config = plugin.getSettingsStorage().getConfig();
+        this.storage = plugin.getSettingsStorage();
     }
 
-    // Enabled by default for everyone.
     public boolean isBossBarEnabled(UUID uuid) {
-
-        String path = "players." + uuid + ".bossbar";
-
-        if (!config.contains(path)) {
-            config.set(path, "enabled");
-            save();
-            return true;
-        }
-
-        return config.getString(path).equalsIgnoreCase("enabled");
+        return storage.isEnabled(uuid, KEY, true);
     }
 
     public void enableBossBar(Player player) {
-
-        config.set("players." + player.getUniqueId() + ".bossbar", "enabled");
-
         player.showBossBar(bossBar);
-
-        save();
+        storage.setEnabled(player.getUniqueId(), KEY, true);
     }
 
     public void disableBossBar(Player player) {
-
-        config.set("players." + player.getUniqueId() + ".bossbar", "disabled");
-
         player.hideBossBar(bossBar);
-
-        save();
+        storage.setEnabled(player.getUniqueId(), KEY, false);
     }
 
     public void toggleBossBar(Player player) {
-
         if (isBossBarEnabled(player.getUniqueId())) {
             disableBossBar(player);
         } else {
             enableBossBar(player);
         }
-
     }
 
-    // Shows or hides the bar according to the saved preference (used on join).
+    /** Shows or hides the bar according to the saved preference (used on join). */
     public void applySavedState(Player player) {
-
         if (isBossBarEnabled(player.getUniqueId())) {
             player.showBossBar(bossBar);
         } else {
@@ -84,19 +55,10 @@ public class BossBarManager {
         }
     }
 
-    // Removes the bar from everyone (used on plugin disable).
+    /** Removes the bar from everyone (used on plugin disable). */
     public void hideAll() {
-
         for (Player player : Bukkit.getOnlinePlayers()) {
             player.hideBossBar(bossBar);
-        }
-    }
-
-    private void save() {
-        try {
-            config.save(file);
-        } catch (IOException e) {
-            e.printStackTrace();
         }
     }
 }

@@ -20,14 +20,14 @@ import org.bukkit.event.Listener;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.java.JavaPlugin;
 
-public final class CyberAlliances
-extends JavaPlugin {
+public final class CyberAlliances extends JavaPlugin {
     private AllianceStorage allianceStorage;
     private ChatToggleService chatToggleService;
     private InviteService inviteService;
     private AllianceBuffService buffService;
     private AllianceXpService xpService;
 
+    @Override
     public void onEnable() {
         this.allianceStorage = new AllianceStorage(this);
         this.chatToggleService = new ChatToggleService();
@@ -37,15 +37,15 @@ extends JavaPlugin {
         AllianceCommand allianceCommand = new AllianceCommand(this, this.allianceStorage, this.chatToggleService, this.inviteService, this.buffService, this.xpService);
         PluginCommand command = this.getCommand("alliance");
         if (command != null) {
-            command.setExecutor((CommandExecutor)allianceCommand);
-            command.setTabCompleter((TabCompleter)allianceCommand);
+            command.setExecutor(allianceCommand);
+            command.setTabCompleter(allianceCommand);
         }
-        this.getServer().getPluginManager().registerEvents((Listener)new DeleteAllianceListener(this.allianceStorage, this.chatToggleService, this.buffService), (Plugin)this);
-        this.getServer().getPluginManager().registerEvents((Listener)new AllianceChatListener(this.allianceStorage, this.chatToggleService), (Plugin)this);
-        this.getServer().getPluginManager().registerEvents((Listener)new AllianceXpListener(this.xpService), (Plugin)this);
-        this.getServer().getPluginManager().registerEvents((Listener)new AlliancePlayerListener(this, this.buffService), (Plugin)this);
-        this.getServer().getPluginManager().registerEvents((Listener)new AllianceLevelGuiListener(this, this.allianceStorage, this.xpService), (Plugin)this);
-        this.getServer().getPluginManager().registerEvents((Listener)new TopGuiListener(this), (Plugin)this);
+        this.getServer().getPluginManager().registerEvents(new DeleteAllianceListener(this.allianceStorage, this.chatToggleService, this.buffService), this);
+        this.getServer().getPluginManager().registerEvents(new AllianceChatListener(this.allianceStorage, this.chatToggleService), this);
+        this.getServer().getPluginManager().registerEvents(new AllianceXpListener(this.xpService), this);
+        this.getServer().getPluginManager().registerEvents(new AlliancePlayerListener(this, this.buffService), this);
+        this.getServer().getPluginManager().registerEvents(new AllianceLevelGuiListener(this, this.allianceStorage, this.xpService), this);
+        this.getServer().getPluginManager().registerEvents(new TopGuiListener(this), this);
         if (this.getServer().getPluginManager().isPluginEnabled("PlaceholderAPI")) {
             new AlliancePlaceholderExpansion(this, this.allianceStorage).register();
         }

@@ -3,8 +3,7 @@ package me.sbpro.cyberalliances.gui;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryHolder;
 
-public final class AllianceLevelGuiHolder
-implements InventoryHolder {
+public final class AllianceLevelGuiHolder implements InventoryHolder {
     private final String allianceName;
 
     public AllianceLevelGuiHolder(String allianceName) {
@@ -15,6 +14,7 @@ implements InventoryHolder {
         return this.allianceName;
     }
 
+    @Override
     public Inventory getInventory() {
         return null;
     }

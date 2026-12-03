@@ -6,7 +6,6 @@
 - CyberEvents (KOTH, Chat Games, **Warzone Safe Area**)
 
 ### Change Plugins:
-- Update to 26.3
 - Add a use for mastery in CyberMastery
  
 ### Other:

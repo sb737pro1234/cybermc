@@ -12,7 +12,15 @@ import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
+/**
+ * Issues, previews, changes and removes punishments. The punishment for a reason is its tier's
+ * entry for the player's next offence number in that tier (see {@link PunishmentCalculator}).
+ * Nothing is ever deleted from the history except by {@link #resetPlayerHistory}.
+ */
 public final class PunishmentManager {
+
+    /** Who removed a punishment when it was done from the console. */
+    private static final UUID CONSOLE_UUID = new UUID(0L, 0L);
 
     private final CyberStaff plugin;
     private final OffenceRepository repository;
@@ -20,13 +28,8 @@ public final class PunishmentManager {
     private final ReasonManager reasonManager;
     private final PunishmentCalculator calculator;
 
-    public PunishmentManager(
-            CyberStaff plugin,
-            OffenceRepository repository,
-            PunishmentConfig config,
-            ReasonManager reasonManager,
-            PunishmentCalculator calculator
-    ) {
+    public PunishmentManager(CyberStaff plugin, OffenceRepository repository, PunishmentConfig config,
+                             ReasonManager reasonManager, PunishmentCalculator calculator) {
         this.plugin = plugin;
         this.repository = repository;
         this.config = config;
@@ -34,143 +37,55 @@ public final class PunishmentManager {
         this.calculator = calculator;
     }
 
+    // ==========================================
+    // Issuing
+    // ==========================================
+
+    public record OffenceResult(boolean success, OffenceRecord record, String error) {
+        public static OffenceResult failure(String error) {
+            return new OffenceResult(false, null, error);
+        }
+    }
+
     /**
      * Issues a new punishment.
      *
-     * Any currently active punishment is marked as:
-     * active = false
-     * removed = true
-     * replaced_at = current time
-     *
-     * The old offence remains in the permanent history.
+     * Any currently active punishment is marked as active = false, removed = true,
+     * replaced_at = now. The old offence remains in the permanent history.
      */
-    public CompletableFuture<OffenceResult> issue(
-            UUID playerUuid,
-            String playerName,
-            PunishmentReason reason,
-            UUID staffUuid,
-            String staffName
-    ) {
+    public CompletableFuture<OffenceResult> issue(UUID playerUuid, String playerName, PunishmentReason reason,
+                                                  UUID staffUuid, String staffName) {
+        return repository.findHistory(playerUuid).thenCompose(history -> {
+            PunishmentTier tier = config.getTier(reason.tier()).orElse(null);
+            if (tier == null) {
+                return failed("Punishment tier '" + reason.tier() + "' does not exist.");
+            }
 
-        return repository.findHistory(playerUuid)
-                .thenCompose(history -> {
+            int offenceNumber = calculator.nextOffenceNumber(history, tier.id());
+            Punishment punishment = calculator.calculate(tier, offenceNumber);
+            if (punishment == null) {
+                return failed("No punishment is configured for " + tier.id() + " offence #" + offenceNumber);
+            }
 
-                    PunishmentTier tier =
-                            config.getTier(reason.tier())
-                                    .orElse(null);
+            Instant startedAt = Instant.now();
+            Instant expiresAt = expiry(startedAt, punishment);
+            if (expiresAt == INVALID) {
+                return failed("Invalid punishment duration: " + punishment.duration());
+            }
 
-                    if (tier == null) {
-                        return CompletableFuture.completedFuture(
-                                OffenceResult.failure(
-                                        "Punishment tier '"
-                                                + reason.tier()
-                                                + "' does not exist."
-                                )
-                        );
-                    }
+            return repository.replaceActivePunishments(playerUuid, staffUuid, staffName, startedAt)
+                    .thenCompose(ignored -> repository.insertOffence(playerUuid, playerName, reason.id(),
+                            reason.displayName(), tier.id(), offenceNumber, punishment, startedAt, expiresAt,
+                            staffUuid, staffName))
+                    .thenApply(offenceId -> new OffenceResult(true, new OffenceRecord(
+                            offenceId, playerUuid, playerName, reason.id(), reason.displayName(), tier.id(),
+                            offenceNumber, punishment.type(), punishment.duration(), startedAt, expiresAt,
+                            true, false, null, null, staffUuid, staffName, null), null));
+        });
+    }
 
-                    int offenceNumber =
-                            calculator.nextOffenceNumber(
-                                    history,
-                                    tier.id()
-                            );
-
-                    Punishment punishment =
-                            calculator.calculate(
-                                    tier,
-                                    offenceNumber
-                            );
-
-                    if (punishment == null) {
-                        return CompletableFuture.completedFuture(
-                                OffenceResult.failure(
-                                        "No punishment is configured for "
-                                                + tier.id()
-                                                + " offence #"
-                                                + offenceNumber
-                                )
-                        );
-                    }
-
-                    Instant startedAt = Instant.now();
-
-                    Instant expiresAt;
-
-                    try {
-                        expiresAt = DurationParser.expiry(
-                                startedAt,
-                                punishment.duration()
-                        );
-                    } catch (Exception exception) {
-                        return CompletableFuture.completedFuture(
-                                OffenceResult.failure(
-                                        "Invalid punishment duration: "
-                                                + punishment.duration()
-                                )
-                        );
-                    }
-
-                    return repository
-                            .replaceActivePunishments(
-                                    playerUuid,
-                                    staffUuid,
-                                    staffName,
-                                    startedAt
-                            )
-                            .thenCompose(ignored ->
-                                    repository.insertOffence(
-                                            playerUuid,
-                                            playerName,
-                                            reason.id(),
-                                            reason.displayName(),
-                                            tier.id(),
-                                            offenceNumber,
-                                            punishment,
-                                            startedAt,
-                                            expiresAt,
-                                            staffUuid,
-                                            staffName
-                                    )
-                            )
-                            .thenApply(offenceId -> {
-
-                                OffenceRecord record =
-                                        new OffenceRecord(
-                                                offenceId,
-                                                playerUuid,
-                                                playerName,
-
-                                                reason.id(),
-                                                reason.displayName(),
-
-                                                tier.id(),
-                                                offenceNumber,
-
-                                                punishment.type(),
-                                                punishment.duration(),
-
-                                                startedAt,
-                                                expiresAt,
-
-                                                true,
-                                                false,
-
-                                                null,
-                                                null,
-
-                                                staffUuid,
-                                                staffName,
-
-                                                null
-                                        );
-
-                                return new OffenceResult(
-                                        true,
-                                        record,
-                                        null
-                                );
-                            });
-                });
+    private static CompletableFuture<OffenceResult> failed(String error) {
+        return CompletableFuture.completedFuture(OffenceResult.failure(error));
     }
 
     /** What {@link #issue} would give this player for this reason right now (for the /offend confirm screen). */
@@ -190,223 +105,123 @@ public final class PunishmentManager {
         });
     }
 
-    /**
-     * Returns the complete offence history.
-     */
-    public CompletableFuture<List<OffenceRecord>> getHistory(
-            UUID uuid
-    ) {
+    // ==========================================
+    // Lookups
+    // ==========================================
+
+    /** The complete offence history. */
+    public CompletableFuture<List<OffenceRecord>> getHistory(UUID uuid) {
         return repository.findHistory(uuid);
     }
 
-    /**
-     * Returns the current active punishment.
-     */
-    public CompletableFuture<OffenceRecord> getActivePunishment(
-            UUID uuid
-    ) {
+    /** The current active punishment, or null. */
+    public CompletableFuture<OffenceRecord> getActivePunishment(UUID uuid) {
         return repository.findActivePunishment(uuid);
     }
 
-    /**
-     * Removes the current active punishment.
-     *
-     * The historical record is retained.
-     */
-    public CompletableFuture<OffenceRecord> removeActivePunishment(
-            UUID uuid
-    ) {
-        return removeActivePunishment(
-                uuid,
-                new UUID(0L, 0L),
-                "Console"
-        );
+    // ==========================================
+    // Removing / changing
+    // ==========================================
+
+    /** Removes the current active punishment as the console. The historical record is retained. */
+    public CompletableFuture<OffenceRecord> removeActivePunishment(UUID uuid) {
+        return removeActivePunishment(uuid, CONSOLE_UUID, "Console");
     }
 
     /**
-     * Removes the current active punishment and records
-     * who performed the removal.
+     * Removes the current active punishment and records who performed the removal.
+     *
+     * @return the removed offence as it is now, or null if there was none / it failed
      */
-    public CompletableFuture<OffenceRecord> removeActivePunishment(
-            UUID uuid,
-            UUID staffUuid,
-            String staffName
-    ) {
-
-        return repository.findActivePunishment(uuid)
-                .thenCompose(current -> {
-
-                    if (current == null) {
-                        return CompletableFuture.completedFuture(
-                                null
-                        );
-                    }
-
-                    return repository
-                            .removeActivePunishment(
-                                    uuid,
-                                    staffUuid,
-                                    staffName
-                            )
-                            .thenApply(success -> {
-
-                                if (!success) {
-                                    return null;
-                                }
-
-                                return new OffenceRecord(
-                                        current.offenceId(),
-                                        current.playerUuid(),
-                                        current.playerName(),
-
-                                        current.reasonId(),
-                                        current.reasonName(),
-
-                                        current.tier(),
-                                        current.offenceNumber(),
-
-                                        current.punishmentType(),
-                                        current.duration(),
-
-                                        current.startedAt(),
-                                        current.expiresAt(),
-
-                                        false,
-                                        true,
-
-                                        staffName,
-                                        Instant.now(),
-
-                                        current.staffUuid(),
-                                        current.staffName(),
-
-                                        current.replacedAt()
-                                );
-                            });
-                });
+    public CompletableFuture<OffenceRecord> removeActivePunishment(UUID uuid, UUID staffUuid, String staffName) {
+        return repository.findActivePunishment(uuid).thenCompose(current -> {
+            if (current == null) {
+                return CompletableFuture.completedFuture(null);
+            }
+            return repository.removeActivePunishment(uuid, staffUuid, staffName).thenApply(success -> success
+                    ? new OffenceRecord(current.offenceId(), current.playerUuid(), current.playerName(),
+                            current.reasonId(), current.reasonName(), current.tier(), current.offenceNumber(),
+                            current.punishmentType(), current.duration(), current.startedAt(), current.expiresAt(),
+                            false, true, staffName, Instant.now(), current.staffUuid(), current.staffName(),
+                            current.replacedAt())
+                    : null);
+        });
     }
 
     /**
      * Changes the active punishment to another reason.
      *
-     * The offence number stays the same when remaining in the
-     * same tier. When moving to another tier, the next number
-     * for the new tier is calculated from the player's history.
+     * The offence number stays the same when remaining in the same tier. When moving to another
+     * tier, the next number for the new tier is calculated from the player's history.
+     *
+     * @return the updated offence, or null if there is no active punishment or the new one isn't configured
      */
-    public CompletableFuture<OffenceRecord> changeActiveReason(
-            UUID playerUuid,
-            PunishmentReason newReason,
-            UUID staffUuid,
-            String staffName
-    ) {
+    public CompletableFuture<OffenceRecord> changeActiveReason(UUID playerUuid, PunishmentReason newReason,
+                                                               UUID staffUuid, String staffName) {
+        return repository.findHistory(playerUuid).thenCompose(history ->
+                repository.findActivePunishment(playerUuid).thenCompose(current -> {
+                    if (current == null) {
+                        return CompletableFuture.completedFuture(null);
+                    }
 
-        return repository.findHistory(playerUuid)
-                .thenCompose(history ->
-                        repository.findActivePunishment(playerUuid)
-                                .thenCompose(current -> {
+                    PunishmentTier newTier = config.getTier(newReason.tier()).orElse(null);
+                    if (newTier == null) {
+                        return CompletableFuture.completedFuture(null);
+                    }
 
-                                    if (current == null) {
-                                        return CompletableFuture.completedFuture(
-                                                null
-                                        );
-                                    }
+                    int offenceNumber = current.tier().equalsIgnoreCase(newTier.id())
+                            ? current.offenceNumber()
+                            : history.stream()
+                                    .filter(record -> record.offenceId() != current.offenceId()
+                                            && record.tier().equalsIgnoreCase(newTier.id()))
+                                    .mapToInt(OffenceRecord::offenceNumber)
+                                    .max()
+                                    .orElse(0) + 1;
 
-                                    PunishmentTier newTier =
-                                            config.getTier(
-                                                    newReason.tier()
-                                            ).orElse(null);
+                    Punishment punishment = calculator.calculate(newTier, offenceNumber);
+                    if (punishment == null) {
+                        return CompletableFuture.completedFuture(null);
+                    }
 
-                                    if (newTier == null) {
-                                        return CompletableFuture.completedFuture(
-                                                null
-                                        );
-                                    }
+                    Instant startedAt = Instant.now();
+                    Instant expiresAt = expiry(startedAt, punishment);
+                    if (expiresAt == INVALID) {
+                        return CompletableFuture.completedFuture(null);
+                    }
 
-                                    int offenceNumber;
-
-                                    if (current.tier()
-                                            .equalsIgnoreCase(
-                                                    newTier.id()
-                                            )) {
-
-                                        offenceNumber =
-                                                current.offenceNumber();
-
-                                    } else {
-
-                                        offenceNumber =
-                                                history.stream()
-                                                        .filter(record ->
-                                                                record.offenceId()
-                                                                        != current.offenceId()
-                                                                        &&
-                                                                        record.tier()
-                                                                                .equalsIgnoreCase(
-                                                                                        newTier.id()
-                                                                                )
-                                                        )
-                                                        .mapToInt(
-                                                                OffenceRecord::offenceNumber
-                                                        )
-                                                        .max()
-                                                        .orElse(0)
-                                                        + 1;
-                                    }
-
-                                    Punishment punishment =
-                                            calculator.calculate(
-                                                    newTier,
-                                                    offenceNumber
-                                            );
-
-                                    if (punishment == null) {
-                                        return CompletableFuture.completedFuture(
-                                                null
-                                        );
-                                    }
-
-                                    Instant startedAt =
-                                            Instant.now();
-
-                                    Instant expiresAt;
-
-                                    try {
-                                        expiresAt =
-                                                DurationParser.expiry(
-                                                        startedAt,
-                                                        punishment.duration()
-                                                );
-                                    } catch (Exception exception) {
-                                        return CompletableFuture.completedFuture(
-                                                null
-                                        );
-                                    }
-
-                                    return repository
-                                            .updateActivePunishment(
-                                                    playerUuid,
-                                                    current,
-                                                    newReason.id(),
-                                                    newReason.displayName(),
-                                                    newTier.id(),
-                                                    offenceNumber,
-                                                    punishment,
-                                                    startedAt,
-                                                    expiresAt,
-                                                    staffUuid,
-                                                    staffName
-                                            );
-                                })
-                );
+                    return repository.updateActivePunishment(playerUuid, current, newReason.id(),
+                            newReason.displayName(), newTier.id(), offenceNumber, punishment, startedAt,
+                            expiresAt, staffUuid, staffName);
+                }));
     }
 
-    public String getTierDisplayName(
-            String tierId
-    ) {
+    /** Deletes a player's whole history and forgets their cached punishment. */
+    public CompletableFuture<Boolean> resetPlayerHistory(UUID playerUuid) {
+        return repository.resetPlayerHistory(playerUuid).thenApply(success -> {
+            if (success && plugin.getEnforcementManager() != null) {
+                plugin.getEnforcementManager().invalidate(playerUuid);
+            }
+            return success;
+        });
+    }
 
-        return config.getTier(tierId)
-                .map(PunishmentTier::displayName)
-                .orElse(tierId);
+    // ==========================================
+    // Helpers / getters
+    // ==========================================
+
+    /** Marker for a duration that couldn't be parsed (null itself means "never expires"). */
+    private static final Instant INVALID = Instant.MIN;
+
+    private static Instant expiry(Instant startedAt, Punishment punishment) {
+        try {
+            return DurationParser.expiry(startedAt, punishment.duration());
+        } catch (Exception exception) {
+            return INVALID;
+        }
+    }
+
+    public String getTierDisplayName(String tierId) {
+        return config.getTier(tierId).map(PunishmentTier::displayName).orElse(tierId);
     }
 
     public PunishmentConfig getConfig() {
@@ -423,43 +238,5 @@ public final class PunishmentManager {
 
     public OffenceRepository getRepository() {
         return repository;
-    }
-
-    public record OffenceResult(
-            boolean success,
-            OffenceRecord record,
-            String error
-    ) {
-
-        public static OffenceResult failure(
-                String error
-        ) {
-            return new OffenceResult(
-                    false,
-                    null,
-                    error
-            );
-        }
-    }
-
-    public CompletableFuture<Boolean> resetPlayerHistory(
-            UUID playerUuid
-    ) {
-
-        return repository.resetPlayerHistory(
-                playerUuid
-        ).thenApply(success -> {
-
-            if (success &&
-                    plugin.getEnforcementManager() != null) {
-
-                plugin.getEnforcementManager()
-                        .invalidate(
-                                playerUuid
-                        );
-            }
-
-            return success;
-        });
     }
 }

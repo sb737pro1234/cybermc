@@ -1,65 +1,33 @@
 package me.sbpro.cybersurvival.settings;
 
 import me.sbpro.cybersurvival.CyberSurvival;
-import org.bukkit.configuration.file.FileConfiguration;
 
-import java.io.File;
-import java.io.IOException;
 import java.util.UUID;
 
+/** Whether a player sees chat. Enabled by default. */
 public class ChatToggleManager {
 
-    private final CyberSurvival plugin;
+    private static final String KEY = "chat";
 
-    private final File file;
-    private final FileConfiguration config;
+    private final SettingsStorage storage;
 
     public ChatToggleManager(CyberSurvival plugin) {
-        this.plugin = plugin;
-
-        file = plugin.getSettingsStorage().getFile();
-        config = plugin.getSettingsStorage().getConfig();
+        this.storage = plugin.getSettingsStorage();
     }
 
     public boolean isChatDisabled(UUID uuid) {
-
-        String path = "players." + uuid + ".chat";
-
-        if (!config.contains(path)) {
-            config.set(path, "enabled");
-            save();
-            return false;
-        }
-
-        return config.getString(path).equalsIgnoreCase("disabled");
+        return !storage.isEnabled(uuid, KEY, true);
     }
 
     public void disableChat(UUID uuid) {
-        config.set("players." + uuid + ".chat", "disabled");
-        save();
+        storage.setEnabled(uuid, KEY, false);
     }
 
     public void enableChat(UUID uuid) {
-        config.set("players." + uuid + ".chat", "enabled");
-        save();
+        storage.setEnabled(uuid, KEY, true);
     }
 
     public void toggleChat(UUID uuid) {
-
-        if (isChatDisabled(uuid)) {
-            enableChat(uuid);
-        } else {
-            disableChat(uuid);
-        }
-
+        storage.setEnabled(uuid, KEY, isChatDisabled(uuid));
     }
-
-    private void save() {
-        try {
-            config.save(file);
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
-    }
-
 }

@@ -35,7 +35,7 @@ public final class AllianceStorage {
             this.save();
             return;
         }
-        YamlConfiguration config = YamlConfiguration.loadConfiguration((File)this.file);
+        YamlConfiguration config = YamlConfiguration.loadConfiguration(this.file);
         ConfigurationSection section = config.getConfigurationSection("alliances");
         if (section == null) {
             return;
@@ -141,11 +141,11 @@ public final class AllianceStorage {
         YamlConfiguration config = new YamlConfiguration();
         for (Alliance alliance : this.alliancesByKey.values()) {
             String path = "alliances." + this.normalize(alliance.getName());
-            config.set(path + ".name", (Object)alliance.getName());
-            config.set(path + ".owner", (Object)alliance.getOwner().toString());
+            config.set(path + ".name", alliance.getName());
+            config.set(path + ".owner", alliance.getOwner().toString());
             config.set(path + ".members", alliance.getMembers().stream().map(UUID::toString).toList());
-            config.set(path + ".xp", (Object)alliance.getXp());
-            config.set(path + ".level", (Object)alliance.getLevel());
+            config.set(path + ".xp", alliance.getXp());
+            config.set(path + ".level", alliance.getLevel());
         }
         try {
             config.save(this.file);

@@ -7,7 +7,10 @@ import me.sbpro.cybercombat.listeners.CombatListener;
 import me.sbpro.cybercombat.listeners.CombatQuitListener;
 import me.sbpro.cybercombat.listeners.CombatRestartListener;
 import me.sbpro.cybercombat.manager.CombatManager;
+import org.bukkit.event.Listener;
 import org.bukkit.plugin.java.JavaPlugin;
+
+import java.util.List;
 
 public final class CyberCombat extends JavaPlugin {
 
@@ -17,35 +20,15 @@ public final class CyberCombat extends JavaPlugin {
     public void onEnable() {
         combatManager = new CombatManager(this);
 
-        getServer().getPluginManager().registerEvents(
-                new CombatListener(combatManager),
-                this
+        List<Listener> listeners = List.of(
+                new CombatListener(combatManager),        // tagging on PvP damage
+                new CombatCommandListener(combatManager), // command block while tagged
+                new CombatQuitListener(combatManager),    // combat-log punishment
+                new CombatJoinListener(combatManager),    // "you died" title after a combat log
+                new CombatDeathListener(combatManager),   // untag victim + killer
+                new CombatRestartListener(combatManager)  // untag everyone on stop/restart
         );
-
-        getServer().getPluginManager().registerEvents(
-                new CombatCommandListener(combatManager),
-                this
-        );
-
-        getServer().getPluginManager().registerEvents(
-                new CombatQuitListener(combatManager),
-                this
-        );
-
-        getServer().getPluginManager().registerEvents(
-                new CombatJoinListener(combatManager),
-                this
-        );
-
-        getServer().getPluginManager().registerEvents(
-                new CombatDeathListener(combatManager),
-                this
-        );
-
-        getServer().getPluginManager().registerEvents(
-                new CombatRestartListener(combatManager),
-                this
-        );
+        listeners.forEach(listener -> getServer().getPluginManager().registerEvents(listener, this));
 
         combatManager.startTimer();
 

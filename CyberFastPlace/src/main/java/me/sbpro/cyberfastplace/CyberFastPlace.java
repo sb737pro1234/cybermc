@@ -3,36 +3,46 @@ package me.sbpro.cyberfastplace;
 import me.sbpro.cyberfastplace.commands.FPCommand;
 import me.sbpro.cyberfastplace.listeners.FastPlaceListener;
 import me.sbpro.cyberfastplace.manager.FastPlaceManager;
-import org.bukkit.command.CommandExecutor;
-import org.bukkit.event.Listener;
-import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.java.JavaPlugin;
 
-public class CyberFastPlace extends JavaPlugin {
+/** /fp: place a line of blocks (or crops/saplings) with one click. */
+public final class CyberFastPlace extends JavaPlugin {
+
     private FastPlaceManager fastPlaceManager;
     private boolean debugMode;
 
+    @Override
     public void onEnable() {
-        this.getLogger().info("CyberFastPlace enabled!");
-        this.saveDefaultConfig();
-        this.debugMode = this.getConfig().getBoolean("debug", false);
-        this.fastPlaceManager = new FastPlaceManager();
-        this.getCommand("fp").setExecutor((CommandExecutor) new FPCommand(this.fastPlaceManager));
-        this.getServer().getPluginManager().registerEvents((Listener) new FastPlaceListener(this.fastPlaceManager, this), (Plugin) this);
-        if (this.debugMode) {
-            this.getLogger().info("Debug mode enabled!");
+        getLogger().info("CyberFastPlace enabled!");
+        saveDefaultConfig();
+        debugMode = getConfig().getBoolean("debug", false);
+
+        fastPlaceManager = new FastPlaceManager();
+        getCommand("fp").setExecutor(new FPCommand(fastPlaceManager));
+        getServer().getPluginManager().registerEvents(new FastPlaceListener(fastPlaceManager, this), this);
+
+        if (debugMode) {
+            getLogger().info("Debug mode enabled!");
         }
     }
 
+    @Override
     public void onDisable() {
-        this.getLogger().info("CyberFastPlace disabled!");
+        getLogger().info("CyberFastPlace disabled!");
     }
 
     public FastPlaceManager getFastPlaceManager() {
-        return this.fastPlaceManager;
+        return fastPlaceManager;
     }
 
     public boolean isDebugMode() {
-        return this.debugMode;
+        return debugMode;
+    }
+
+    /** Logs only when debug: true in config.yml. */
+    public void debug(String message) {
+        if (debugMode) {
+            getLogger().info(message);
+        }
     }
 }
