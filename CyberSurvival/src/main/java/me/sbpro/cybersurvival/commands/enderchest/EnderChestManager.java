@@ -9,7 +9,6 @@ import org.bukkit.Sound;
 import org.bukkit.SoundCategory;
 import org.bukkit.Statistic;
 import org.bukkit.block.Block;
-import org.bukkit.block.BlockState;
 import org.bukkit.block.EnderChest;
 import org.bukkit.entity.HumanEntity;
 import org.bukkit.entity.Player;
@@ -76,7 +75,8 @@ public final class EnderChestManager {
 
         viewer.openInventory(inventory);
 
-        if (block != null) {
+        // Vanished staff (CyberStaff) open it silently, with no lid animation or sound.
+        if (block != null && !viewer.hasMetadata("vanished")) {
             viewer.incrementStatistic(Statistic.ENDERCHEST_OPENED);
             openLid(viewer, block);
         }
@@ -207,8 +207,8 @@ public final class EnderChestManager {
             return;
         }
 
-        BlockState state = block.getState();
-        if (state instanceof EnderChest enderChest) {
+        // Live state, not a snapshot: Lidded.open() and close() share an "opened by API" flag on the block entity.
+        if (block.getState(false) instanceof EnderChest enderChest) {
             enderChest.open();
         }
         block.getWorld().playSound(location.toCenterLocation(), Sound.BLOCK_ENDER_CHEST_OPEN,
@@ -227,7 +227,7 @@ public final class EnderChestManager {
         }
 
         Block block = location.getBlock();
-        if (block.getState() instanceof EnderChest enderChest) {
+        if (block.getState(false) instanceof EnderChest enderChest) {
             enderChest.close();
         }
         block.getWorld().playSound(location.toCenterLocation(), Sound.BLOCK_ENDER_CHEST_CLOSE,

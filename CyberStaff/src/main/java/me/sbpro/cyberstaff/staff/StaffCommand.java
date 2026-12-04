@@ -31,6 +31,7 @@ public final class StaffCommand implements CommandExecutor, TabCompleter {
 
     private static final List<StaffSubCommand> SUBCOMMANDS = List.of(
             sub("players", List.of("check", "view"), "players", "[player]", "SUS, reports, flags and punishments."),
+            sub("inspect", List.of("lookup"), "inspect", "<player>", "Manage a player (or right-click them in staff mode)."),
             sub("mode", List.of("staffmode", "sm"), "staffmode", "", "Toggle staff mode."),
             sub("offend", List.of("punish"), "offend", "[player] [reason]", "Punish a player (menu if left out)."),
             sub("offence", List.of("offences"), "offence", "<new|list|change|remove|reset> ...", "Manage offences."),

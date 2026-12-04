@@ -153,7 +153,11 @@ public final class StaffGuideMenus {
                                 + "Players with nothing against them are grey at the bottom. Sort with the hopper, add a "
                                 + "SUS reason or take action from the bottom row. Click a player to view their inventory or "
                                 + "ender chest, spectate, freeze, manage their reports, SUS reasons, flags and offences, or "
-                                + "punish them. Also <c>/check<r> and <c>/view<r>. <c>(Staff Mode)<r>")        ));
+                                + "punish them. Also <c>/check<r> and <c>/view<r>. <c>(Staff Mode)<r>"),
+                command("/inspect <PLAYER>",
+                        "Opens that player's manage menu, same as clicking them in <c>/players<r>. In staff mode you "
+                                + "can also right-click a player to open it. Also <c>/lookup<r>.")
+        ));
     }
 
     private static Dialog punishments() {

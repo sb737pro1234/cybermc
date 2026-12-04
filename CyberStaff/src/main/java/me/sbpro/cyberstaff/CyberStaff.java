@@ -17,6 +17,7 @@ import me.sbpro.cyberstaff.freeze.FreezeListener;
 import me.sbpro.cyberstaff.freeze.FreezeManager;
 import me.sbpro.cyberstaff.offend.menu.OffendMenuListener;
 import me.sbpro.cyberstaff.offend.menu.OffendMenus;
+import me.sbpro.cyberstaff.players.InspectCommand;
 import me.sbpro.cyberstaff.players.PlayersCommand;
 import me.sbpro.cyberstaff.players.PlayersMenuListener;
 import me.sbpro.cyberstaff.players.PlayersMenus;
@@ -583,6 +584,10 @@ public final class CyberStaff extends JavaPlugin {
         PlayersCommand playersCommand = new PlayersCommand(this, playersMenus);
         getCommand("players").setExecutor(playersCommand);
         getCommand("players").setTabCompleter(playersCommand);
+
+        InspectCommand inspectCommand = new InspectCommand(this, playersMenus, playersCommand);
+        getCommand("inspect").setExecutor(inspectCommand);
+        getCommand("inspect").setTabCompleter(inspectCommand);
         getServer().getPluginManager().registerEvents(new PlayersMenuListener(this, playersMenus), this);
 
         /*
@@ -609,7 +614,7 @@ public final class CyberStaff extends JavaPlugin {
         StaffModeCommand staffModeCommand = new StaffModeCommand(staffModeManager);
         getCommand("staffmode").setExecutor(staffModeCommand);
         getCommand("staffmode").setTabCompleter(staffModeCommand);
-        getServer().getPluginManager().registerEvents(new StaffModeListener(this, staffModeManager), this);
+        getServer().getPluginManager().registerEvents(new StaffModeListener(this, staffModeManager, playersMenus), this);
 
         /*
          * ============================================================

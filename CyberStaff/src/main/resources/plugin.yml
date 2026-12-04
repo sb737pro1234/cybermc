@@ -112,6 +112,13 @@ commands:
       - check
       - view
 
+  inspect:
+    description: Opens the manage player menu for a player.
+    usage: /inspect <player>
+    permission: cyber.staff
+    aliases:
+      - lookup
+
   staffmode:
     description: Toggles staff mode (needed to punish, invsee, view others' ender chests and freeze).
     usage: /staffmode

@@ -1,5 +1,6 @@
 package me.sbpro.cyberstaff.staffmode;
 
+import me.sbpro.cyberstaff.players.PlayersMenus;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Cancellable;
 import org.bukkit.event.EventHandler;
@@ -13,8 +14,10 @@ import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.player.PlayerCommandPreprocessEvent;
 import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.event.player.PlayerGameModeChangeEvent;
+import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.plugin.Plugin;
 
 import java.util.Locale;
@@ -23,6 +26,7 @@ import java.util.Set;
 /**
  * While in staff mode: no damage, hunger or mob targeting, flight stays on, and no
  * dropping, picking up or attacking (the staff mode inventory is thrown away when you leave).
+ * Right-clicking a player opens their manage menu.
  * Also makes other players' ender chests (CyberSurvival's /enderchest) need staff mode.
  */
 public final class StaffModeListener implements Listener {
@@ -33,10 +37,12 @@ public final class StaffModeListener implements Listener {
 
     private final Plugin plugin;
     private final StaffModeManager staffMode;
+    private final PlayersMenus playersMenus;
 
-    public StaffModeListener(Plugin plugin, StaffModeManager staffMode) {
+    public StaffModeListener(Plugin plugin, StaffModeManager staffMode, PlayersMenus playersMenus) {
         this.plugin = plugin;
         this.staffMode = staffMode;
+        this.playersMenus = playersMenus;
     }
 
     private void blockIfActive(Player player, Cancellable event) {
@@ -129,6 +135,25 @@ public final class StaffModeListener implements Listener {
     }
 
     // Hitting/using entities: staff mode forces vanish, and vanish's Hit & Use Entities setting decides.
+
+    /**
+     * Right-clicking a player in staff mode opens their manage menu (like /inspect).
+     * Not ignoreCancelled: vanish (forced by staff mode) may have already cancelled the click.
+     */
+    @EventHandler(priority = EventPriority.HIGH)
+    public void onInspect(PlayerInteractEntityEvent event) {
+        Player viewer = event.getPlayer();
+        if (event.getHand() != EquipmentSlot.HAND
+                || !(event.getRightClicked() instanceof Player target)
+                || target.hasMetadata("NPC")
+                || !staffMode.isActive(viewer)
+                || !viewer.hasPermission(PlayersMenus.PERMISSION)) {
+            return;
+        }
+
+        event.setCancelled(true);
+        playersMenus.openPlayer(viewer, target.getUniqueId(), target.getName());
+    }
 
     // ------------------------------------------------------------ other plugins' commands
 

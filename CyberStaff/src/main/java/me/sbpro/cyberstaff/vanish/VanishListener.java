@@ -263,6 +263,11 @@ public final class VanishListener implements Listener {
         }
 
         if (block.getType() == Material.ENDER_CHEST) {
+            // CyberSurvival has its own (bigger) ender chest, and opens it silently for vanished players.
+            if (Bukkit.getPluginManager().isPluginEnabled("CyberSurvival")) {
+                return;
+            }
+
             // Your own ender chest: open it directly, no lid animation.
             event.setCancelled(true);
             player.openInventory(player.getEnderChest());
