@@ -27,7 +27,7 @@ import java.util.logging.Level;
  * Staff mode (/staffmode, /sfmode, /staff mode).
  *
  * Entering: your inventory, location, game mode, flight and vanish state are saved to staffmode/<uuid>.yml,
- * your inventory is cleared, you're vanished (and can't unvanish until you leave), you can fly and can't
+ * your inventory is cleared, you're vanished (you can unvanish), you can fly and can't
  * be hurt. A "STAFF MODE" boss bar shows.
  *
  * The file IS staff mode: leaving the server, a restart or a crash keeps you in staff mode, and it
@@ -154,7 +154,7 @@ public final class StaffModeManager {
         }
     }
 
-    /** Flight, boss bar, metadata and forced vanish. */
+    /** Flight, boss bar, metadata, and vanish (turned on, but they can unvanish). */
     private void activate(Player player, boolean announceVanish) {
         active.add(player.getUniqueId());
         player.setMetadata(METADATA_KEY, new FixedMetadataValue(plugin, true));

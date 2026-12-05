@@ -1124,11 +1124,6 @@ public final class Messages {
 
     public static final Component VANISH_BUILD_OFF = Component.text("Place & Break is off in your /vanish settings", NamedTextColor.RED);
 
-    public static final Component VANISH_LOCKED_STAFF_MODE = PREFIX
-            .append(Component.text("You can't unvanish while in staff mode. Leave it with ", NamedTextColor.RED))
-            .append(Component.text("/staffmode", CUSTOM))
-            .append(Component.text(" (you can still change your vanish settings).", NamedTextColor.RED));
-
     public static final Component STAFF_MODE_RECOVERED = PREFIX
             .append(Component.text("The server stopped while you were in staff mode, so your inventory has been given back.",
                     NamedTextColor.WHITE));

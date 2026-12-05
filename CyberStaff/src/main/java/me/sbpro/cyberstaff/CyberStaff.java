@@ -547,9 +547,8 @@ public final class CyberStaff extends JavaPlugin {
         this.vanishManager = new VanishManager(this);
         vanishManager.start();
 
-        // Staff mode forces vanish, and you can't unvanish while in it.
+        // Staff mode vanishes you when you turn it on (you can still unvanish).
         staffModeManager.setVanish(vanishManager);
-        vanishManager.setUnvanishLock(staffModeManager::isActive);
 
         this.vanishMenu = new VanishMenu(this, vanishManager);
         VanishCommand vanishCommand = new VanishCommand(vanishManager, vanishMenu);

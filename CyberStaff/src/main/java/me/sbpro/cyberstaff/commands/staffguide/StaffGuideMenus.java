@@ -143,7 +143,7 @@ public final class StaffGuideMenus {
                 command("/staffmode",
                         "Toggles staff mode, which you need for commands marked <c>(Staff Mode)<r>. "
                                 + "Your inventory, location, game mode, health, hunger and XP are saved and your inventory "
-                                + "is cleared. You're vanished (and can't unvanish until you leave staff mode), can fly and "
+                                + "is cleared. You're vanished (you can unvanish if you want), can fly and "
                                 + "can't be hurt, but can't drop or pick up items. Leaving the server keeps you in staff "
                                 + "mode. Running it again throws away your staff mode inventory and gives everything back. "
                                 + "Also <c>/sfmode<r>."),
@@ -251,7 +251,7 @@ public final class StaffGuideMenus {
                                 + "<c>Place & Break<r> (build without anyone hearing or seeing particles; off = can't build) and "
                                 + "<c>Hit & Use Entities<r> (off = can't hit or right-click mobs, players, item frames...). "
                                 + "Players can't see you; staff of the same or a higher level can. "
-                                + "A VANISHED bar shows while vanished. Staff mode always vanishes you, and you can't unvanish until you leave it."),
+                                + "A VANISHED bar shows while vanished. Staff mode vanishes you when you turn it on, but you can still unvanish."),
                 command("/vanish list",
                         "Lists the vanished staff you can see."),
                 command("/vanish [PLAYER]",

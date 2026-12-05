@@ -120,7 +120,7 @@ public final class StaffModeListener implements Listener {
 
     // ------------------------------------------------------------ no survival actions
 
-    // Building is allowed: staff mode forces vanish, and vanish's Place & Break setting decides.
+    // Building is allowed: staff mode vanishes you, and vanish's Place & Break setting decides.
 
     @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
     public void onDrop(PlayerDropItemEvent event) {
@@ -134,11 +134,11 @@ public final class StaffModeListener implements Listener {
         }
     }
 
-    // Hitting/using entities: staff mode forces vanish, and vanish's Hit & Use Entities setting decides.
+    // Hitting/using entities: staff mode vanishes you, and vanish's Hit & Use Entities setting decides.
 
     /**
      * Right-clicking a player in staff mode opens their manage menu (like /inspect).
-     * Not ignoreCancelled: vanish (forced by staff mode) may have already cancelled the click.
+     * Not ignoreCancelled: vanish (turned on by staff mode) may have already cancelled the click.
      */
     @EventHandler(priority = EventPriority.HIGH)
     public void onInspect(PlayerInteractEntityEvent event) {

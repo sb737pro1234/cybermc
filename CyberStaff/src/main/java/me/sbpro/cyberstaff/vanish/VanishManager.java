@@ -91,18 +91,6 @@ public final class VanishManager {
         return vanished.containsKey(player.getUniqueId());
     }
 
-    /** Players who can't unvanish right now (staff mode). */
-    private java.util.function.Predicate<Player> unvanishLock = player -> false;
-
-    public void setUnvanishLock(java.util.function.Predicate<Player> lock) {
-        this.unvanishLock = lock;
-    }
-
-    /** Vanished and not allowed to unvanish (in staff mode). Settings can still be changed. */
-    public boolean isLocked(Player player) {
-        return isVanished(player) && unvanishLock.test(player);
-    }
-
     /** True if the viewer is allowed to see the target. */
     public boolean canSee(Player viewer, Player target) {
         Integer level = vanished.get(target.getUniqueId());
