@@ -34,6 +34,7 @@ import me.sbpro.cyberhub.items.selector.ServerConnector;
 import me.sbpro.cyberhub.items.selector.ServerSelector;
 import me.sbpro.cyberhub.items.selector.ServerSelectorListener;
 import me.sbpro.cyberhub.commands.survival.SurvivalCommand;
+import me.sbpro.cyberhub.doublejump.DoubleJumpListener;
 
 public final class CyberHub extends JavaPlugin implements Listener {
 
@@ -44,6 +45,8 @@ public final class CyberHub extends JavaPlugin implements Listener {
     private static final String HUB_WORLD = "NewHub";
 
     private VisibilityManager visibilityManager;
+
+    private DoubleJumpListener doubleJumpListener;
 
     /** Permanent bossbar shown to everyone. */
     private final BossBar bossBar = BossBar.bossBar(Messages.BOSSBAR, 1F, BossBar.Color.BLUE, BossBar.Overlay.PROGRESS);
@@ -67,6 +70,8 @@ public final class CyberHub extends JavaPlugin implements Listener {
         getServer().getPluginManager().registerEvents(new HubProtectionListener(this), this);
         getServer().getPluginManager().registerEvents(new ServerSelectorListener(this), this);
         getServer().getPluginManager().registerEvents(new HubItemLockListener(this), this);
+        doubleJumpListener = new DoubleJumpListener(this);
+        getServer().getPluginManager().registerEvents(doubleJumpListener, this);
 
         ServerConnector.register(this);
         getCommand("survival").setExecutor(new SurvivalCommand(this));
@@ -82,6 +87,8 @@ public final class CyberHub extends JavaPlugin implements Listener {
     @Override
     public void onDisable() {
         ServerConnector.unregister(this);
+
+        if (doubleJumpListener != null) doubleJumpListener.disable();
 
         for (Player player : Bukkit.getOnlinePlayers()) {
             player.hideBossBar(bossBar);
