@@ -1,0 +1,59 @@
+# =============================================================
+# CyberMastery - sell bonus
+#
+# Each category's mastery boosts the sell price of ITS OWN items in /shop and /sell
+# (Farming boosts crops, Foraging boosts wood, and so on). Auctions, trades and /pay aren't affected.
+#
+# A category has 10 milestones: one for every 10% of its levels (all its types' levels added up,
+# e.g. Farming = 13 types x 45 = 585 levels, so a milestone every 58.5 levels).
+# Each milestone adds per-milestone % to that category's items. The 10th milestone
+# (every type at level 45) is Category Master.
+#
+# 10 x 7.5% = 75%  ->  1.75x at most.
+#
+# items: which items each category boosts. Use item names, "*" is a wildcard (e.g. "*_LOG").
+#        Exact names are matched before wildcards, and an item can only belong to one category.
+# description: shown in the /mastery menus.
+# =============================================================
+
+per-milestone: 7.5
+
+items:
+
+  blocks:
+    description: Ores, ingots, gems, stone, dirt, sand and other mined blocks
+    match: [COAL, RAW_IRON, RAW_GOLD, RAW_COPPER, IRON_INGOT, GOLD_INGOT, COPPER_INGOT, IRON_NUGGET, GOLD_NUGGET,
+            DIAMOND, EMERALD, LAPIS_LAZULI, REDSTONE, QUARTZ, AMETHYST_SHARD, ANCIENT_DEBRIS, NETHERITE_SCRAP,
+            NETHERITE_INGOT, FLINT, CLAY_BALL, GLOWSTONE_DUST, "*_ORE",
+            COAL_BLOCK, IRON_BLOCK, GOLD_BLOCK, COPPER_BLOCK, DIAMOND_BLOCK, EMERALD_BLOCK, LAPIS_BLOCK,
+            REDSTONE_BLOCK, NETHERITE_BLOCK, RAW_IRON_BLOCK, RAW_GOLD_BLOCK, RAW_COPPER_BLOCK, QUARTZ_BLOCK, AMETHYST_BLOCK,
+            STONE, COBBLESTONE, MOSSY_COBBLESTONE, DEEPSLATE, COBBLED_DEEPSLATE, GRANITE, DIORITE, ANDESITE, TUFF, CALCITE,
+            DRIPSTONE_BLOCK, POINTED_DRIPSTONE, DIRT, GRASS_BLOCK, COARSE_DIRT, ROOTED_DIRT, PODZOL, MYCELIUM, MUD,
+            PACKED_MUD, CLAY, GRAVEL, SAND, RED_SAND, SANDSTONE, RED_SANDSTONE, MOSS_BLOCK, SNOW_BLOCK, ICE, PACKED_ICE,
+            BLUE_ICE, OBSIDIAN, CRYING_OBSIDIAN, RED_MUSHROOM_BLOCK, BROWN_MUSHROOM_BLOCK, MUSHROOM_STEM,
+            NETHERRACK, SOUL_SAND, SOUL_SOIL, BASALT, SMOOTH_BASALT, BLACKSTONE, MAGMA_BLOCK, NETHER_BRICKS, GLOWSTONE,
+            END_STONE, PURPUR_BLOCK, PURPUR_PILLAR]
+
+  slaying:
+    description: Mob drops and meat
+    match: [ROTTEN_FLESH, BONE, ARROW, BOW, STRING, SPIDER_EYE, GUNPOWDER, ENDER_PEARL, BLAZE_ROD, BREEZE_ROD,
+            GHAST_TEAR, SLIME_BALL, MAGMA_CREAM, PHANTOM_MEMBRANE, LEATHER, RABBIT_HIDE, RABBIT_FOOT, FEATHER,
+            INK_SAC, GLOW_INK_SAC, PRISMARINE_SHARD, PRISMARINE_CRYSTALS, SHULKER_SHELL, TOTEM_OF_UNDYING,
+            WITHER_SKELETON_SKULL, NETHER_STAR, DRAGON_BREATH, ARMADILLO_SCUTE, TURTLE_SCUTE,
+            BEEF, COOKED_BEEF, PORKCHOP, COOKED_PORKCHOP, CHICKEN, COOKED_CHICKEN, MUTTON, COOKED_MUTTON,
+            RABBIT, COOKED_RABBIT]
+
+  farming:
+    description: Crops, seeds, melons, pumpkins, sugar cane, cactus, bamboo and kelp
+    match: [WHEAT, WHEAT_SEEDS, HAY_BLOCK, CARROT, POTATO, BAKED_POTATO, POISONOUS_POTATO, BEETROOT, BEETROOT_SEEDS,
+            NETHER_WART, SWEET_BERRIES, COCOA_BEANS, MELON, MELON_SLICE, MELON_SEEDS, PUMPKIN, CARVED_PUMPKIN,
+            PUMPKIN_SEEDS, SUGAR_CANE, SUGAR, CACTUS, BAMBOO, KELP, DRIED_KELP, DRIED_KELP_BLOCK]
+
+  foraging:
+    description: Logs, wood, stems, planks, saplings and apples
+    match: ["*_LOG", "*_WOOD", "*_HYPHAE", CRIMSON_STEM, WARPED_STEM, STRIPPED_CRIMSON_STEM, STRIPPED_WARPED_STEM,
+            "*_PLANKS", "*_SAPLING", APPLE]
+
+  fishing:
+    description: Fish and fishing treasure
+    match: [COD, SALMON, TROPICAL_FISH, PUFFERFISH, COOKED_COD, COOKED_SALMON, NAUTILUS_SHELL, NAME_TAG, SADDLE, LILY_PAD]

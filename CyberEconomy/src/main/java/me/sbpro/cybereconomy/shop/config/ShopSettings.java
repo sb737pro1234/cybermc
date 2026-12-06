@@ -63,8 +63,6 @@ public final class ShopSettings {
     public final boolean discountsEnabled;
     /** section (or "all") -> permission name -> percent */
     public final Map<String, Map<String, Double>> discounts;
-    public final boolean multipliersEnabled;
-    public final Map<String, Map<String, Double>> multipliers;
 
     public final boolean disableBackDirect;
     public final boolean disableBackConsole;
@@ -129,8 +127,6 @@ public final class ShopSettings {
 
         discountsEnabled = config.getBoolean("enable-discounts");
         discounts = percentages(config.getConfigurationSection("discounts"));
-        multipliersEnabled = config.getBoolean("enable-sell-multipliers");
-        multipliers = percentages(config.getConfigurationSection("sell-multipliers"));
 
         disableBackDirect = config.getBoolean("disable-back.direct-shop-command");
         disableBackConsole = config.getBoolean("disable-back.direct-shop-command-console");

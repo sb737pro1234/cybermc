@@ -51,7 +51,6 @@ public final class ShopManager {
 
     public static final String ITEM_INDEX_PERMISSION = "cyber.shop.itemindexes";
     public static final String DISCOUNT_PREFIX = "cyber.shop.discount.";
-    public static final String MULTIPLIER_PREFIX = "cyber.shop.sellmultiplier.";
 
     private final CyberEconomy plugin;
     private final Logger logger;
@@ -173,7 +172,7 @@ public final class ShopManager {
         sellIndex = index;
     }
 
-    /** Section permissions are true by default, discount and sell multiplier permissions false (even for OPs). */
+    /** Section permissions are true by default, discount permissions false (even for OPs). */
     private void registerPermissions() {
         unregisterPermissions();
 
@@ -182,9 +181,6 @@ public final class ShopManager {
         }
         for (Map<String, Double> perms : settings.discounts.values()) {
             perms.keySet().forEach(name -> register(DISCOUNT_PREFIX + name, "Shop discount '" + name + "'.", PermissionDefault.FALSE));
-        }
-        for (Map<String, Double> perms : settings.multipliers.values()) {
-            perms.keySet().forEach(name -> register(MULTIPLIER_PREFIX + name, "Shop sell multiplier '" + name + "'.", PermissionDefault.FALSE));
         }
     }
 
@@ -288,9 +284,9 @@ public final class ShopManager {
         return settings.discountsEnabled ? best(settings.discounts, DISCOUNT_PREFIX, player, section) : 0;
     }
 
-    /** The highest sell multiplier in % the player has for the section (or 0). */
-    public double multiplier(Player player, ShopSection section) {
-        return settings.multipliersEnabled ? best(settings.multipliers, MULTIPLIER_PREFIX, player, section) : 0;
+    /** The CyberMastery sell bonus in % for this item (0 if CyberMastery isn't running or no category boosts it). */
+    public double multiplier(Player player, ShopItem item) {
+        return MasteryBonus.percent(player, item.template().getType());
     }
 
     private static double best(Map<String, Map<String, Double>> table, String prefix, Player player, ShopSection section) {
@@ -314,7 +310,7 @@ public final class ShopManager {
 
     /** What the player gets for {@code amount} items before rounding (so /sell can add several items up first). */
     public double rawSellTotal(Player player, ShopItem item, int amount) {
-        return item.unitSell() * amount * (1 + multiplier(player, item.section()) / 100D);
+        return item.unitSell() * amount * (1 + multiplier(player, item) / 100D);
     }
 
     public double sellTotal(Player player, ShopItem item, int amount) {
@@ -346,7 +342,7 @@ public final class ShopManager {
     public ItemStack displayItem(Player player, ShopItem item) {
         ShopEconomy economy = item.section().economy();
         double discount = discount(player, item.section());
-        double multiplier = multiplier(player, item.section());
+        double multiplier = multiplier(player, item);
 
         Map<String, String> placeholders = new HashMap<>();
         if (item.buy() != null) {
@@ -356,6 +352,10 @@ public final class ShopManager {
         if (item.sell() != null) {
             placeholders.put("%sellPrice%", economy.format(item.sell()));
             placeholders.put("%multipliedPrice%", economy.format(economy.round(item.sell() * (1 + multiplier / 100D), false)));
+            // Mastery sell bonus, e.g. "1.15x" and "Farming"
+            placeholders.put("%sellMultiplier%", MasteryBonus.multiplierText(multiplier));
+            String category = MasteryBonus.category(item.template().getType());
+            placeholders.put("%masteryCategory%", category == null ? "" : category);
         }
         placeholders.put("%shopsection%", item.section().id());
         placeholders.put("%itemLoc%", item.location());

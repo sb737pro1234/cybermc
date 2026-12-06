@@ -2,12 +2,12 @@ package me.sbpro.cybermastery.listener;
 
 import me.sbpro.cybermastery.CyberMastery;
 import me.sbpro.cybermastery.Messages;
-import me.sbpro.cybermastery.data.PlayerData;
 import me.sbpro.cybermastery.gui.CategoryMenuHolder;
 import me.sbpro.cybermastery.gui.GroupMenuHolder;
 import me.sbpro.cybermastery.gui.MainMenuHolder;
 import me.sbpro.cybermastery.gui.MasteryMenuHolder;
 import me.sbpro.cybermastery.gui.MenuFactory;
+import me.sbpro.cybermastery.gui.SellBonusMenuHolder;
 import me.sbpro.cybermastery.gui.TypeMenuHolder;
 import me.sbpro.cybermastery.model.Category;
 import me.sbpro.cybermastery.model.Group;
@@ -59,10 +59,11 @@ public final class MasteryMenuListener implements Listener {
         }
 
         switch (holder) {
-            case MainMenuHolder ignored -> clickMain(player, top, slot);
+            case MainMenuHolder ignored -> clickMain(player, slot);
             case CategoryMenuHolder category -> clickCategory(player, category, slot);
             case GroupMenuHolder group -> clickGroup(player, group, slot);
-            case TypeMenuHolder type -> clickType(player, top, type, slot);
+            case TypeMenuHolder type -> clickType(player, type, slot);
+            case SellBonusMenuHolder ignored -> clickSellBonus(player, slot);
             default -> {
             }
         }
@@ -72,7 +73,7 @@ public final class MasteryMenuListener implements Listener {
     // /mastery
     // =============================================================
 
-    private void clickMain(Player player, Inventory top, int slot) {
+    private void clickMain(Player player, int slot) {
         Category category = Category.fromMenuSlot(slot);
 
         if (category != null) {
@@ -87,9 +88,28 @@ public final class MasteryMenuListener implements Listener {
             return;
         }
 
-        if (slot == MenuFactory.MAIN_CLAIM_ALL_SLOT) {
-            claimAll(player, plugin.getRegistry().allTypes());
-            MenuFactory.fillMainMenu(plugin, player, top);
+        if (slot == MenuFactory.MAIN_SELL_BONUS_SLOT) {
+            player.playSound(player.getLocation(), Messages.CATEGORY_SOUND, Messages.SOUND_VOLUME, Messages.SOUND_PITCH);
+            player.openInventory(MenuFactory.createSellBonusMenu(plugin, player));
+        }
+    }
+
+    // =============================================================
+    // /sellmultiplier
+    // =============================================================
+
+    private void clickSellBonus(Player player, int slot) {
+        Category category = MenuFactory.sellBonusCategory(slot);
+
+        if (category != null) {
+            player.playSound(player.getLocation(), Messages.CATEGORY_SOUND, Messages.SOUND_VOLUME, Messages.SOUND_PITCH);
+            player.openInventory(MenuFactory.createCategoryMenu(plugin, player, category, 0));
+            return;
+        }
+
+        if (slot == MenuFactory.SELL_MASTERY_SLOT) {
+            playBackSound(player);
+            player.openInventory(MenuFactory.createMainMenu(plugin, player));
         }
     }
 
@@ -100,6 +120,20 @@ public final class MasteryMenuListener implements Listener {
     private void clickCategory(Player player, CategoryMenuHolder holder, int slot) {
         Category category = holder.category();
         int page = holder.page();
+
+        // 2-row Blocks menu: groups on top, Back below.
+        if (category == Category.BLOCKS && holder.getInventory().getSize() == MenuFactory.BLOCKS_SIZE) {
+            int index = MenuFactory.compactBlocksGroup(plugin, slot);
+            List<Group> groups = plugin.getRegistry().groups();
+
+            if (index >= 0 && index < groups.size()) {
+                player.openInventory(MenuFactory.createGroupMenu(plugin, player, groups.get(index), 0));
+            } else if (slot == MenuFactory.BLOCKS_BACK_SLOT) {
+                playBackSound(player);
+                player.openInventory(MenuFactory.createMainMenu(plugin, player));
+            }
+            return;
+        }
 
         if (slot < MenuFactory.PAGE_SIZE) {
             int index = page * MenuFactory.PAGE_SIZE + slot;
@@ -184,59 +218,21 @@ public final class MasteryMenuListener implements Listener {
     // Type menu
     // =============================================================
 
-    private void clickType(Player player, Inventory top, TypeMenuHolder holder, int slot) {
+    // Level items are display only (coins are paid automatically).
+    private void clickType(Player player, TypeMenuHolder holder, int slot) {
         MasteryType type = holder.type();
 
-        if (slot < MenuFactory.PAGE_SIZE) {
-            int level = slot + 1;
-            PlayerData data = plugin.getDataManager().get(player.getUniqueId());
-
-            if (data == null || data.isClaimed(type.id(), level)) {
-                return;
-            }
-
-            if (plugin.getService().claim(player, type, level)) {
-                player.sendMessage(Messages.rewardClaimed(type, level));
-                player.playSound(player.getLocation(), Messages.CLAIM_SOUND, Messages.SOUND_VOLUME, Messages.SOUND_PITCH);
-                MenuFactory.fillTypeMenu(plugin, player, top, type);
+        if (slot == MenuFactory.BACK_SLOT) {
+            playBackSound(player);
+            if (type.group() != null) {
+                player.openInventory(MenuFactory.createGroupMenu(plugin, player, type.group(), holder.backPage()));
             } else {
-                player.sendMessage(Messages.levelNotReached());
-                player.playSound(player.getLocation(), Messages.ERROR_SOUND, Messages.SOUND_VOLUME, Messages.SOUND_PITCH);
-            }
-            return;
-        }
-
-        switch (slot) {
-            case MenuFactory.BACK_SLOT -> {
-                playBackSound(player);
-                if (type.group() != null) {
-                    player.openInventory(MenuFactory.createGroupMenu(plugin, player, type.group(), holder.backPage()));
-                } else {
-                    player.openInventory(MenuFactory.createCategoryMenu(plugin, player, type.category(), holder.backPage()));
-                }
-            }
-            case MenuFactory.TYPE_CLAIM_ALL_SLOT -> {
-                claimAll(player, List.of(type));
-                MenuFactory.fillTypeMenu(plugin, player, top, type);
-            }
-            default -> {
+                player.openInventory(MenuFactory.createCategoryMenu(plugin, player, type.category(), holder.backPage()));
             }
         }
     }
 
     private static void playBackSound(Player player) {
         player.playSound(player.getLocation(), Messages.BACK_SOUND, Messages.SOUND_VOLUME, Messages.SOUND_PITCH);
-    }
-
-    private void claimAll(Player player, List<MasteryType> types) {
-        int claimed = plugin.getService().claimAll(player, types);
-
-        if (claimed > 0) {
-            player.sendMessage(Messages.rewardsClaimed(claimed));
-            player.playSound(player.getLocation(), Messages.CLAIM_SOUND, Messages.SOUND_VOLUME, Messages.SOUND_PITCH);
-        } else {
-            player.sendMessage(Messages.nothingToClaim());
-            player.playSound(player.getLocation(), Messages.ERROR_SOUND, Messages.SOUND_VOLUME, Messages.SOUND_PITCH);
-        }
     }
 }

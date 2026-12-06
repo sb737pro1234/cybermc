@@ -11,7 +11,8 @@ import java.util.UUID;
  * One player's mastery progress.
  *
  * Progress is stored per type id in units (quarter-points, 4 units = 1 point).
- * Claimed rewards are stored per type id as a bit mask (bit 0 = level 1 ... bit 44 = level 45).
+ * Coins are paid automatically; "paid" stores per type id the highest level coins were paid for,
+ * so lowering and raising a level (admin set/give) never pays the same level twice.
  *
  * Only touched on the main thread; {@link #copy()} makes a snapshot for async saving.
  */
@@ -20,7 +21,7 @@ public final class PlayerData {
     private final UUID uuid;
     private String name;
     private final Map<String, Long> progress = new HashMap<>();
-    private final Map<String, Long> claimed = new HashMap<>();
+    private final Map<String, Integer> paid = new HashMap<>();
     private boolean dirty;
 
     public PlayerData(UUID uuid, String name) {
@@ -72,50 +73,36 @@ public final class PlayerData {
         dirty = true;
     }
 
-    /** Admin: removes a type's progress and claimed rewards. */
+    /** Admin: removes a type's progress and its paid coins record (re-levelling pays again). */
     public void reset(String typeId) {
         progress.remove(typeId);
-        claimed.remove(typeId);
+        paid.remove(typeId);
         dirty = true;
     }
 
-    /** Admin: removes all progress and claimed rewards. */
+    /** Admin: removes all progress and paid coins records. */
     public void resetAll() {
         progress.clear();
-        claimed.clear();
+        paid.clear();
         dirty = true;
     }
 
     // =============================================================
-    // Claimed rewards
+    // Coins
     // =============================================================
 
-    /** Admin: forgets claims above a level (used when a level is set lower). */
-    public void clearClaimedAbove(String typeId, int level) {
-        Long mask = claimed.get(typeId);
-        if (mask == null) {
-            return;
-        }
-        long kept = level <= 0 ? 0L : mask & ((1L << Math.min(level, 63)) - 1);
-        if (kept == 0) {
-            claimed.remove(typeId);
+    /** The highest level of this type that coins have been paid for. */
+    public int paidLevel(String typeId) {
+        return paid.getOrDefault(typeId, 0);
+    }
+
+    public void setPaidLevel(String typeId, int level) {
+        if (level <= 0) {
+            paid.remove(typeId);
         } else {
-            claimed.put(typeId, kept);
+            paid.put(typeId, level);
         }
         dirty = true;
-    }
-
-    public boolean isClaimed(String typeId, int level) {
-        return (claimed.getOrDefault(typeId, 0L) & bit(level)) != 0;
-    }
-
-    public void setClaimed(String typeId, int level) {
-        claimed.merge(typeId, bit(level), (a, b) -> a | b);
-        dirty = true;
-    }
-
-    private static long bit(int level) {
-        return 1L << (level - 1);
     }
 
     // =============================================================
@@ -134,7 +121,7 @@ public final class PlayerData {
     public PlayerData copy() {
         PlayerData copy = new PlayerData(uuid, name);
         copy.progress.putAll(progress);
-        copy.claimed.putAll(claimed);
+        copy.paid.putAll(paid);
         return copy;
     }
 
@@ -142,10 +129,11 @@ public final class PlayerData {
         YamlConfiguration yaml = new YamlConfiguration();
         yaml.set("name", name);
         progress.forEach((id, units) -> yaml.set("progress." + id, units));
-        claimed.forEach((id, mask) -> yaml.set("claimed." + id, mask));
+        paid.forEach((id, level) -> yaml.set("paid." + id, level));
         return yaml;
     }
 
+    /** Old files may still have a "claimed" section from when rewards were claimed; it's ignored and dropped on save. */
     public static PlayerData fromYaml(UUID uuid, String fallbackName, YamlConfiguration yaml) {
         PlayerData data = new PlayerData(uuid, yaml.getString("name", fallbackName));
 
@@ -156,10 +144,10 @@ public final class PlayerData {
             }
         }
 
-        ConfigurationSection claimedSection = yaml.getConfigurationSection("claimed");
-        if (claimedSection != null) {
-            for (String id : claimedSection.getKeys(false)) {
-                data.claimed.put(id, claimedSection.getLong(id));
+        ConfigurationSection paidSection = yaml.getConfigurationSection("paid");
+        if (paidSection != null) {
+            for (String id : paidSection.getKeys(false)) {
+                data.paid.put(id, paidSection.getInt(id));
             }
         }
 

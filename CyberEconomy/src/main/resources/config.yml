@@ -212,8 +212,10 @@ display-lore-layout:
     - '\n &c&lSell Price\n &c■ &fCannot be sold'
     undefined:
     - ''
+    # Shown when the player's CyberMastery sell bonus boosts the item.
+    # %sellMultiplier% = e.g. 1.15x, %masteryCategory% = the category that boosts it (e.g. Farming)
     multiplied:
-    - '\n &c&lSell Price\n &c■ &f&m%sellPrice%&r &f%multipliedPrice%'
+    - '\n &c&lSell Price\n &c■ &f&m%sellPrice%&r &f%multipliedPrice%\n &#00AAFF%sellMultiplier% &f%masteryCategory% Mastery'
   # Extra lore shown on shop items
   decoration-lore:
     # Shown on every shop item with a buy and/or sell price
@@ -262,24 +264,6 @@ discounts:
     diamond: 30
   all:
     coal: 2.5
-
-
-#--------------------------------------------SellMultipliers--------------------------------------------
-
-# Enable or disable sell multipliers
-enable-sell-multipliers: false
-
-# Every entry is a shop section (or 'all') holding permission names with their multiplier in %
-# Players with 'cyber.shop.sellmultiplier.vip' get 20% extra on every item.
-# If a player has more than one multiplier for a section, the highest one is used.
-# These permissions are false by default (even for OPs).
-sell-multipliers:
-  all:
-    vip: 20
-    gold: 2.5
-    coal: 1
-  Spawners:
-    gold: 12.5
 
 
 #-------------------------------------------DisableBackButton-------------------------------------------

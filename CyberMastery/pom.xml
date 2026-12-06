@@ -44,6 +44,13 @@
             <version>${placeholderapi.version}</version>
             <scope>provided</scope>
         </dependency>
+        <!-- Coins for mastery levels (soft dependency) -->
+        <dependency>
+            <groupId>me.sbpro</groupId>
+            <artifactId>CyberCoins</artifactId>
+            <version>1.0</version>
+            <scope>provided</scope>
+        </dependency>
         <dependency>
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter</artifactId>

@@ -2,6 +2,7 @@ package me.sbpro.cybermastery.placeholder;
 
 import me.clip.placeholderapi.expansion.PlaceholderExpansion;
 import me.sbpro.cybermastery.CyberMastery;
+import me.sbpro.cybermastery.bonus.SellBonus;
 import me.sbpro.cybermastery.data.PlayerData;
 import me.sbpro.cybermastery.data.TotalsCache;
 import me.sbpro.cybermastery.model.Category;
@@ -16,6 +17,7 @@ import java.util.Locale;
  * %cybermastery_total_max%        highest possible total (types x 45)
  * %cybermastery_blocks% (slaying, farming, foraging, fishing)  levels in that category
  * %cybermastery_level_<type>%     one type's level
+ * %cybermastery_sellbonus_<category>%  that category's sell bonus, e.g. "1.15x"
  *
  * Plain numbers with no colour. Works for offline players.
  * Unknown players give 0, unknown parameters give null.
@@ -68,6 +70,29 @@ public final class MasteryPlaceholderExpansion extends PlaceholderExpansion {
             }
             PlayerData data = plugin.getDataManager().getAnyone(player.getUniqueId());
             return String.valueOf(plugin.getService().level(data, type));
+        }
+
+        // %cybermastery_sellbonus_<category>% -> "1.15x"
+        if (param.startsWith("sellbonus_")) {
+            Category bonusCategory = Category.fromKey(param.substring("sellbonus_".length()));
+            if (bonusCategory == null) {
+                return null;
+            }
+            if (player == null) {
+                return SellBonus.multiplier(0);
+            }
+
+            PlayerData online = plugin.getDataManager().get(player.getUniqueId());
+            long levels;
+            if (online != null) {
+                levels = plugin.getService().levelSum(online, bonusCategory);
+            } else {
+                TotalsCache.Totals totals = plugin.getTotals().get(player.getUniqueId());
+                levels = totals == null ? 0 : totals.category(bonusCategory);
+            }
+
+            SellBonus.Status status = plugin.getSellBonus().status(levels, plugin.getService().maxLevels(bonusCategory));
+            return SellBonus.multiplier(status.percent());
         }
 
         Category category = Category.fromKey(param);

@@ -1,6 +1,7 @@
 package me.sbpro.cybermastery.listener;
 
 import me.sbpro.cybermastery.CyberMastery;
+import me.sbpro.cybermastery.Messages;
 import me.sbpro.cybermastery.data.PlayerData;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -10,7 +11,7 @@ import org.bukkit.event.player.AsyncPlayerPreLoginEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 
-/** Loads data before join (off the main thread) and saves it on quit. */
+/** Loads data before join (off the main thread), pays any unpaid mastery coins, and saves it on quit. */
 public final class PlayerConnectionListener implements Listener {
 
     private final CyberMastery plugin;
@@ -32,6 +33,12 @@ public final class PlayerConnectionListener implements Listener {
         Player player = event.getPlayer();
         PlayerData data = plugin.getDataManager().loadNow(player.getUniqueId(), player.getName());
         plugin.getService().refreshTotals(data);
+
+        // Catch up on coins for levels reached before coins existed (or while CyberCoins was off).
+        long coins = plugin.getService().payCoins(player, data);
+        if (coins > 0) {
+            player.sendMessage(Messages.coinsPaid(coins));
+        }
     }
 
     @EventHandler(priority = EventPriority.MONITOR)

@@ -4,6 +4,7 @@ import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.TooltipDisplay;
 import me.sbpro.cybermastery.CyberMastery;
 import me.sbpro.cybermastery.Messages;
+import me.sbpro.cybermastery.bonus.SellBonus;
 import me.sbpro.cybermastery.data.PlayerData;
 import me.sbpro.cybermastery.data.TopMasteryEntry;
 import me.sbpro.cybermastery.model.ActionMath;
@@ -11,6 +12,7 @@ import me.sbpro.cybermastery.model.Category;
 import me.sbpro.cybermastery.model.Group;
 import me.sbpro.cybermastery.model.LevelCurve;
 import me.sbpro.cybermastery.model.MasteryType;
+import me.sbpro.cybermastery.reward.CoinRewards;
 import me.sbpro.cybermastery.service.MasteryService;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextDecoration;
@@ -31,12 +33,18 @@ import java.util.UUID;
 /** Builds every CyberMastery menu. All text comes from Messages. */
 public final class MenuFactory {
 
-    // /mastery (45 slots: info on top, categories in row 3, an empty row, then Top Mastery, Total Mastery and Claim All)
+    // /mastery (45 slots: info on top, categories in row 3, an empty row, then Top Mastery, Total Mastery and Sell Bonus)
     public static final int MAIN_SIZE = 45;
     public static final int MAIN_INFO_SLOT = 4;
     public static final int MAIN_TOP_SLOT = 36;
     public static final int MAIN_TOTAL_SLOT = 40;
-    public static final int MAIN_CLAIM_ALL_SLOT = 44;
+    public static final int MAIN_SELL_BONUS_SLOT = 44;
+
+    // /sellmultiplier (27 slots: summary on top, categories in the middle row, Mastery button at the bottom)
+    public static final int SELL_SIZE = 27;
+    public static final int SELL_SUMMARY_SLOT = 4;
+    public static final int SELL_FIRST_CATEGORY_SLOT = 11;
+    public static final int SELL_MASTERY_SLOT = 22;
 
     // /mastery top (same layout as /coinstop)
     public static final int TOP_SIZE = 54;
@@ -51,9 +59,14 @@ public final class MenuFactory {
     public static final int INFO_SLOT = 49;
     public static final int NEXT_SLOT = 53;
 
+    // Blocks menu (2 rows: groups centred on top, Back + info below) - used while there are 9 groups or fewer
+    public static final int BLOCKS_SIZE = 18;
+    public static final int BLOCKS_MAX_GROUPS = 9;
+    public static final int BLOCKS_BACK_SLOT = 12;
+    public static final int BLOCKS_INFO_SLOT = 13;
+
     // Type menu bottom row
     public static final int TYPE_SUMMARY_SLOT = 49;
-    public static final int TYPE_CLAIM_ALL_SLOT = 50;
 
     private MenuFactory() {
     }
@@ -97,8 +110,12 @@ public final class MenuFactory {
                 Messages.totalItemLore(total, totalMax, levels, maxLevels)
         ));
 
+        Map<Category, SellBonus.Status> bonuses = new EnumMap<>(Category.class);
+
         for (Category category : Category.values()) {
             List<MasteryType> types = plugin.getRegistry().types(category);
+            SellBonus.Status bonus = service.sellBonus(data, category);
+            bonuses.put(category, bonus);
 
             inventory.setItem(category.menuSlot(), createItem(
                     category.icon(),
@@ -108,8 +125,10 @@ public final class MenuFactory {
                             levels.get(category),
                             (long) types.size() * LevelCurve.MAX_LEVEL,
                             types.size(),
-                            service.ready(data, types)
-                    )
+                            bonus,
+                            plugin.getSellBonus()
+                    ),
+                    bonus.master()
             ));
         }
 
@@ -125,7 +144,57 @@ public final class MenuFactory {
                 Messages.topButtonLore()
         ));
 
-        inventory.setItem(MAIN_CLAIM_ALL_SLOT, claimAllItem(service.readyAll(data), true));
+        inventory.setItem(MAIN_SELL_BONUS_SLOT, createItem(
+                Material.GOLD_INGOT,
+                Messages.sellBonusItemName(),
+                Messages.sellBonusItemLore(bonuses, plugin.getSellBonus(), true)
+        ));
+    }
+
+    // =============================================================
+    // /sellmultiplier
+    // =============================================================
+
+    public static Inventory createSellBonusMenu(CyberMastery plugin, Player player) {
+        SellBonusMenuHolder holder = new SellBonusMenuHolder();
+        Inventory inventory = Bukkit.createInventory(holder, SELL_SIZE, Messages.sellBonusMenuTitle());
+        holder.setInventory(inventory);
+
+        PlayerData data = data(plugin, player);
+        MasteryService service = plugin.getService();
+        Map<Category, SellBonus.Status> bonuses = new EnumMap<>(Category.class);
+
+        for (Category category : Category.values()) {
+            SellBonus.Status bonus = service.sellBonus(data, category);
+            bonuses.put(category, bonus);
+
+            inventory.setItem(SELL_FIRST_CATEGORY_SLOT + category.ordinal(), createItem(
+                    category.icon(),
+                    Messages.categoryItemName(category),
+                    Messages.sellBonusCategoryLore(category, bonus, plugin.getSellBonus()),
+                    bonus.master()
+            ));
+        }
+
+        inventory.setItem(SELL_SUMMARY_SLOT, createItem(
+                Material.GOLD_INGOT,
+                Messages.sellBonusItemName(),
+                Messages.sellBonusItemLore(bonuses, plugin.getSellBonus(), false)
+        ));
+
+        inventory.setItem(SELL_MASTERY_SLOT, createItem(
+                Material.ARROW,
+                Messages.backName(),
+                Messages.backLore(Messages.mainMenuName())
+        ));
+
+        return inventory;
+    }
+
+    /** The category at a /sellmultiplier slot, or null. */
+    public static Category sellBonusCategory(int slot) {
+        int index = slot - SELL_FIRST_CATEGORY_SLOT;
+        return index >= 0 && index < Category.values().length ? Category.values()[index] : null;
     }
 
     // =============================================================
@@ -221,7 +290,61 @@ public final class MenuFactory {
                 : plugin.getRegistry().types(category).size();
     }
 
+    /** True when the Blocks menu uses the small 2-row layout (few enough groups to fit one row). */
+    public static boolean compactBlocks(CyberMastery plugin) {
+        return plugin.getRegistry().groups().size() <= BLOCKS_MAX_GROUPS;
+    }
+
+    /** First slot of the centred group row in the 2-row Blocks menu. */
+    private static int compactBlocksStart(CyberMastery plugin) {
+        return (BLOCKS_MAX_GROUPS - plugin.getRegistry().groups().size()) / 2;
+    }
+
+    /** The group index shown at this slot of the 2-row Blocks menu, or -1. */
+    public static int compactBlocksGroup(CyberMastery plugin, int slot) {
+        int index = slot - compactBlocksStart(plugin);
+        return slot < BLOCKS_MAX_GROUPS && index >= 0 && index < plugin.getRegistry().groups().size() ? index : -1;
+    }
+
+    private static Inventory createCompactBlocksMenu(CyberMastery plugin, Player player) {
+        CategoryMenuHolder holder = new CategoryMenuHolder(Category.BLOCKS, 0);
+        Inventory inventory = Bukkit.createInventory(holder, BLOCKS_SIZE, Messages.categoryMenuTitle(Category.BLOCKS, 0, 1));
+        holder.setInventory(inventory);
+
+        PlayerData data = data(plugin, player);
+        MasteryService service = plugin.getService();
+        List<Group> groups = plugin.getRegistry().groups();
+        int start = compactBlocksStart(plugin);
+
+        for (int index = 0; index < groups.size(); index++) {
+            Group group = groups.get(index);
+            inventory.setItem(start + index, createItem(
+                    group.icon(),
+                    Messages.groupItemName(group),
+                    Messages.groupItemLore(
+                            group,
+                            service.levelSum(data, group),
+                            (long) group.types().size() * LevelCurve.MAX_LEVEL
+                    )
+            ));
+        }
+
+        inventory.setItem(BLOCKS_BACK_SLOT, createItem(
+                Material.ARROW,
+                Messages.backName(),
+                Messages.backLore(Messages.mainMenuName())
+        ));
+
+        inventory.setItem(BLOCKS_INFO_SLOT, howCategoryWorksItem(plugin, Category.BLOCKS));
+
+        return inventory;
+    }
+
     public static Inventory createCategoryMenu(CyberMastery plugin, Player player, Category category, int page) {
+        if (category == Category.BLOCKS && compactBlocks(plugin)) {
+            return createCompactBlocksMenu(plugin, player);
+        }
+
         int entries = categoryEntries(plugin, category);
         int pages = pages(entries);
         page = clampPage(page, pages);
@@ -248,8 +371,7 @@ public final class MenuFactory {
                         Messages.groupItemLore(
                                 group,
                                 service.levelSum(data, group),
-                                (long) group.types().size() * LevelCurve.MAX_LEVEL,
-                                service.ready(data, group.types())
+                                (long) group.types().size() * LevelCurve.MAX_LEVEL
                         )
                 ));
             } else {
@@ -319,7 +441,6 @@ public final class MenuFactory {
         return inventory;
     }
 
-    /** Also used to refresh the menu straight after a claim. */
     public static void fillTypeMenu(CyberMastery plugin, Player player, Inventory inventory, MasteryType type) {
         PlayerData data = data(plugin, player);
         MasteryService service = plugin.getService();
@@ -332,19 +453,16 @@ public final class MenuFactory {
         for (int n = 1; n <= LevelCurve.MAX_LEVEL; n++) {
             // Total actions needed to reach this level, e.g. "Mine Stone: 260/420".
             long need = ActionMath.actionsFor(curve, type.points(), n);
-            Component reward = plugin.getRewardHook().describe(type, n);
+            int coins = CoinRewards.coinsFor(n);
 
             ItemStack item;
 
-            if (n <= level && !data.isClaimed(type.id(), n)) {
-                item = createItem(Material.CHEST_MINECART, Messages.levelItemName(n),
-                        Messages.levelReadyLore(type, n, need, need, reward), true);
-            } else if (n <= level) {
-                item = createItem(Material.MINECART, Messages.levelItemName(n),
-                        Messages.levelClaimedLore(type, n, need, need, reward));
+            if (n <= level) {
+                item = createItem(Material.LIME_STAINED_GLASS_PANE, Messages.levelItemName(n),
+                        Messages.levelReachedLore(type, n, need, need, coins));
             } else {
-                item = createItem(Material.BARRIER, Messages.levelItemName(n),
-                        Messages.levelLockedLore(type, n, done, need, reward));
+                item = createItem(Material.RED_STAINED_GLASS_PANE, Messages.levelItemName(n),
+                        Messages.levelLockedLore(type, n, done, need, coins));
             }
 
             item.setAmount(n);
@@ -372,8 +490,6 @@ public final class MenuFactory {
                         service.placementPercent(type)
                 )
         ));
-
-        inventory.setItem(TYPE_CLAIM_ALL_SLOT, claimAllItem(service.ready(data, type), false));
     }
 
     // =============================================================
@@ -395,8 +511,7 @@ public final class MenuFactory {
                         type,
                         level,
                         ActionMath.current(curve, type.points(), units),
-                        service.placementPercent(type),
-                        service.ready(data, type)
+                        service.placementPercent(type)
                 ),
                 level >= LevelCurve.MAX_LEVEL
         );
@@ -406,16 +521,7 @@ public final class MenuFactory {
         return createItem(
                 Material.BOOK,
                 Messages.howCategoryWorksName(category),
-                Messages.howCategoryWorksLore(category, plugin.getSettings())
-        );
-    }
-
-    private static ItemStack claimAllItem(int ready, boolean everything) {
-        return createItem(
-                ready > 0 ? Material.CHEST_MINECART : Material.MINECART,
-                Messages.claimAllName(),
-                Messages.claimAllLore(ready, everything),
-                ready > 0
+                Messages.howCategoryWorksLore(category, plugin.getSettings(), plugin.getSellBonus())
         );
     }
 

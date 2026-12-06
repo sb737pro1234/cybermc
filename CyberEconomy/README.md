@@ -34,8 +34,11 @@ config layout (`config.yml`, `/sections/` and `/shops/`) without its extra featu
   closing. Selling shows `$ <price>`. Renamed and lored items can be sold (config). Shulker contents aren't sold yet.
 - **Economies:** Vault, or CyberCoins per section (`economy: CYBERCOINS`). Coin prices round up when buying and down
   when selling.
-- **Discounts / sell multipliers:** per section (or `all`) in config.yml, given with `cyber.shop.discount.<name>` /
-  `cyber.shop.sellmultiplier.<name>` (false by default, even for OPs). Turned off in config.yml for now.
+- **Discounts:** per section (or `all`) in config.yml, given with `cyber.shop.discount.<name>`
+  (false by default, even for OPs). Turned off in config.yml for now.
+- **Mastery sell bonus:** with CyberMastery installed, each mastery category boosts the sell price of its own items
+  (Farming crops, Foraging wood, ...) up to 1.75x, in /shop and /sell. Shown in the item lore (`%sellMultiplier%`,
+  `%masteryCategory%` in the `multiplied` sell lore). Rank sell multipliers were removed.
 - **Other:** prices abbreviated (5.4k), transactions logged to `transactions.log` and the console, spectators can't use
   the shop, and the main menu and section navigation bars are in config.yml.
 
@@ -106,7 +109,7 @@ Listing limits (default: nobody): `cyber.auction.listings.18`, `.27`, `.36`, `.4
 
 ## Files
 
-- `config.yml`: shop settings, navigation bars, lore layout, discounts and sell multipliers.
+- `config.yml`: shop settings, navigation bars, lore layout and discounts.
 - `menus.yml`: the item menu (sell/buy buttons) that opens when a shop item is clicked.
 - `sections/`, `shops/`: shop sections and their items (defaults copied on first start).
 - `transactions.log`: generated. Every shop purchase and sale.
