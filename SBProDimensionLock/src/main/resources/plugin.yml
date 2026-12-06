@@ -1,0 +1,20 @@
+name: SBProDimensionLock
+version: '1.0'
+main: me.sbpro.dimensionlock.SBProDimensionLock
+api-version: '26.3'
+author: SBPro
+description: Locks the Overworld, Nether or End, with optional unlock timers, bossbars and unlock titles.
+commands:
+  dimensions:
+    description: Shows which dimensions are locked, or opens the admin menu.
+    usage: /dimensions [admin|lock|unlock|bossbars]
+    aliases:
+      - dimension
+      - dimlock
+permissions:
+  dimensionlock.admin:
+    description: Allows /dimensions admin (the menu), lock, unlock and bossbars.
+    default: op
+  dimensionlock.bypass:
+    description: Lets a player enter locked dimensions.
+    default: false
