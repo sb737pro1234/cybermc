@@ -1,0 +1,79 @@
+name: SBProVoiceChatMusic
+version: '1.0'
+main: me.sbpro.voicechatmusic.SBProVoiceChatMusic
+api-version: '26.3'
+author: SBPro
+depend: [ voicechat ]
+description: Music for Simple Voice Chat groups, with Spotify links, Spotify search, playlists and menus.
+commands:
+  music:
+    description: Opens the music menu or controls the music in your voice chat group.
+    usage: /music [play|search|spotify|playlist|skip|queue|...]
+    aliases:
+      - svcmusic
+    permission: voicechat.music
+permissions:
+  voicechat.music:
+    description: Allows /music and the music menu.
+    default: op
+  voicechat.music.play:
+    description: Allows queueing songs (play, playnext, search results, playing playlists).
+    default: op
+  voicechat.music.spotify:
+    description: Allows Spotify links and searching Spotify.
+    default: op
+  voicechat.music.control:
+    description: Allows pause, resume, skip, stop, loop, shuffle, clear, remove and seek.
+    default: op
+  voicechat.music.volume:
+    description: Allows changing the group's volume and bass boost.
+    default: op
+  voicechat.music.kill:
+    description: Allows /music kill (force-stop broken music).
+    default: op
+  voicechat.music.playlist:
+    description: Allows viewing and playing playlists.
+    default: op
+  voicechat.music.playlist.edit:
+    description: Allows creating playlists and editing your own (add/remove songs, rename, delete).
+    default: op
+  voicechat.music.playlist.others:
+    description: Allows editing and deleting anyone's playlists, and ignores the playlist limit.
+    default: op
+    children:
+      voicechat.music.playlist.edit: true
+  voicechat.music.group.create:
+    description: Allows creating voice chat groups (when groups.require-create-permission is true).
+    default: op
+  voicechat.music.group.speak:
+    description: Allows talking inside voice chat groups (when groups.require-speak-permission is true). Proximity chat is unaffected.
+    default: op
+  voicechat.music.event.join:
+    description: Allows seeing and joining events.
+    default: op
+  voicechat.music.event.manage:
+    description: Allows starting/ending events and adding hosts; can always talk and control music in events.
+    default: op
+    children:
+      voicechat.music.event.join: true
+  voicechat.music.admin:
+    description: Allows /music reload and /music reregister.
+    default: op
+  voicechat.music.*:
+    description: Every SBProVoiceChatMusic permission.
+    default: op
+    children:
+      voicechat.music: true
+      voicechat.music.play: true
+      voicechat.music.spotify: true
+      voicechat.music.control: true
+      voicechat.music.volume: true
+      voicechat.music.kill: true
+      voicechat.music.playlist: true
+      voicechat.music.playlist.edit: true
+      voicechat.music.playlist.others: true
+      voicechat.music.group.create: true
+      voicechat.music.group.speak: true
+      voicechat.music.event.join: true
+      voicechat.music.event.manage: true
+      voicechat.music.admin: true
