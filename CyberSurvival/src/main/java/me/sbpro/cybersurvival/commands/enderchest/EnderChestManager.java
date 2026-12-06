@@ -5,8 +5,6 @@ import me.sbpro.cybersurvival.Messages;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.NamespacedKey;
-import org.bukkit.Sound;
-import org.bukkit.SoundCategory;
 import org.bukkit.Statistic;
 import org.bukkit.block.Block;
 import org.bukkit.block.EnderChest;
@@ -75,8 +73,8 @@ public final class EnderChestManager {
 
         viewer.openInventory(inventory);
 
-        // Vanished staff (CyberStaff) open it silently, with no lid animation or sound.
-        if (block != null && !viewer.hasMetadata("vanished")) {
+        // Like vanilla: the lid opens and the sound plays for everyone, vanished staff included.
+        if (block != null) {
             viewer.incrementStatistic(Statistic.ENDERCHEST_OPENED);
             openLid(viewer, block);
         }
@@ -208,11 +206,10 @@ public final class EnderChestManager {
         }
 
         // Live state, not a snapshot: Lidded.open() and close() share an "opened by API" flag on the block entity.
+        // open() also plays vanilla's own open sound, so we don't play one ourselves.
         if (block.getState(false) instanceof EnderChest enderChest) {
             enderChest.open();
         }
-        block.getWorld().playSound(location.toCenterLocation(), Sound.BLOCK_ENDER_CHEST_OPEN,
-                SoundCategory.BLOCKS, 0.5f, 0.9f + (float) Math.random() * 0.1f);
     }
 
     private void closeLid(UUID viewer) {
@@ -227,10 +224,9 @@ public final class EnderChestManager {
         }
 
         Block block = location.getBlock();
+        // close() also plays vanilla's own close sound.
         if (block.getState(false) instanceof EnderChest enderChest) {
             enderChest.close();
         }
-        block.getWorld().playSound(location.toCenterLocation(), Sound.BLOCK_ENDER_CHEST_CLOSE,
-                SoundCategory.BLOCKS, 0.5f, 0.9f + (float) Math.random() * 0.1f);
     }
 }
