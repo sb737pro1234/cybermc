@@ -1,0 +1,11 @@
+# ==========================================
+# Tags
+# ==========================================
+# Put {TAG} in the EssentialsX Chat format (plugins/Essentials/config.yml), e.g.
+#   chat:
+#     format: '&r{DISPLAYNAME}{TAG} &f»&r {MESSAGE}'
+# {TAG} becomes [TAG] (with these added around it) when the player has a tag equipped,
+# and nothing at all when they don't, so there are no double spaces.
+tags:
+  before: ' '
+  after: ''

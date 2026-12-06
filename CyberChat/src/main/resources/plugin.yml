@@ -2,14 +2,30 @@ name: CyberChat
 version: 1.0
 main: me.sbpro.cyberchat.CyberChat
 api-version: '26.3'
+softdepend: [Essentials, EssentialsChat, LuckPerms]
 
 commands:
   chatcolor:
     description: Change your chat color
     usage: /chatcolor [#hex]
     permission: cyber.chatcolor.command
+  tags:
+    description: Pick a chat tag
+    usage: /tags
+    permission: cyber.tags.command
 
 permissions:
+
+  cyber.tags.command:
+    default: true
+
+  cyber.tags.admin:
+    description: /tags create, edit, remove, list and reload
+    default: op
+
+  cyber.tags.give:
+    description: /tags give <player> <tag> (Tag Notes)
+    default: op
 
   cyber.chatcolor.command:
     default: true
