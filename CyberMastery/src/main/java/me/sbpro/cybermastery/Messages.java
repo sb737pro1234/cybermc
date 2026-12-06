@@ -1,5 +1,6 @@
 package me.sbpro.cybermastery;
 
+import me.sbpro.cybermastery.bonus.SellBonus;
 import me.sbpro.cybermastery.model.ActionMath;
 import me.sbpro.cybermastery.model.Category;
 import me.sbpro.cybermastery.model.Group;
@@ -42,6 +43,9 @@ public final class Messages {
      */
     public static final TextColor CUSTOM = TextColor.color(0x00AAFF);
 
+    /** Coin amounts, same gold as CyberCoins. */
+    public static final TextColor COINS = TextColor.color(0xFFD54A);
+
     private static final String SEPARATOR = "-----------------------------------------------";
 
     /** Progress bar look. */
@@ -61,7 +65,6 @@ public final class Messages {
     public static final Sound LEVEL_UP_SOUND = Sound.ENTITY_PLAYER_LEVELUP;
     /** Level 45. */
     public static final Sound MAX_LEVEL_SOUND = Sound.UI_TOAST_CHALLENGE_COMPLETE;
-    public static final Sound CLAIM_SOUND = Sound.ENTITY_EXPERIENCE_ORB_PICKUP;
     public static final Sound ERROR_SOUND = Sound.ENTITY_VILLAGER_NO;
     /** Played when pressing a Back button. */
     public static final Sound BACK_SOUND = Sound.UI_BUTTON_CLICK;
@@ -251,12 +254,13 @@ public final class Messages {
     // Level-up feedback
     // =============================================================
 
-    /** Every level: "MASTERY » Reached Stone 6!" */
-    public static Component levelUpActionBar(MasteryType type, int level) {
-        return PREFIX
+    /** Every level: "MASTERY » Reached Stone 6! +1 Coin" */
+    public static Component levelUpActionBar(MasteryType type, int level, long coins) {
+        Component bar = PREFIX
                 .append(white("Reached "))
                 .append(custom(type.name() + " " + level))
                 .append(white("!"));
+        return coins > 0 ? bar.append(coinSuffix(coins)) : bar;
     }
 
     /** Every 5th level. */
@@ -269,13 +273,14 @@ public final class Messages {
         );
     }
 
-    public static Component milestoneChat(MasteryType type, int level) {
-        return PREFIX
+    public static Component milestoneChat(MasteryType type, int level, long coins) {
+        Component message = PREFIX
                 .append(white("You reached "))
                 .append(custom(type.name() + " " + level))
-                .append(white("! Claim your rewards in "))
-                .append(custom("/mastery"))
-                .append(white("."));
+                .append(white("!"));
+        return coins > 0
+                ? message.append(white(" You got ")).append(Component.text(coins(coins), COINS)).append(white("."))
+                : message;
     }
 
     /** Level 45. */
@@ -306,31 +311,34 @@ public final class Messages {
     }
 
     // =============================================================
-    // Claiming
+    // Coins and sell bonus
     // =============================================================
 
-    public static Component rewardClaimed(MasteryType type, int level) {
-        return PREFIX
-                .append(white("You claimed the "))
-                .append(custom(type.name() + " " + level))
-                .append(white(" reward."));
+    /** "1 Coin", "10 Coins" */
+    public static String coins(long coins) {
+        return AmountFormatter.format(coins) + (coins == 1 ? " Coin" : " Coins");
     }
 
-    public static Component rewardsClaimed(int count) {
+    /** Joining (or an admin setting a level) paid coins for levels that weren't paid yet. */
+    public static Component coinsPaid(long coins) {
         return PREFIX
-                .append(white("You claimed "))
-                .append(custom(count + (count == 1 ? " reward" : " rewards")))
-                .append(white("."));
+                .append(white("You received "))
+                .append(Component.text(coins(coins), COINS))
+                .append(white(" for your mastery levels."));
     }
 
-    public static Component nothingToClaim() {
-        return PREFIX
-                .append(Component.text("You have no rewards to claim.", NamedTextColor.RED));
+    /** A new sell bonus milestone: "MASTERY » Farming sell bonus is now 1.15x! +3 Coins" */
+    public static Component sellBonusActionBar(Category category, SellBonus.Status bonus, long coins) {
+        Component bar = PREFIX
+                .append(custom(categoryName(category)))
+                .append(white(bonus.master() ? " mastered! Sell bonus is now " : " sell bonus is now "))
+                .append(custom(SellBonus.multiplier(bonus.percent())))
+                .append(white("!"));
+        return coins > 0 ? bar.append(coinSuffix(coins)) : bar;
     }
 
-    public static Component levelNotReached() {
-        return PREFIX
-                .append(Component.text("You haven't reached that level yet.", NamedTextColor.RED));
+    private static Component coinSuffix(long coins) {
+        return Component.text(" +" + coins(coins), COINS);
     }
 
     // =============================================================
@@ -372,29 +380,6 @@ public final class Messages {
 
     public static String mainMenuName() {
         return "Mastery";
-    }
-
-    public static Component claimAllName() {
-        return Component.text("Claim All", CUSTOM, TextDecoration.BOLD);
-    }
-
-    public static List<Component> claimAllLore(int ready, boolean everything) {
-        List<Component> lore = new ArrayList<>();
-
-        lore.add(white(everything
-                ? "Claim every ready reward from every type."
-                : "Claim every ready reward of this type."));
-        lore.add(Component.empty());
-
-        if (ready > 0) {
-            lore.add(white("Rewards ready: ").append(custom(String.valueOf(ready))));
-            lore.add(Component.empty());
-            lore.add(Component.text("Click to claim all!", CUSTOM, TextDecoration.BOLD));
-        } else {
-            lore.add(white("No rewards to claim right now."));
-        }
-
-        return lore;
     }
 
     // =============================================================
@@ -442,7 +427,8 @@ public final class Messages {
             long levels,
             long maxLevels,
             int types,
-            int ready
+            SellBonus.Status bonus,
+            SellBonus sellBonus
     ) {
         List<Component> lore = new ArrayList<>();
 
@@ -451,13 +437,84 @@ public final class Messages {
         lore.add(white("Levels: ").append(custom(levels + "/" + maxLevels)));
         lore.add(progressBar(ProgressBar.fraction(levels, maxLevels)));
         lore.add(white("Types: ").append(custom(String.valueOf(types))));
+        lore.add(Component.empty());
+        lore.addAll(sellBonusLines(category, bonus, sellBonus));
+        lore.add(Component.empty());
+        lore.add(white("Click to view."));
 
-        if (ready > 0) {
-            lore.add(white("Rewards ready: ").append(custom(String.valueOf(ready))));
+        return lore;
+    }
+
+    /** Sell bonus part of a category's lore. */
+    private static List<Component> sellBonusLines(Category category, SellBonus.Status bonus, SellBonus sellBonus) {
+        List<Component> lines = new ArrayList<>();
+
+        lines.add(custom("Sell bonus: ")
+                .append(Component.text(SellBonus.multiplier(bonus.percent()), CUSTOM, TextDecoration.BOLD))
+                .append(white(" (max " + SellBonus.multiplier(sellBonus.maxPercent()) + ")")));
+        lines.add(bullet(white("Boosts: ")).append(custom(sellBonus.description(category))));
+        lines.add(bullet(white("Milestones: ")).append(custom(bonus.milestones() + "/" + SellBonus.MILESTONES)));
+
+        if (bonus.master()) {
+            lines.add(bullet(Component.text(categoryName(category) + " Master!", CUSTOM, TextDecoration.BOLD)));
+        } else {
+            lines.add(bullet(white("Next ")).append(custom("+" + SellBonus.percent(sellBonus.perMilestone()) + "%"))
+                    .append(white(" in ")).append(custom(AmountFormatter.format(bonus.levelsToNext())))
+                    .append(white(bonus.levelsToNext() == 1 ? " level" : " levels")));
+        }
+
+        return lines;
+    }
+
+    public static Component sellBonusItemName() {
+        return Component.text("Sell Bonus", CUSTOM, TextDecoration.BOLD);
+    }
+
+    public static Component sellBonusMenuTitle() {
+        return Component.text("SELL MULTIPLIERS", CUSTOM, TextDecoration.BOLD);
+    }
+
+    /** A category in /sellmultiplier. */
+    public static List<Component> sellBonusCategoryLore(Category category, SellBonus.Status bonus, SellBonus sellBonus) {
+        List<Component> lore = new ArrayList<>(sellBonusLines(category, bonus, sellBonus));
+        lore.add(white("Levels: ").append(custom(bonus.levels() + "/" + bonus.maxLevels())));
+        lore.add(progressBar(ProgressBar.fraction(bonus.levels(), bonus.maxLevels())));
+        lore.add(Component.empty());
+        lore.add(white("Click to view ").append(custom(categoryName(category))).append(white(".")));
+        return lore;
+    }
+
+    /**
+     * Every category's multiplier (main menu button and the top of /sellmultiplier).
+     *
+     * @param clickToOpen adds "Click to open." (main menu button)
+     */
+    public static List<Component> sellBonusItemLore(Map<Category, SellBonus.Status> bonuses, SellBonus sellBonus, boolean clickToOpen) {
+        List<Component> lore = new ArrayList<>();
+
+        lore.add(white("Each category boosts what you sell"));
+        lore.add(white("from it in ").append(custom("/shop")).append(white(" and ")).append(custom("/sell")).append(white(".")));
+        lore.add(Component.empty());
+
+        for (Category category : Category.values()) {
+            SellBonus.Status bonus = bonuses.get(category);
+            lore.add(bullet(white(categoryName(category) + ": "))
+                    .append(Component.text(SellBonus.multiplier(bonus.percent()), CUSTOM, TextDecoration.BOLD))
+                    .append(white(" (" + bonus.milestones() + "/" + SellBonus.MILESTONES + ")")));
         }
 
         lore.add(Component.empty());
-        lore.add(white("Click to view."));
+        lore.add(custom("How it works:"));
+        lore.add(bullet(white("Every 10% of a category's levels")));
+        lore.add(white("  adds ").append(custom("+" + SellBonus.percent(sellBonus.perMilestone()) + "%"))
+                .append(white(" to its items.")));
+        lore.add(bullet(white("Max ")).append(custom(SellBonus.multiplier(sellBonus.maxPercent())))
+                .append(white(" when every type is level " + LevelCurve.MAX_LEVEL + ".")));
+
+        if (clickToOpen) {
+            lore.add(Component.empty());
+            lore.add(white("Click to open (or ").append(custom("/sellmultiplier")).append(white(").")));
+        }
 
         return lore;
     }
@@ -502,10 +559,17 @@ public final class Messages {
                 bullet(white("All your type levels added up.")),
                 Component.empty(),
                 custom("Levels and rewards:"),
+                bullet(white("Every level gives ")).append(Component.text("1 Coin", COINS)).append(white(",")),
+                white("  every 5th ").append(Component.text("3 Coins", COINS))
+                        .append(white(", every 10th ")).append(Component.text("10 Coins", COINS)).append(white(".")),
+                bullet(white("Coins are given automatically.")),
                 bullet(white("Every 5th level shows a title.")),
                 bullet(white("Level 45 is announced to everyone.")),
-                bullet(white("Claim each level's reward in the type's menu.")),
-                bullet(white("Rewards are coming soon!"))
+                Component.empty(),
+                custom("Sell bonus:"),
+                bullet(white("Each category boosts the sell price")),
+                white("  of its own items, up to ").append(custom("1.75x")).append(white(".")),
+                bullet(white("See the ")).append(custom("Sell Bonus")).append(white(" button."))
         );
     }
 
@@ -571,16 +635,12 @@ public final class Messages {
     }
 
     /** e.g. Stones: 68/405 */
-    public static List<Component> groupItemLore(Group group, long levels, long maxLevels, int ready) {
+    public static List<Component> groupItemLore(Group group, long levels, long maxLevels) {
         List<Component> lore = new ArrayList<>();
 
         lore.add(white(group.name() + ": ").append(custom(levels + "/" + maxLevels)).append(white(" levels")));
         lore.add(progressBar(ProgressBar.fraction(levels, maxLevels)));
         lore.add(white("Types: ").append(custom(String.valueOf(group.types().size()))));
-
-        if (ready > 0) {
-            lore.add(white("Rewards ready: ").append(custom(String.valueOf(ready))));
-        }
 
         lore.add(Component.empty());
         lore.add(white("Click to view."));
@@ -601,8 +661,7 @@ public final class Messages {
             MasteryType type,
             int level,
             ActionMath.LevelProgress progress,
-            int placePercent,
-            int ready
+            int placePercent
     ) {
         List<Component> lore = new ArrayList<>();
 
@@ -622,11 +681,6 @@ public final class Messages {
 
         if (type.includes() != null && !type.includes().isBlank()) {
             lore.add(bullet(white("Includes: ")).append(custom(type.includes())));
-        }
-
-        if (ready > 0) {
-            lore.add(Component.empty());
-            lore.add(white("Rewards ready: ").append(custom(String.valueOf(ready))));
         }
 
         lore.add(Component.empty());
@@ -721,7 +775,7 @@ public final class Messages {
         return Component.text("How " + categoryName(category) + " Works", CUSTOM, TextDecoration.BOLD);
     }
 
-    public static List<Component> howCategoryWorksLore(Category category, Settings settings) {
+    public static List<Component> howCategoryWorksLore(Category category, Settings settings, SellBonus sellBonus) {
         List<Component> lore = new ArrayList<>();
 
         lore.add(custom("How you level up:"));
@@ -787,6 +841,15 @@ public final class Messages {
         lore.add(white("  per level."));
         lore.add(bullet(white("Each type shows exactly how many")));
         lore.add(white("  you need for its next level."));
+        lore.add(bullet(white("Levels give coins automatically.")));
+
+        lore.add(Component.empty());
+        lore.add(custom("Sell bonus:"));
+        lore.add(bullet(white("Boosts: ")).append(custom(sellBonus.description(category))));
+        lore.add(bullet(white("Every 10% of this category's levels")));
+        lore.add(white("  adds ").append(custom("+" + SellBonus.percent(sellBonus.perMilestone()) + "%"))
+                .append(white(", up to ")).append(custom(SellBonus.multiplier(sellBonus.maxPercent())))
+                .append(white(".")));
 
         return lore;
     }
@@ -799,8 +862,6 @@ public final class Messages {
         return Component.text(type.name().toUpperCase(Locale.ROOT), CUSTOM, TextDecoration.BOLD);
     }
 
-    public static final Component REWARD_COMING_SOON = white("Coming soon");
-
     public static Component levelItemName(int level) {
         return Component.text("Level " + level, CUSTOM, TextDecoration.BOLD);
     }
@@ -809,35 +870,27 @@ public final class Messages {
      * Shared level lines. done / need are totals from level 0, e.g. "Mine Stone: 260/420"
      * for level 5 (done is capped at need once the level is reached).
      */
-    private static List<Component> levelInfo(MasteryType type, int level, long done, long need, Component reward) {
+    private static List<Component> levelInfo(MasteryType type, int level, long done, long need, int coins) {
         List<Component> lore = new ArrayList<>();
         lore.add(white("Level: ").append(custom(level + "/" + LevelCurve.MAX_LEVEL)));
         lore.add(actionLine(type, Math.min(done, need), need));
-        lore.add(white("Reward: ").append(reward == null ? REWARD_COMING_SOON : reward));
+        lore.add(white("Reward: ").append(Component.text(coins(coins), COINS)));
         return lore;
     }
 
-    /** Chest minecart: reached, not claimed. */
-    public static List<Component> levelReadyLore(MasteryType type, int level, long done, long need, Component reward) {
-        List<Component> lore = levelInfo(type, level, done, need, reward);
+    /** Lime pane: reached (coins were given automatically). */
+    public static List<Component> levelReachedLore(MasteryType type, int level, long done, long need, int coins) {
+        List<Component> lore = levelInfo(type, level, done, need, coins);
         lore.add(Component.empty());
-        lore.add(Component.text("Click to claim!", CUSTOM, TextDecoration.BOLD));
+        lore.add(Component.text("Reached", NamedTextColor.GREEN));
         return lore;
     }
 
-    /** Empty minecart: claimed. */
-    public static List<Component> levelClaimedLore(MasteryType type, int level, long done, long need, Component reward) {
-        List<Component> lore = levelInfo(type, level, done, need, reward);
+    /** Red pane: not reached yet. */
+    public static List<Component> levelLockedLore(MasteryType type, int level, long done, long need, int coins) {
+        List<Component> lore = levelInfo(type, level, done, need, coins);
         lore.add(Component.empty());
-        lore.add(white("Claimed"));
-        return lore;
-    }
-
-    /** Barrier: not reached yet. */
-    public static List<Component> levelLockedLore(MasteryType type, int level, long done, long need, Component reward) {
-        List<Component> lore = levelInfo(type, level, done, need, reward);
-        lore.add(Component.empty());
-        lore.add(white("Not reached yet."));
+        lore.add(Component.text("Not reached yet.", NamedTextColor.RED));
         return lore;
     }
 

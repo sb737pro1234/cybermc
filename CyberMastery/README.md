@@ -13,15 +13,17 @@ CyberMastery is a progression plugin for Paper 26.3. Every "type" (a block, mob,
 - Points stay behind the scenes. Menus show actions instead, worked out from the points: e.g. `Mine Stone: 5/15` (done this level / needed this level), `Kill Zombies: 3/10`, `Catch Salmon: 1/4`. Each of the 45 levels shows the total needed to reach it (e.g. `Mine Stone: 260/420`). Counts round up, so they always add up.
 - Total Mastery: every type level added up (e.g. 44/5,490).
 - `/mastery` (alias `/m`) main menu, category menus, Blocks group menus and a type menu showing all 45 levels.
-- Level rewards are claimed in the type menu (chest minecart = ready, minecart = claimed, barrier = not reached), or with **Claim All** in the type menu or the main menu. Levelling up never gives rewards automatically, so nothing is lost by claiming later.
+- **Coins** (CyberCoins) are given automatically on level-up: 1 per level, 3 on every 5th level, 10 on every 10th level (instead of, not on top), so 91 coins per type at level 45. Levels reached before coins existed (or while CyberCoins was off) are paid when the player joins. The type menu shows each level (lime pane = reached, red = not yet) and its coins.
+- **Sell bonus** (with CyberEconomy): each category boosts the sell price of its own items in `/shop` and `/sell` (Blocks: ores and mined blocks, Slaying: mob drops, Farming: crops, Foraging: wood, Fishing: fish and treasure). A category has 10 milestones, one per 10% of its levels (all its types added up), each worth +7.5%, so every type at 45 (Category Master) = 1.75x. The action bar shows new milestones. Items and % are in `sell-bonus.yml`. The **Sell Bonus** button (main menu slot 44) and each category item show the bonus.
 - The whole system is explained in-game: How Mastery Works (main menu), How [Category] Works (each category menu), and every type's lore.
 - Level-up feedback: action bar every level (`MASTERY » Reached Stone 6!`), title + sound every 5th level, server-wide announcement at level 45. Several level-ups from one action only show the highest.
 - `/mastery top` (or `/masterytop`, or the Top Mastery head in `/mastery`) opens a leaderboard laid out like `/coinstop`: the top 45 players by total levels as player heads, and your own head and position in the centre of the bottom row. Offline players are included (from `totals.yml`).
-- `/mastery reload` reloads `config.yml` and `mastery.yml` (`cyber.mastery.reload`, default op). Player progress is kept.
+- `/sellmultiplier` (aliases `/sellmultipliers`, `/sellbonus`, `cyber.mastery.use`) opens the Sell Multipliers menu: every category's multiplier, milestones and levels to the next one (click a category to open it). The main menu's Sell Bonus button opens it too.
+- `/mastery reload` reloads `config.yml`, `mastery.yml` and `sell-bonus.yml` (`cyber.mastery.reload`, default op). Player progress is kept.
 - Admin / testing commands (`cyber.mastery.admin`, default op, online players only):
   - `/mastery give <player> <type> <levels>`: gives whole levels (landing at the start of the new level) with action bars, titles, sounds and the level 45 broadcast.
   - `/mastery set <player> <type> <level>`: sets a type to the start of a level, silently. Claims above the new level are forgotten.
-  - `/mastery reset <player> [type]`: resets one type, or every type, including claimed rewards.
+  - `/mastery reset <player> [type]`: resets one type, or every type (re-levelling pays coins again).
   - `/mastery check`: shows whether the block you're looking at is tracked, player-placed, and has already given placement points.
   - Types use their ids from `mastery.yml` (e.g. `stone`, `diamond_ore`, `zombie`) and tab-complete.
 - All player-facing messages, titles, colours and sounds are in `Messages.java` (`#00AAFF` and white).
@@ -49,7 +51,8 @@ CyberMastery is a progression plugin for Paper 26.3. Every "type" (a block, mob,
 
 - `config.yml`: creative mode, autosave interval, level 45 broadcast, placement percent and hourly cap.
 - `mastery.yml`: categories, units, groups, types, points per action and the materials / mobs each type includes (`*` wildcards supported, e.g. `*_WOOL`). A summary of types per group is printed in the console on first run.
-- `data/<uuid>.yml`: each player's progress (stored in quarter-points) and claimed levels. Loaded before join, autosaved every 5 minutes, saved on quit and on shutdown. Writes happen asynchronously.
+- `sell-bonus.yml`: which items each category boosts (`*` wildcards supported) and the % per milestone (default 7.5, so 1.75x max). Created on first start, also on servers that already had CyberMastery.
+- `data/<uuid>.yml`: each player's progress (stored in quarter-points) and the highest level paid coins per type. Loaded before join, autosaved every 5 minutes, saved on quit and on shutdown. Writes happen asynchronously.
 - `totals.yml`: every player's total levels and levels per category, so placeholders work offline.
 
 ## PlaceholderAPI
@@ -62,10 +65,7 @@ PlaceholderAPI is optional. If installed, the internal expansion is registered a
 | `%cybermastery_total_max%` | Highest possible total levels (types x 45) |
 | `%cybermastery_blocks%`, `_slaying`, `_farming`, `_foraging`, `_fishing` | Levels in that category |
 | `%cybermastery_level_<type>%` | A single type's level, e.g. `%cybermastery_level_stone%` |
-
-## Rewards (for later)
-
-Rewards are not added yet ("Coming soon"). To add them, implement `RewardHook` (`onClaim` gives the reward, `describe` sets the "Reward:" line) and call `CyberMastery#setRewardHook`. For level-up reactions, listen to `MasteryLevelUpEvent`.
+| `%cybermastery_sellbonus_<category>%` | That category's sell bonus, e.g. `1.15x` |
 
 ## Build
 

@@ -7,6 +7,7 @@ description: Cyber shop, trading, auction house and money notes (Vault).
 depend:
   - Vault
 softdepend:
+  - CyberMastery
   - CyberCoins
 commands:
   shop:
@@ -64,9 +65,6 @@ permissions:
     default: op
   cyber.shop.discount.*:
     description: All shop discounts from config.yml (cyber.shop.discount.<name>).
-    default: false
-  cyber.shop.sellmultiplier.*:
-    description: All shop sell multipliers from config.yml (cyber.shop.sellmultiplier.<name>).
     default: false
   cyber.sell:
     description: Allows using /sell.

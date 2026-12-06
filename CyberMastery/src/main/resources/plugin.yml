@@ -6,13 +6,20 @@ author: SBPro
 api-version: '26.3'
 softdepend:
   - PlaceholderAPI
+  - CyberCoins
 
 commands:
   mastery:
-    description: View your mastery levels and claim rewards.
+    description: View your mastery levels and sell bonuses.
     usage: /mastery [top|reload|give|set|reset|check]
     aliases:
       - m
+  sellmultiplier:
+    description: View your mastery sell multipliers.
+    usage: /sellmultiplier
+    aliases:
+      - sellmultipliers
+      - sellbonus
   masterytop:
     description: View the players with the most mastery levels.
     usage: /masterytop

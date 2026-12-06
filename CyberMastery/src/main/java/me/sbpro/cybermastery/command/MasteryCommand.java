@@ -20,6 +20,7 @@ import java.util.Locale;
 /**
  * /mastery (alias /m)
  * /mastery top  and  /masterytop          cyber.mastery.use
+ * /sellmultiplier                        cyber.mastery.use
  * /mastery reload                        cyber.mastery.reload
  * /mastery give <player> <type> <levels>  cyber.mastery.admin
  * /mastery set <player> <type> <level>    cyber.mastery.admin
@@ -45,6 +46,20 @@ public final class MasteryCommand implements TabExecutor {
         // /masterytop
         if (command.getName().equalsIgnoreCase("masterytop")) {
             return openTop(sender);
+        }
+
+        // /sellmultiplier
+        if (command.getName().equalsIgnoreCase("sellmultiplier")) {
+            if (!(sender instanceof Player player)) {
+                sender.sendMessage(Messages.PLAYER_ONLY);
+                return true;
+            }
+            if (!player.hasPermission("cyber.mastery.use")) {
+                player.sendMessage(Messages.NO_PERMISSION);
+                return true;
+            }
+            player.openInventory(MenuFactory.createSellBonusMenu(plugin, player));
+            return true;
         }
 
         // /mastery
@@ -176,6 +191,12 @@ public final class MasteryCommand implements TabExecutor {
 
         plugin.getService().setLevel(target.data(), target.type(), level);
         sender.sendMessage(Messages.levelSet(target.player().getName(), target.type(), level));
+
+        // Raising a level pays its coins (levels already paid for are never paid again).
+        long coins = plugin.getService().payCoins(target.player(), target.data());
+        if (coins > 0) {
+            target.player().sendMessage(Messages.coinsPaid(coins));
+        }
     }
 
     /** The parsed "<player> <type>" part of give and set. */
@@ -272,7 +293,7 @@ public final class MasteryCommand implements TabExecutor {
 
     @Override
     public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
-        if (command.getName().equalsIgnoreCase("masterytop")) {
+        if (command.getName().equalsIgnoreCase("masterytop") || command.getName().equalsIgnoreCase("sellmultiplier")) {
             return List.of();
         }
 

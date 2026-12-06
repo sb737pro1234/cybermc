@@ -90,6 +90,13 @@
             <version>1.0</version>
             <scope>provided</scope>
         </dependency>
+        <!-- Mastery sell bonus (soft dependency) -->
+        <dependency>
+            <groupId>me.sbpro</groupId>
+            <artifactId>CyberMastery</artifactId>
+            <version>1.0</version>
+            <scope>provided</scope>
+        </dependency>
         <!-- Auction storage (auctions.db), shaded into the jar like CyberStaff -->
         <dependency>
             <groupId>org.xerial</groupId>

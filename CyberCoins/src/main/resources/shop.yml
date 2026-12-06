@@ -3,48 +3,544 @@
 # =============================================================
 # Products can be added under Shop.Items.
 #
-# Display Name: The name shown for the item in the shop,
-#               confirmation menu and purchase message.
-#               Supports & colour codes.
+# Display Name:
+#   The name shown for the item in the shop,
+#   confirmation menu and purchase message.
+#   Supports standard & colour codes, including hex:
+#   &x&R&R&G&G&B&B
 #
-# Cost: How many coins the player must spend.
+# Cost:
+#   How many coins the player must spend.
 #
-# Command: Command run by the CONSOLE.
-#          Use %player% for the buyer.
+# Command:
+#   Command run by the CONSOLE when the player confirms
+#   the purchase. Use %player% for the buyer's username.
 #
-# Slot: The inventory slot used by the item.
-#       Valid slots are 0-53.
-#       Slot 49 is reserved for the player's balance.
+# Slot:
+#   The inventory slot where the item appears in /coinshop.
+#   Slots are numbered from 0 to 53:
 #
-# Display Item: Set in-game with:
+#   0  1  2  3  4  5  6  7  8
+#   9 10 11 12 13 14 15 16 17
+#  18 19 20 21 22 23 24 25 26
+#  27 28 29 30 31 32 33 34 35
+#  36 37 38 39 40 41 42 43 44
+#  45 46 47 48 49 50 51 52 53
+#
+# IMPORTANT:
+#   Slot 49 is reserved for the player's coin balance
+#   and cannot be used for a shop item.
+#
+# Display Item:
+#   Set in-game with:
 #   /coins shop setDisplayItem <identifier>
 #
 # The Display Item is saved with its complete ItemStack data,
 # including amount, name, lore, enchantments and other metadata.
 #
 # Example:
-# Shop:
-#   Items:
-#     diamond:
-#       Display Name: "&bDiamond"
-#       Cost: 10
-#       Command: "give %player% diamond 1"
-#       Slot: 6
+#   Shop:
+#     Items:
+#       diamond:
+#         Display Name: "&bDiamond"
+#         Cost: 10
+#         Command: "give %player% diamond 1"
+#         Slot: 6
+#
+# Purple Hex Color:
+#   &x&A&0&2&0&F&0
 # =============================================================
 
 Shop:
   Items:
+    super_pickaxe_fortune:
+      Display Name: '&x&A&0&2&0&F&0Super Pickaxe (Fortune)'
+      Cost: 650
+      Command: supertools give %player% super_pickaxe_fortune
+      Slot: 3
+      Display Item:
+        ==: org.bukkit.inventory.ItemStack
+        DataVersion: 4903
+        id: minecraft:netherite_pickaxe
+        count: 1
+        components:
+          minecraft:lore: '[{extra:[{bold:0b,color:"white",italic:0b,obfuscated:0b,strikethrough:0b,text:"",underlined:0b}],text:""},{extra:[{bold:0b,color:"#A020F0",italic:0b,obfuscated:0b,strikethrough:0b,text:"Breaks
+            blocks in a 3x3 area",underlined:0b}],text:""}]'
+          minecraft:custom_name: '{extra:[{bold:0b,color:"#A020F0",italic:0b,obfuscated:0b,strikethrough:0b,text:"Super
+            Pickaxe",underlined:0b}],text:""}'
+          minecraft:enchantments: '{"minecraft:efficiency":5,"minecraft:fortune":3,"minecraft:mending":1,"minecraft:unbreaking":5}'
+          minecraft:tooltip_display: '{hidden_components:["minecraft:attribute_modifiers"]}'
+          minecraft:custom_data: '{PublicBukkitValues:{"grassggsupertools:super_tool":"super_pickaxe_fortune"}}'
+        schema_version: 1
 
-    diamond:
-      Display Name: "&bDiamond"
-      Cost: 10
-      Command: "give %player% diamond 1"
+    super_pickaxe_silk:
+      Display Name: '&x&A&0&2&0&F&0Super Pickaxe (Silk Touch)'
+      Cost: 650
+      Command: supertools give %player% super_pickaxe_silk
+      Slot: 2
+      Display Item:
+        ==: org.bukkit.inventory.ItemStack
+        DataVersion: 4903
+        id: minecraft:netherite_pickaxe
+        count: 1
+        components:
+          minecraft:lore: '[{extra:[{bold:0b,color:"white",italic:0b,obfuscated:0b,strikethrough:0b,text:"",underlined:0b}],text:""},{extra:[{bold:0b,color:"#A020F0",italic:0b,obfuscated:0b,strikethrough:0b,text:"Breaks
+            blocks in a 3x3 area",underlined:0b}],text:""}]'
+          minecraft:tooltip_display: '{hidden_components:["minecraft:attribute_modifiers"]}'
+          minecraft:enchantments: '{"minecraft:efficiency":5,"minecraft:mending":1,"minecraft:silk_touch":1,"minecraft:unbreaking":5}'
+          minecraft:custom_name: '{extra:[{bold:0b,color:"#A020F0",italic:0b,obfuscated:0b,strikethrough:0b,text:"Super
+            Pickaxe",underlined:0b}],text:""}'
+          minecraft:custom_data: '{PublicBukkitValues:{"grassggsupertools:super_tool":"super_pickaxe_silk"}}'
+        schema_version: 1
+
+    super_axe:
+      Display Name: '&x&A&0&2&0&F&0Super Axe'
+      Cost: 650
+      Command: supertools give %player% super_axe
+      Slot: 4
+      Display Item:
+        ==: org.bukkit.inventory.ItemStack
+        DataVersion: 4903
+        id: minecraft:netherite_axe
+        count: 1
+        components:
+          minecraft:lore: '[{extra:[{bold:0b,color:"white",italic:0b,obfuscated:0b,strikethrough:0b,text:"",underlined:0b}],text:""},{extra:[{bold:0b,color:"#A020F0",italic:0b,obfuscated:0b,strikethrough:0b,text:"Breaks
+            connected logs",underlined:0b}],text:""}]'
+          minecraft:custom_name: '{extra:[{bold:0b,color:"#A020F0",italic:0b,obfuscated:0b,strikethrough:0b,text:"Super
+            Axe",underlined:0b}],text:""}'
+          minecraft:enchantments: '{"minecraft:efficiency":5,"minecraft:fortune":3,"minecraft:mending":1,"minecraft:sharpness":5,"minecraft:unbreaking":5}'
+          minecraft:tooltip_display: '{hidden_components:["minecraft:attribute_modifiers"]}'
+          minecraft:custom_data: '{PublicBukkitValues:{"grassggsupertools:super_tool":"super_axe"}}'
+        schema_version: 1
+
+    super_shovel_fortune:
+      Display Name: '&x&A&0&2&0&F&0Super Shovel (Fortune)'
+      Cost: 650
+      Command: supertools give %player% super_shovel_fortune
       Slot: 6
-      # Set with /coins shop setDisplayItem diamond
+      Display Item:
+        ==: org.bukkit.inventory.ItemStack
+        DataVersion: 4903
+        id: minecraft:netherite_shovel
+        count: 1
+        components:
+          minecraft:lore: '[{extra:[{bold:0b,color:"white",italic:0b,obfuscated:0b,strikethrough:0b,text:"",underlined:0b}],text:""},{extra:[{bold:0b,color:"#A020F0",italic:0b,obfuscated:0b,strikethrough:0b,text:"Breaks
+            blocks in a 3x3 area",underlined:0b}],text:""}]'
+          minecraft:custom_name: '{extra:[{bold:0b,color:"#A020F0",italic:0b,obfuscated:0b,strikethrough:0b,text:"Super
+            Shovel",underlined:0b}],text:""}'
+          minecraft:enchantments: '{"minecraft:efficiency":5,"minecraft:fortune":3,"minecraft:mending":1,"minecraft:unbreaking":5}'
+          minecraft:tooltip_display: '{hidden_components:["minecraft:attribute_modifiers"]}'
+          minecraft:custom_data: '{PublicBukkitValues:{"grassggsupertools:super_tool":"super_shovel_fortune"}}'
+        schema_version: 1
 
-    gold:
-      Display Name: "&6Gold Ingot"
-      Cost: 5
-      Command: "give %player% gold_ingot 1"
+    super_shovel_silk:
+      Display Name: '&x&A&0&2&0&F&0Super Shovel (Silk Touch)'
+      Cost: 650
+      Command: supertools give %player% super_shovel_silk
+      Slot: 5
+      Display Item:
+        ==: org.bukkit.inventory.ItemStack
+        DataVersion: 4903
+        id: minecraft:netherite_shovel
+        count: 1
+        components:
+          minecraft:lore: '[{extra:[{bold:0b,color:"white",italic:0b,obfuscated:0b,strikethrough:0b,text:"",underlined:0b}],text:""},{extra:[{bold:0b,color:"#A020F0",italic:0b,obfuscated:0b,strikethrough:0b,text:"Breaks
+            blocks in a 3x3 area",underlined:0b}],text:""}]'
+          minecraft:tooltip_display: '{hidden_components:["minecraft:attribute_modifiers"]}'
+          minecraft:enchantments: '{"minecraft:efficiency":5,"minecraft:mending":1,"minecraft:silk_touch":1,"minecraft:unbreaking":5}'
+          minecraft:custom_name: '{extra:[{bold:0b,color:"#A020F0",italic:0b,obfuscated:0b,strikethrough:0b,text:"Super
+            Shovel",underlined:0b}],text:""}'
+          minecraft:custom_data: '{PublicBukkitValues:{"grassggsupertools:super_tool":"super_shovel_silk"}}'
+        schema_version: 1
+
+    super_hoe:
+      Display Name: '&x&A&0&2&0&F&0Super Hoe'
+      Cost: 650
+      Command: supertools give %player% super_hoe
+      Slot: 7
+      Display Item:
+        ==: org.bukkit.inventory.ItemStack
+        DataVersion: 4903
+        id: minecraft:netherite_hoe
+        count: 1
+        components:
+          minecraft:lore: '[{extra:[{bold:0b,color:"white",italic:0b,obfuscated:0b,strikethrough:0b,text:"",underlined:0b}],text:""},{extra:[{bold:0b,color:"#A020F0",italic:0b,obfuscated:0b,strikethrough:0b,text:"Automatically
+            replants crops",underlined:0b}],text:""}]'
+          minecraft:tooltip_display: '{hidden_components:["minecraft:attribute_modifiers"]}'
+          minecraft:enchantments: '{"minecraft:efficiency":5,"minecraft:fortune":3,"minecraft:mending":1,"minecraft:unbreaking":5}'
+          minecraft:custom_name: '{extra:[{bold:0b,color:"#A020F0",italic:0b,obfuscated:0b,strikethrough:0b,text:"Super
+            Hoe",underlined:0b}],text:""}'
+          minecraft:custom_data: '{PublicBukkitValues:{"grassggsupertools:super_tool":"super_hoe"}}'
+        schema_version: 1
+
+    netherite_sword:
+      Display Name: '&fNetherite Sword'
+      Cost: 300
+      Command: give %player% netherite_sword[enchantments={fire_aspect:2,looting:3,mending:1,sharpness:5,sweeping_edge:3,unbreaking:3}]
+        1
+      Slot: 9
+      Display Item:
+        ==: org.bukkit.inventory.ItemStack
+        DataVersion: 4903
+        id: minecraft:netherite_sword
+        count: 1
+        components:
+          minecraft:enchantments: '{"minecraft:fire_aspect":2,"minecraft:looting":3,"minecraft:mending":1,"minecraft:sharpness":5,"minecraft:sweeping_edge":3,"minecraft:unbreaking":3}'
+        schema_version: 1
+
+    netherite_sword_knockback:
+      Display Name: '&fNetherite Sword (Knockback)'
+      Cost: 300
+      Command: give %player% netherite_sword[enchantments={fire_aspect:2,knockback:1,mending:1,sharpness:5,sweeping_edge:3,unbreaking:3}]
+        1
+      Slot: 10
+      Display Item:
+        ==: org.bukkit.inventory.ItemStack
+        DataVersion: 4903
+        id: minecraft:netherite_sword
+        count: 1
+        components:
+          minecraft:enchantments: '{"minecraft:fire_aspect":2,"minecraft:knockback":1,"minecraft:mending":1,"minecraft:sharpness":5,"minecraft:sweeping_edge":3,"minecraft:unbreaking":3}'
+        schema_version: 1
+
+    netherite_pickaxe_silk:
+      Display Name: '&fNetherite Pickaxe (Silk Touch)'
+      Cost: 300
+      Command: give %player% netherite_pickaxe[enchantments={efficiency:5,mending:1,silk_touch:1,unbreaking:3}]
+        1
+      Slot: 11
+      Display Item:
+        ==: org.bukkit.inventory.ItemStack
+        DataVersion: 4903
+        id: minecraft:netherite_pickaxe
+        count: 1
+        components:
+          minecraft:enchantments: '{"minecraft:efficiency":5,"minecraft:mending":1,"minecraft:silk_touch":1,"minecraft:unbreaking":3}'
+        schema_version: 1
+
+    netherite_pickaxe_fortune:
+      Display Name: '&fNetherite Pickaxe (Fortune)'
+      Cost: 300
+      Command: give %player% netherite_pickaxe[enchantments={efficiency:5,mending:1,fortune:3,unbreaking:3}]
+        1
+      Slot: 12
+      Display Item:
+        ==: org.bukkit.inventory.ItemStack
+        DataVersion: 4903
+        id: minecraft:netherite_pickaxe
+        count: 1
+        components:
+          minecraft:enchantments: '{"minecraft:efficiency":5,"minecraft:fortune":3,"minecraft:mending":1,"minecraft:unbreaking":3}'
+        schema_version: 1
+
+    netherite_axe:
+      Display Name: '&fNetherite Axe'
+      Cost: 300
+      Command: give %player% netherite_axe[enchantments={sharpness:5,efficiency:5,mending:1,fortune:3,unbreaking:3}]
+        1
+      Slot: 13
+      Display Item:
+        ==: org.bukkit.inventory.ItemStack
+        DataVersion: 4903
+        id: minecraft:netherite_axe
+        count: 1
+        components:
+          minecraft:enchantments: '{"minecraft:efficiency":5,"minecraft:fortune":3,"minecraft:mending":1,"minecraft:sharpness":5,"minecraft:unbreaking":3}'
+        schema_version: 1
+
+    netherite_shovel_silk:
+      Display Name: '&fNetherite Shovel (Silk Touch)'
+      Cost: 300
+      Command: give %player% netherite_shovel[enchantments={efficiency:5,mending:1,silk_touch:1,unbreaking:3}]
+        1
+      Slot: 14
+      Display Item:
+        ==: org.bukkit.inventory.ItemStack
+        DataVersion: 4903
+        id: minecraft:netherite_shovel
+        count: 1
+        components:
+          minecraft:enchantments: '{"minecraft:efficiency":5,"minecraft:mending":1,"minecraft:silk_touch":1,"minecraft:unbreaking":3}'
+        schema_version: 1
+
+    netherite_shovel_fortune:
+      Display Name: '&fNetherite Shovel (Fortune)'
+      Cost: 300
+      Command: give %player% netherite_shovel[enchantments={efficiency:5,mending:1,fortune:3,unbreaking:3}]
+        1
       Slot: 15
-      # Set with /coins shop setDisplayItem gold
+      Display Item:
+        ==: org.bukkit.inventory.ItemStack
+        DataVersion: 4903
+        id: minecraft:netherite_shovel
+        count: 1
+        components:
+          minecraft:enchantments: '{"minecraft:efficiency":5,"minecraft:fortune":3,"minecraft:mending":1,"minecraft:unbreaking":3}'
+        schema_version: 1
+
+    netherite_hoe:
+      Display Name: '&fNetherite Hoe'
+      Cost: 300
+      Command: give %player% netherite_hoe[enchantments={efficiency:5,mending:1,fortune:3,unbreaking:3}]
+        1
+      Slot: 16
+      Display Item:
+        ==: org.bukkit.inventory.ItemStack
+        DataVersion: 4903
+        id: minecraft:netherite_hoe
+        count: 1
+        components:
+          minecraft:enchantments: '{"minecraft:efficiency":5,"minecraft:fortune":3,"minecraft:mending":1,"minecraft:unbreaking":3}'
+        schema_version: 1
+
+    netherite_spear:
+      Display Name: '&fNetherite Spear'
+      Cost: 300
+      Command: give %player% netherite_spear[enchantments={fire_aspect:2,mending:1,sharpness:5,unbreaking:3,lunge:3}]
+        1
+      Slot: 17
+      Display Item:
+        ==: org.bukkit.inventory.ItemStack
+        DataVersion: 4903
+        id: minecraft:netherite_spear
+        count: 1
+        components:
+          minecraft:enchantments: '{"minecraft:fire_aspect":2,"minecraft:lunge":3,"minecraft:mending":1,"minecraft:sharpness":5,"minecraft:unbreaking":3}'
+        schema_version: 1
+
+    bow_infinity:
+      Display Name: '&fBow (Infinity)'
+      Cost: 75
+      Command: give %player% bow[enchantments={flame:1,infinity:1,power:5,punch:2,unbreaking:3}]
+        1
+      Slot: 18
+      Display Item:
+        ==: org.bukkit.inventory.ItemStack
+        DataVersion: 4903
+        id: minecraft:bow
+        count: 1
+        components:
+          minecraft:enchantments: '{"minecraft:flame":1,"minecraft:infinity":1,"minecraft:power":5,"minecraft:punch":2,"minecraft:unbreaking":3}'
+        schema_version: 1
+
+    bow_mending:
+      Display Name: '&fBow (Mending)'
+      Cost: 75
+      Command: give %player% bow[enchantments={flame:1,mending:1,power:5,punch:2,unbreaking:3}]
+        1
+      Slot: 19
+      Display Item:
+        ==: org.bukkit.inventory.ItemStack
+        DataVersion: 4903
+        id: minecraft:bow
+        count: 1
+        components:
+          minecraft:enchantments: '{"minecraft:flame":1,"minecraft:mending":1,"minecraft:power":5,"minecraft:punch":2,"minecraft:unbreaking":3}'
+        schema_version: 1
+
+    crossbow:
+      Display Name: '&fCrossbow'
+      Cost: 75
+      Command: give %player% crossbow[enchantments={mending:1,multishot:1,quick_charge:3,unbreaking:3}]
+        1
+      Slot: 20
+      Display Item:
+        ==: org.bukkit.inventory.ItemStack
+        DataVersion: 4903
+        id: minecraft:crossbow
+        count: 1
+        components:
+          minecraft:enchantments: '{"minecraft:mending":1,"minecraft:multishot":1,"minecraft:quick_charge":3,"minecraft:unbreaking":3}'
+        schema_version: 1
+
+    trident_loyalty:
+      Display Name: '&fTrident (Loyalty)'
+      Cost: 200
+      Command: give %player% trident[enchantments={channeling:1,impaling:5,loyalty:3,mending:1,unbreaking:3}]
+        1
+      Slot: 21
+      Display Item:
+        ==: org.bukkit.inventory.ItemStack
+        DataVersion: 4903
+        id: minecraft:trident
+        count: 1
+        components:
+          minecraft:enchantments: '{"minecraft:channeling":1,"minecraft:impaling":5,"minecraft:loyalty":3,"minecraft:mending":1,"minecraft:unbreaking":3}'
+        schema_version: 1
+
+    trident_riptide:
+      Display Name: '&fTrident (Riptide)'
+      Cost: 200
+      Command: give %player% trident[enchantments={impaling:5,mending:1,riptide:3,unbreaking:3}]
+        1
+      Slot: 22
+      Display Item:
+        ==: org.bukkit.inventory.ItemStack
+        DataVersion: 4903
+        id: minecraft:trident
+        count: 1
+        components:
+          minecraft:enchantments: '{"minecraft:impaling":5,"minecraft:mending":1,"minecraft:riptide":3,"minecraft:unbreaking":3}'
+        schema_version: 1
+
+    mace_density:
+      Display Name: '&fMace (Density)'
+      Cost: 500
+      Command: give %player% mace[enchantments={fire_aspect:2,mending:1,unbreaking:3,density:5,wind_burst:3}]
+        1
+      Slot: 23
+      Display Item:
+        ==: org.bukkit.inventory.ItemStack
+        DataVersion: 4903
+        id: minecraft:mace
+        count: 1
+        components:
+          minecraft:enchantments: '{"minecraft:density":5,"minecraft:fire_aspect":2,"minecraft:mending":1,"minecraft:unbreaking":3,"minecraft:wind_burst":3}'
+        schema_version: 1
+
+    mace_breach:
+      Display Name: '&fMace (Breach)'
+      Cost: 500
+      Command: give %player% mace[enchantments={fire_aspect:2,mending:1,unbreaking:3,breach:4,wind_burst:3}]
+        1
+      Slot: 24
+      Display Item:
+        ==: org.bukkit.inventory.ItemStack
+        DataVersion: 4903
+        id: minecraft:mace
+        count: 1
+        components:
+          minecraft:enchantments: '{"minecraft:breach":4,"minecraft:fire_aspect":2,"minecraft:mending":1,"minecraft:unbreaking":3,"minecraft:wind_burst":3}'
+        schema_version: 1
+
+    netherite_helmet:
+      Display Name: '&fNetherite Helmet'
+      Cost: 275
+      Command: give %player% netherite_helmet[enchantments={aqua_affinity:1,mending:1,protection:4,respiration:3,unbreaking:3}]
+        1
+      Slot: 27
+      Display Item:
+        ==: org.bukkit.inventory.ItemStack
+        DataVersion: 4903
+        id: minecraft:netherite_helmet
+        count: 1
+        components:
+          minecraft:enchantments: '{"minecraft:aqua_affinity":1,"minecraft:mending":1,"minecraft:protection":4,"minecraft:respiration":3,"minecraft:unbreaking":3}'
+        schema_version: 1
+
+    netherite_chestplate:
+      Display Name: '&fNetherite Chestplate'
+      Cost: 275
+      Command: give %player% netherite_chestplate[enchantments={mending:1,protection:4,unbreaking:3}]
+        1
+      Slot: 28
+      Display Item:
+        ==: org.bukkit.inventory.ItemStack
+        DataVersion: 4903
+        id: minecraft:netherite_chestplate
+        count: 1
+        components:
+          minecraft:enchantments: '{"minecraft:mending":1,"minecraft:protection":4,"minecraft:unbreaking":3}'
+        schema_version: 1
+
+    netherite_leggings:
+      Display Name: '&fNetherite Leggings'
+      Cost: 275
+      Command: give %player% netherite_leggings[enchantments={mending:1,protection:4,swift_sneak:3,unbreaking:3}]
+        1
+      Slot: 29
+      Display Item:
+        ==: org.bukkit.inventory.ItemStack
+        DataVersion: 4903
+        id: minecraft:netherite_leggings
+        count: 1
+        components:
+          minecraft:enchantments: '{"minecraft:mending":1,"minecraft:protection":4,"minecraft:swift_sneak":3,"minecraft:unbreaking":3}'
+        schema_version: 1
+
+    netherite_boots:
+      Display Name: '&fNetherite Boots'
+      Cost: 275
+      Command: give %player% netherite_boots[enchantments={depth_strider:3,feather_falling:4,mending:1,protection:4,soul_speed:3,unbreaking:3}]
+        1
+      Slot: 30
+      Display Item:
+        ==: org.bukkit.inventory.ItemStack
+        DataVersion: 4903
+        id: minecraft:netherite_boots
+        count: 1
+        components:
+          minecraft:enchantments: '{"minecraft:depth_strider":3,"minecraft:feather_falling":4,"minecraft:mending":1,"minecraft:protection":4,"minecraft:soul_speed":3,"minecraft:unbreaking":3}'
+        schema_version: 1
+
+    crate_common:
+      Display Name: '&a&lCommon Crate Key'
+      Cost: 125
+      Command: crate giveKey common %player% 1
+      Slot: 36
+      Display Item:
+        ==: org.bukkit.inventory.ItemStack
+        DataVersion: 4903
+        id: minecraft:tripwire_hook
+        count: 1
+        components:
+          minecraft:tooltip_display: '{hidden_components:["minecraft:enchantments","minecraft:attribute_modifiers","minecraft:unbreakable","minecraft:can_break","minecraft:trim","minecraft:written_book_content","minecraft:tropical_fish/pattern","minecraft:bees","minecraft:banner_patterns","minecraft:map_id","minecraft:container_loot","minecraft:block_entity_data","minecraft:charged_projectiles","minecraft:bundle_contents","minecraft:firework_explosion","minecraft:instrument","minecraft:block_state","minecraft:fireworks","minecraft:jukebox_playable","minecraft:pot_decorations","minecraft:potion_contents","minecraft:painting/variant","minecraft:container","minecraft:dyed_color"]}'
+          minecraft:enchantments: '{"minecraft:unbreaking":1}'
+          minecraft:custom_name: '{bold:1b,color:"green",italic:0b,text:"Common Crate
+            Key"}'
+          minecraft:custom_data: '{PublicBukkitValues:{"phoenixcrates:key":"common"}}'
+        schema_version: 1
+
+    crate_rare:
+      Display Name: '&e&lRare Crate Key'
+      Cost: 150
+      Command: crate giveKey rare %player% 1
+      Slot: 37
+      Display Item:
+        ==: org.bukkit.inventory.ItemStack
+        DataVersion: 4903
+        id: minecraft:tripwire_hook
+        count: 1
+        components:
+          minecraft:tooltip_display: '{hidden_components:["minecraft:enchantments","minecraft:attribute_modifiers","minecraft:unbreakable","minecraft:can_break","minecraft:trim","minecraft:written_book_content","minecraft:tropical_fish/pattern","minecraft:bees","minecraft:banner_patterns","minecraft:map_id","minecraft:container_loot","minecraft:block_entity_data","minecraft:charged_projectiles","minecraft:bundle_contents","minecraft:firework_explosion","minecraft:instrument","minecraft:block_state","minecraft:fireworks","minecraft:jukebox_playable","minecraft:pot_decorations","minecraft:potion_contents","minecraft:painting/variant","minecraft:container","minecraft:dyed_color"]}'
+          minecraft:enchantments: '{"minecraft:unbreaking":1}'
+          minecraft:custom_name: '{bold:1b,color:"yellow",italic:0b,text:"Rare
+            Crate Key"}'
+          minecraft:custom_data: '{PublicBukkitValues:{"phoenixcrates:key":"rare"}}'
+        schema_version: 1
+
+    crate_mythical:
+      Display Name: '&5&lMythical Crate Key'
+      Cost: 200
+      Command: crate giveKey mythical %player% 1
+      Slot: 38
+      Display Item:
+        ==: org.bukkit.inventory.ItemStack
+        DataVersion: 4903
+        id: minecraft:tripwire_hook
+        count: 1
+        components:
+          minecraft:tooltip_display: '{hidden_components:["minecraft:enchantments","minecraft:attribute_modifiers","minecraft:unbreakable","minecraft:can_break","minecraft:trim","minecraft:written_book_content","minecraft:tropical_fish/pattern","minecraft:bees","minecraft:banner_patterns","minecraft:map_id","minecraft:container_loot","minecraft:block_entity_data","minecraft:charged_projectiles","minecraft:bundle_contents","minecraft:firework_explosion","minecraft:instrument","minecraft:block_state","minecraft:fireworks","minecraft:jukebox_playable","minecraft:pot_decorations","minecraft:potion_contents","minecraft:painting/variant","minecraft:container","minecraft:dyed_color"]}'
+          minecraft:enchantments: '{"minecraft:unbreaking":1}'
+          minecraft:custom_name: '{bold:1b,color:"dark_purple",italic:0b,text:"Mythical
+            Crate Key"}'
+          minecraft:custom_data: '{PublicBukkitValues:{"phoenixcrates:key":"mythical"}}'
+        schema_version: 1
+
+    crate_legendary:
+      Display Name: '&f&lLegendary Crate Key'
+      Cost: 250
+      Command: crate giveKey legendary %player% 1
+      Slot: 39
+      Display Item:
+        ==: org.bukkit.inventory.ItemStack
+        DataVersion: 4903
+        id: minecraft:tripwire_hook
+        count: 1
+        components:
+          minecraft:tooltip_display: '{hidden_components:["minecraft:enchantments","minecraft:attribute_modifiers","minecraft:unbreakable","minecraft:can_break","minecraft:trim","minecraft:written_book_content","minecraft:tropical_fish/pattern","minecraft:bees","minecraft:banner_patterns","minecraft:map_id","minecraft:container_loot","minecraft:block_entity_data","minecraft:charged_projectiles","minecraft:bundle_contents","minecraft:firework_explosion","minecraft:instrument","minecraft:block_state","minecraft:fireworks","minecraft:jukebox_playable","minecraft:pot_decorations","minecraft:potion_contents","minecraft:painting/variant","minecraft:container","minecraft:dyed_color"]}'
+          minecraft:enchantments: '{"minecraft:unbreaking":1}'
+          minecraft:custom_name: '{bold:1b,color:"white",italic:0b,text:"Legendary
+            Crate Key"}'
+          minecraft:custom_data: '{PublicBukkitValues:{"phoenixcrates:key":"legendary"}}'
+        schema_version: 1

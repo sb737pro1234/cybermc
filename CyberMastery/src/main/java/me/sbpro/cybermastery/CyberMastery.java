@@ -12,13 +12,14 @@ import me.sbpro.cybermastery.listener.KillListener;
 import me.sbpro.cybermastery.listener.MasteryMenuListener;
 import me.sbpro.cybermastery.listener.PlayerConnectionListener;
 import me.sbpro.cybermastery.listener.TrackerListener;
+import me.sbpro.cybermastery.model.Category;
 import me.sbpro.cybermastery.model.TypeRegistry;
 import me.sbpro.cybermastery.placeholder.MasteryPlaceholderExpansion;
-import me.sbpro.cybermastery.reward.NoRewardHook;
-import me.sbpro.cybermastery.reward.RewardHook;
+import me.sbpro.cybermastery.bonus.SellBonus;
 import me.sbpro.cybermastery.service.MasteryService;
 import me.sbpro.cybermastery.tracking.PlacedBlockTracker;
 import org.bukkit.Bukkit;
+import org.bukkit.Material;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -36,7 +37,7 @@ public final class CyberMastery extends JavaPlugin {
     private DataManager dataManager;
     private TotalsCache totals;
     private MasteryService service;
-    private RewardHook rewardHook = new NoRewardHook();
+    private SellBonus sellBonus;
     private BukkitTask autosaveTask;
 
     @Override
@@ -53,6 +54,7 @@ public final class CyberMastery extends JavaPlugin {
 
         this.settings = Settings.from(getConfig());
         this.registry = loadRegistry();
+        this.sellBonus = loadSellBonus();
 
         if (firstRun) {
             getLogger().info("First run - mastery.yml created. Types per group:");
@@ -86,6 +88,16 @@ public final class CyberMastery extends JavaPlugin {
         Objects.requireNonNull(
                 getCommand("masterytop"),
                 "masterytop command missing from plugin.yml"
+        ).setTabCompleter(masteryCommand);
+
+        Objects.requireNonNull(
+                getCommand("sellmultiplier"),
+                "sellmultiplier command missing from plugin.yml"
+        ).setExecutor(masteryCommand);
+
+        Objects.requireNonNull(
+                getCommand("sellmultiplier"),
+                "sellmultiplier command missing from plugin.yml"
         ).setTabCompleter(masteryCommand);
 
         FarmingListener farmingListener = new FarmingListener(this);
@@ -142,12 +154,13 @@ public final class CyberMastery extends JavaPlugin {
         getLogger().info("CyberMastery disabled.");
     }
 
-    /** /mastery reload: config.yml and mastery.yml. Player progress is kept. */
+    /** /mastery reload: config.yml, mastery.yml and sell-bonus.yml. Player progress is kept. */
     public boolean reloadMastery() {
         try {
             reloadConfig();
             this.settings = Settings.from(getConfig());
             this.registry = loadRegistry();
+            this.sellBonus = loadSellBonus();
 
             // Open menus point at the old types, so close them.
             closeMenus();
@@ -164,6 +177,15 @@ public final class CyberMastery extends JavaPlugin {
             getLogger().log(Level.SEVERE, "Could not reload CyberMastery", exception);
             return false;
         }
+    }
+
+    /** sell-bonus.yml is created on first start (also for servers that already had CyberMastery). */
+    private SellBonus loadSellBonus() {
+        File file = new File(getDataFolder(), "sell-bonus.yml");
+        if (!file.exists()) {
+            saveResource("sell-bonus.yml", false);
+        }
+        return SellBonus.load(YamlConfiguration.loadConfiguration(file), getLogger());
     }
 
     private TypeRegistry loadRegistry() {
@@ -222,12 +244,22 @@ public final class CyberMastery extends JavaPlugin {
         return service;
     }
 
-    public RewardHook getRewardHook() {
-        return rewardHook;
+    public SellBonus getSellBonus() {
+        return sellBonus;
     }
 
-    /** Lets another plugin (or a future version) plug in level rewards. */
-    public void setRewardHook(RewardHook rewardHook) {
-        this.rewardHook = rewardHook == null ? new NoRewardHook() : rewardHook;
+    // =============================================================
+    // API (used by CyberEconomy for the sell bonus)
+    // =============================================================
+
+    /** The mastery sell bonus in % an online player gets for this item (0 if none). */
+    public double sellBonusPercent(Player player, Material material) {
+        return service.sellBonusPercent(player, material);
+    }
+
+    /** The name of the category that boosts this item ("Farming"), or null. */
+    public String sellBonusCategory(Material material) {
+        Category category = sellBonus.category(material);
+        return category == null ? null : Messages.categoryName(category);
     }
 }
