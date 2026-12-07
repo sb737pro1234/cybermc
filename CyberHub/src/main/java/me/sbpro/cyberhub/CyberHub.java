@@ -35,6 +35,9 @@ import me.sbpro.cyberhub.items.selector.ServerSelector;
 import me.sbpro.cyberhub.items.selector.ServerSelectorListener;
 import me.sbpro.cyberhub.commands.survival.SurvivalCommand;
 import me.sbpro.cyberhub.doublejump.DoubleJumpListener;
+import me.sbpro.cyberhub.commands.cyberhub.CyberHubCommand;
+import me.sbpro.cyberhub.launchpad.LaunchpadListener;
+import me.sbpro.cyberhub.launchpad.LaunchpadManager;
 
 public final class CyberHub extends JavaPlugin implements Listener {
 
@@ -47,6 +50,10 @@ public final class CyberHub extends JavaPlugin implements Listener {
     private VisibilityManager visibilityManager;
 
     private DoubleJumpListener doubleJumpListener;
+
+    private LaunchpadManager launchpadManager;
+
+    private LaunchpadListener launchpadListener;
 
     /** Permanent bossbar shown to everyone. */
     private final BossBar bossBar = BossBar.bossBar(Messages.BOSSBAR, 1F, BossBar.Color.BLUE, BossBar.Overlay.PROGRESS);
@@ -72,9 +79,13 @@ public final class CyberHub extends JavaPlugin implements Listener {
         getServer().getPluginManager().registerEvents(new HubItemLockListener(this), this);
         doubleJumpListener = new DoubleJumpListener(this);
         getServer().getPluginManager().registerEvents(doubleJumpListener, this);
+        launchpadManager = new LaunchpadManager(this);
+        launchpadListener = new LaunchpadListener(this, launchpadManager);
+        getServer().getPluginManager().registerEvents(launchpadListener, this);
 
         ServerConnector.register(this);
         getCommand("survival").setExecutor(new SurvivalCommand(this));
+        getCommand("cyberhub").setExecutor(new CyberHubCommand(this, launchpadManager));
 
         // Covers /reload: anyone already online gets the bossbar
         for (Player player : Bukkit.getOnlinePlayers()) {
@@ -88,6 +99,8 @@ public final class CyberHub extends JavaPlugin implements Listener {
     public void onDisable() {
         ServerConnector.unregister(this);
 
+        if (launchpadManager != null) launchpadManager.disable();
+        if (launchpadListener != null) launchpadListener.disable();
         if (doubleJumpListener != null) doubleJumpListener.disable();
 
         for (Player player : Bukkit.getOnlinePlayers()) {

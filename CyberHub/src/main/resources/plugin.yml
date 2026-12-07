@@ -15,6 +15,10 @@ commands:
     aliases:
       - smp
     permission: cyber.survival
+  cyberhub:
+    description: CyberHub admin commands (launchpads).
+    usage: "/cyberhub launchpad <wand|peak|landing|delete|list> [pad]"
+    permission: cyber.builder
 
 permissions:
   cyber.survival:

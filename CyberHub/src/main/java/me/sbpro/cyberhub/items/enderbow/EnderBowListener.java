@@ -18,6 +18,8 @@ import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.util.Vector;
 
+import me.sbpro.cyberhub.launchpad.LaunchpadManager;
+
 public final class EnderBowListener implements Listener {
 
     /** Same launch power as a vanilla bow at full draw. */
@@ -39,6 +41,7 @@ public final class EnderBowListener implements Listener {
 
         if (!EnderBow.isEnderBow(plugin, item)) return;
         if (player.hasCooldown(item)) return;
+        if (player.hasMetadata(LaunchpadManager.LAUNCHING_METADATA)) return; // no pearls mid-launch
 
         float power = powerForTicks(event.getTicksHeldFor());
         if (power < 0.1F) return;
