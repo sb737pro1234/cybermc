@@ -336,6 +336,12 @@ public final class MasteryService {
         return plugin.getSellBonus().status(levelSum(data, category), maxLevels(category));
     }
 
+    /** An online player's sell bonus in % for a whole category (0 if their data isn't loaded). */
+    public double sellBonusPercent(Player player, Category category) {
+        PlayerData data = plugin.getDataManager().get(player.getUniqueId());
+        return data == null ? 0 : sellBonus(data, category).percent();
+    }
+
     /** The sell bonus in % an online player gets for this item (0 if it isn't boosted or their data isn't loaded). */
     public double sellBonusPercent(Player player, Material material) {
         Category category = plugin.getSellBonus().category(material);

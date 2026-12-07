@@ -467,7 +467,7 @@ public final class Messages {
     }
 
     public static Component sellBonusItemName() {
-        return Component.text("Sell Bonus", CUSTOM, TextDecoration.BOLD);
+        return Component.text("Your Sell Multipliers", CUSTOM, TextDecoration.BOLD);
     }
 
     public static Component sellBonusMenuTitle() {
@@ -492,10 +492,7 @@ public final class Messages {
     public static List<Component> sellBonusItemLore(Map<Category, SellBonus.Status> bonuses, SellBonus sellBonus, boolean clickToOpen) {
         List<Component> lore = new ArrayList<>();
 
-        lore.add(white("Each category boosts what you sell"));
-        lore.add(white("from it in ").append(custom("/shop")).append(white(" and ")).append(custom("/sell")).append(white(".")));
-        lore.add(Component.empty());
-
+        // Your multipliers first, so they're the first thing you read.
         for (Category category : Category.values()) {
             SellBonus.Status bonus = bonuses.get(category);
             lore.add(bullet(white(categoryName(category) + ": "))
@@ -503,6 +500,9 @@ public final class Messages {
                     .append(white(" (" + bonus.milestones() + "/" + SellBonus.MILESTONES + ")")));
         }
 
+        lore.add(Component.empty());
+        lore.add(white("Each category boosts what you sell"));
+        lore.add(white("from it in ").append(custom("/shop")).append(white(" and ")).append(custom("/sell")).append(white(".")));
         lore.add(Component.empty());
         lore.add(custom("How it works:"));
         lore.add(bullet(white("Every 10% of a category's levels")));

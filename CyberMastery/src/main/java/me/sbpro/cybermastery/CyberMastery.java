@@ -26,6 +26,8 @@ import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scheduler.BukkitTask;
 
 import java.io.File;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.Objects;
 import java.util.logging.Level;
 
@@ -255,6 +257,19 @@ public final class CyberMastery extends JavaPlugin {
     /** The mastery sell bonus in % an online player gets for this item (0 if none). */
     public double sellBonusPercent(Player player, Material material) {
         return service.sellBonusPercent(player, material);
+    }
+
+    /**
+     * Every category's sell multiplier for an online player, in menu order:
+     * category name ("Farming") -> "1.15x".
+     */
+    public Map<String, String> sellMultipliers(Player player) {
+        Map<String, String> multipliers = new LinkedHashMap<>();
+        for (Category category : Category.values()) {
+            multipliers.put(Messages.categoryName(category),
+                    SellBonus.multiplier(service.sellBonusPercent(player, category)));
+        }
+        return multipliers;
     }
 
     /** The name of the category that boosts this item ("Farming"), or null. */
