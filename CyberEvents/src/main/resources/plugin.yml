@@ -1,0 +1,21 @@
+name: CyberEvents
+version: '1.0'
+main: me.sbpro.cyberevents.CyberEvents
+api-version: '26.3'
+author: SBPro
+description: Server events for CyberMC, starting with the warzone safe zone protector.
+softdepend:
+  - CyberCombat
+commands:
+  event:
+    description: CyberEvents commands.
+    usage: /event admin warzonewand
+    aliases:
+      - events
+permissions:
+  cyber.events.admin:
+    description: Allows /event admin (the warzone wand) and using the wand.
+    default: op
+  cyber.events.warzone.bypass:
+    description: Lets a combat-tagged player enter the warzone safe zone anyway.
+    default: false
