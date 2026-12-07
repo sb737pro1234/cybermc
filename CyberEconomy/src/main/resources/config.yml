@@ -113,6 +113,8 @@ sellgui-screen:
 # %player_balance% = the player's balance (in the economy of the section)
 # %player_level% = the player's experience level
 # %page% / %pages% = the current page / total pages
+# %mastery_blocks%, %mastery_slaying%, %mastery_farming%, %mastery_foraging%, %mastery_fishing%
+#   = the player's CyberMastery sell multiplier for that category (e.g. 1.15x, or 1x without CyberMastery)
 # Valid actions:
 # PAGE_BACK = Open the previous page when clicked
 # PAGE_NEXT = Open the next page when clicked
@@ -130,6 +132,15 @@ main-menu-nav-bar:
       name: '&f%player_name%'
       lore:
       - '&f&#3B82F6Balance: &f%player_balance%'
+      - ''
+      - '&#00AAFF&lYour Sell Multipliers'
+      - '&8■ &fBlocks: &#00AAFF%mastery_blocks%'
+      - '&8■ &fSlaying: &#00AAFF%mastery_slaying%'
+      - '&8■ &fFarming: &#00AAFF%mastery_farming%'
+      - '&8■ &fForaging: &#00AAFF%mastery_foraging%'
+      - '&8■ &fFishing: &#00AAFF%mastery_fishing%'
+      - ''
+      - '&fLevel up &#00AAFF/mastery &fto raise them.'
     9:
       material: ARROW
       name: '&cCancel'
@@ -191,7 +202,8 @@ lore-arrangement:
 - 'item-lore'
 - 'admin-lore'
 
-# The lore shown on shop items. \n starts a new line.
+# The lore shown on shop items. \n starts a new line, '' in a list is a blank line
+# (a list with only '' in it shows nothing).
 # Price placeholders: %buyPrice%, %sellPrice%, %discountedPrice%, %multipliedPrice%
 display-lore-layout:
   # One of the following is shown on shop items based on the buy price

@@ -330,6 +330,7 @@ public final class ShopManager {
         placeholders.put("%player_level%", String.valueOf(player.getLevel()));
         placeholders.put("%page%", String.valueOf(page + 1));
         placeholders.put("%pages%", String.valueOf(Math.max(1, pages)));
+        placeholders.putAll(MasteryBonus.placeholders(player));
         return placeholders;
     }
 

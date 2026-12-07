@@ -10,7 +10,7 @@ import net.kyori.adventure.text.minimessage.MiniMessage;
 
 /**
  * Turns config text into components. Both & codes (&a, &l, &#3B82F6) and MiniMessage tags work,
- * \n (typed or real) starts a new lore line.
+ * \n (typed or real) starts a new lore line and '' in a lore list is a blank line.
  */
 public final class Text {
 
@@ -25,13 +25,19 @@ public final class Text {
                 .decorationIfAbsent(TextDecoration.ITALIC, TextDecoration.State.FALSE);
     }
 
-    /** Lore lines from a list of config strings. Empty strings add nothing, \n splits a string into more lines. */
+    /**
+     * Lore lines from a list of config strings. \n splits a string into more lines, and '' is a blank line.
+     * A list with nothing but '' (like {@code undefined: ['']}) means "no lore" and adds nothing.
+     */
     public static List<Component> lines(List<String> raw, Map<String, String> placeholders) {
         List<Component> lines = new ArrayList<>();
-        if (raw == null) return lines;
+        if (raw == null || raw.stream().allMatch(entry -> entry == null || entry.isEmpty())) return lines;
 
         for (String entry : raw) {
-            if (entry == null || entry.isEmpty()) continue;
+            if (entry == null || entry.isEmpty()) {
+                lines.add(Component.empty());
+                continue;
+            }
 
             String replaced = replace(entry, placeholders).replace("\\n", "\n");
             for (String line : replaced.split("\n", -1)) {

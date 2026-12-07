@@ -1,5 +1,7 @@
 package me.sbpro.cybereconomy.shop;
 
+import java.util.Map;
+
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
@@ -17,5 +19,9 @@ final class MasteryBridge {
 
     static String category(Plugin plugin, Material material) {
         return ((CyberMastery) plugin).sellBonusCategory(material);
+    }
+
+    static Map<String, String> multipliers(Plugin plugin, Player player) {
+        return ((CyberMastery) plugin).sellMultipliers(player);
     }
 }
